@@ -22,7 +22,8 @@ def _fake_esm(protein_id, sequence, model_name, **kwargs):
     return frame[MUT_KEYS + ["esm_llr", "esm_wt_logp", "esm_mut_logp"]]
 
 
-def _fake_predictions(frame, context):
+def _fake_predictions(frame, context, *, protein_length):
+    assert protein_length == int(frame["protein_length"].iloc[0])
     result = frame[MUT_KEYS].copy()
     result["ddg_pred"] = 0.0
     result["p_impact"] = 0.5

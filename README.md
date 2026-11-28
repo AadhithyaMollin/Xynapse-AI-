@@ -67,9 +67,9 @@ python -m pip install -r requirements.txt
 streamlit run app/app.py
 ```
 
-The app reads cached Parquet only: it prefers `data/processed/predictions.parquet` and falls back to `demo_data/predictions.parquet`. The fallback is visibly labelled **`DEMO - NOT REAL`**. To select another prediction directory, set `XYNAPSE_DATA_DIR` to a directory containing `predictions.parquet` before launching Streamlit. Dashboard setup and optional deployment steps are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+There is one dashboard entry point: `app/app.py`. It defaults to the checksum-verified BIO-2 PTEN release, then offers local `data/processed/predictions.parquet` and the tracked PTEN/TP53 preview, visibly labelled **`DEMO - NOT REAL`**. To link a pipeline run, set `XYNAPSE_DATA_DIR` to its output directory; the app loads `predictions.parquet` and joins adjacent `features_tier1.parquet` and `pipeline_summary.json` when available. The single app has Overview, Mutation explorer, BIO-2 PTEN, BIO-1 Evidence, and Reports & methods tabs. Dashboard setup and deployment steps are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-The interface provides a protein summary, substitution heatmap (`ddg_pred`, `p_impact`, or `esm_llr`), filterable mutation table and CSV export, mechanism evidence, limitations, and an optional structure view. The structure view is display-only: it may retrieve an AlphaFold structure from the documented host and colors its per-residue display field with a prediction-derived value; this is not experimental structural evidence.
+The workspace brings together prediction summaries, stability/function-impact plots, mutation and residue filters, CSV downloads, confidence/evidence fields, BIO-2 context and mechanism hypotheses, BIO-1 assay-direction/performance and validation tables, and the full case-study/release reports. The optional AlphaFold view is display-only: it may retrieve a structure from the documented host and colors its per-residue display field with prediction-derived values; this is not experimental structural evidence. All outputs remain computational hypotheses, not experimental or clinical conclusions.
 
 ## Run inference (requires the matching model package)
 
