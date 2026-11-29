@@ -2,7 +2,7 @@
 
 ## Walk-through
 
-Start at the Lab Loop multipage view with the verified real PTEN pool and its recorded DMS assay. Point out the REAL provenance badge and the checksummed dataset inventory before creating a session.
+Start in the main Xynapse AI dashboard and choose **Lab Loop** from the **Workspace** control. With the verified real PTEN pool and its recorded DMS assay selected, point out the REAL provenance badge and checksummed dataset inventory before creating a session.
 
 Create a real-pool session, choose the objective that matches the assay, and propose the next batch. Explain the cold-start diversity selection, the reason labels, and how the exported CSV can go to an experimental team.
 

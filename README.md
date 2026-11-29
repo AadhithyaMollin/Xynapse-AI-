@@ -118,6 +118,8 @@ For full detail, see [`docs/limitations.md`](docs/limitations.md), [`docs/label_
 
 ## Lab Loop: real-data results
 
+The live Lab Loop is available from the **Workspace** switch in the main `app/app.py` dashboard; it uses the same real-data workflow and provenance checks as the standalone page.
+
 The Lab Loop proposes assay-specific variants using a Bayesian adapter over frozen Tier-1 outputs. Results below come from the registered held-out DMS evaluation; DMS labels act as a simulated query oracle, not a wet-lab experiment.
 
 | Target | Adaptive full vs random (W/T/L) | Adaptive full vs favorable oracle-sign zero-shot (W/T/L) | Cross-assay status |
