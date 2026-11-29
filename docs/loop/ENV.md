@@ -66,3 +66,13 @@ The recorded source hosts and Hugging Face hub were reachable during these probe
 - Real D first-batch checkpoint parity: assay 1GB4.pdb_A27K, 12 proposed keys; serial and parallel checkpoint bytes identical; no oracle labels or evaluation metrics were read.
 - Planned workload uses 10 dev and 10 confirmatory seeds, 8 workers, and is estimated at 2495.7s including safety factors.
 - Timing artifact SHA-256: `cfa4621202da6aed7c539bc74009ea54642d095b5fd4a7e687761f44f8e4a7b9`; processed input checksums are recorded in `reports/loop/v2/timing_v4.json`.
+
+## Recovery S0 Machine Health (2026-11-29 22:18:52 IST / 2026-11-29T16:48:52Z)
+
+- `df -h .`: `/dev/disk3s5` Size `460Gi`, Used `76Gi`, Avail `358Gi`, Capacity `18%`, Mounted on `/System/Volumes/Data`
+- `vm_stat`: page size 16384 bytes; Pages free `8074`, active `313112`, inactive `312336`, speculative `79`, throttled `0`, wired down `190873`, purgeable `16753`, Pageins `49739226`, Pageouts `60139`
+- `memory_pressure`: System-wide memory free percentage `62%` (not critical)
+- `pmset -g therm`: returned `Error:Failed to get thermal warning level with error code 0xe00002bc` (no thermal warning/power status reported)
+- `sysctl -n hw.ncpu hw.memsize`: `10` logical CPUs, `17179869184` bytes (16.0 GiB RAM)
+- `uptime`: `22:18  up 13 days, 6 mins, 0 users, load averages: 2.87 2.64 2.58`
+- Worker cap for parallel runs: `min(10 - 2, floor(16 / 2)) = 8` workers (`OMP_NUM_THREADS=1` per worker)
