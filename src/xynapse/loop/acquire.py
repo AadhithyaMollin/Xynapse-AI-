@@ -280,6 +280,7 @@ def propose_batch(
     except ModelFitError as exc:
         raise AcquisitionError(f"fitted adapter could not score the candidate pool: {exc}") from exc
     covariance = model.posterior_covariance_.copy()
+    epistemic = prediction.epistemic_variance.copy()
     sigma2 = float(model.sigma2_)
     exploit_target = batch_size - min(batch_size, int(math.ceil(explore_fraction * k)))
     explore_target = batch_size - exploit_target
@@ -296,7 +297,6 @@ def propose_batch(
             ]
             if not eligible:
                 break
-            epistemic = np.einsum("ij,jk,ik->i", matrix, covariance, matrix, optimize=True)
             epistemic = np.maximum(epistemic, 0.0)
             std = np.sqrt(epistemic)
             if reason == "exploit":
@@ -323,6 +323,8 @@ def propose_batch(
                 raise AcquisitionError(f"posterior update denominator is invalid for candidate {key}")
             covariance -= np.outer(sigma_phi, sigma_phi) / denominator
             covariance = (covariance + covariance.T) * 0.5
+            candidate_projection = matrix @ sigma_phi
+            epistemic -= (candidate_projection * candidate_projection) / denominator
 
     return pd.DataFrame.from_records(selected_records, columns=_OUTPUT_COLUMNS)
 
@@ -441,8 +443,6 @@ def propose_strategy(
     if strategy == "adaptive_greedy":
         strategy_config = {**config, "ucb_beta": 0.0, "explore_frac": 0.0, "max_per_position": 2**31 - 1}
     elif strategy == "max_variance":
-        if model is None or not getattr(model, "fitted_", False) or getattr(model, "n_labels_", 0) == 0:
-            raise AcquisitionError("max_variance requires a fitted adapter with at least one label")
         strategy_config = {**config, "ucb_beta": 0.0, "explore_frac": 1.0, "max_per_position": 2**31 - 1}
     elif strategy == "adaptive_ucb":
         strategy_config = {**config, "max_per_position": 2**31 - 1}

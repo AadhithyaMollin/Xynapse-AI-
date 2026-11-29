@@ -79,9 +79,9 @@ class GroupedBayesianLinear:
     factor, with posterior means and variances transformed back to assay units.
     """
 
-    _LOG_BOUNDS = ((math.log(1e-6), math.log(1e6)),
-                   (math.log(1e-6), math.log(1e6)),
-                   (math.log(1e-8), math.log(1e6)))
+    _LOG_BOUNDS = ((math.log(1e-4), math.log(1e6)),
+                   (math.log(1e-4), math.log(1e6)),
+                   (math.log(1e-4), math.log(1e6)))
     _RESTART_OFFSETS = (
         (0.0, 0.0, 0.0),
         (1.5, -1.5, 0.0),
@@ -150,27 +150,49 @@ class GroupedBayesianLinear:
         precision = np.empty(n_features, dtype=np.float64)
         precision[anchor_indices] = tau_A
         precision[residual_indices] = tau_R
-        precision_matrix = np.diag(precision)
-        precision_system = precision_matrix + (x.T @ x) / sigma2
-        factor, posterior_jitter = _stable_cholesky(precision_system, context="posterior precision")
-        rhs = (x.T @ y_centered) / sigma2
-        weights = np.linalg.solve(factor.T, np.linalg.solve(factor, rhs))
-        identity = np.eye(n_features, dtype=np.float64)
-        covariance = np.linalg.solve(factor.T, np.linalg.solve(factor, identity))
-        covariance = (covariance + covariance.T) * 0.5
-
+        prior_variance = 1.0 / precision
+        sqrt_prior_variance = np.sqrt(prior_variance)
         if n_rows == 0:
+            weights = np.zeros(n_features, dtype=np.float64)
+            covariance = np.diag(prior_variance)
             log_marginal = 0.0
+            posterior_jitter = 0.0
             determinant_jitter = 0.0
         else:
-            scaled = x / math.sqrt(sigma2)
-            inv_sqrt_precision = 1.0 / np.sqrt(precision)
-            determinant_system = np.eye(n_features) + (inv_sqrt_precision[:, None] * (scaled.T @ scaled)) * inv_sqrt_precision[None, :]
-            determinant_factor, determinant_jitter = _stable_cholesky(
-                determinant_system, context="marginal likelihood determinant"
-            )
+            sqrt_sigma2 = math.sqrt(sigma2)
+            scaled_design = (x * sqrt_prior_variance[None, :]) / sqrt_sigma2
+            if n_rows <= n_features:
+                # Dual-space solves avoid poorly conditioned p-by-p systems
+                # when the low-N design has many collinear or unused columns.
+                system = np.eye(n_rows, dtype=np.float64) + scaled_design @ scaled_design.T
+                factor, posterior_jitter = _stable_cholesky(system, context="dual posterior system")
+                solve_y = np.linalg.solve(factor.T, np.linalg.solve(factor, y_centered / sqrt_sigma2))
+                weights = sqrt_prior_variance * (scaled_design.T @ solve_y)
+                solve_design = np.linalg.solve(factor.T, np.linalg.solve(factor, scaled_design))
+                covariance = np.diag(prior_variance) - (
+                    sqrt_prior_variance[:, None] * (scaled_design.T @ solve_design)
+                    * sqrt_prior_variance[None, :]
+                )
+                determinant_factor = factor
+                determinant_jitter = posterior_jitter
+            else:
+                # Primal-space solves are cheaper once the design is tall.
+                system = np.eye(n_features, dtype=np.float64) + scaled_design.T @ scaled_design
+                factor, posterior_jitter = _stable_cholesky(system, context="primal posterior system")
+                rhs = scaled_design.T @ (y_centered / sqrt_sigma2)
+                solve_rhs = np.linalg.solve(factor.T, np.linalg.solve(factor, rhs))
+                weights = sqrt_prior_variance * solve_rhs
+                identity = np.eye(n_features, dtype=np.float64)
+                solve_identity = np.linalg.solve(factor.T, np.linalg.solve(factor, identity))
+                covariance = (
+                    sqrt_prior_variance[:, None] * solve_identity * sqrt_prior_variance[None, :]
+                )
+                determinant_factor = factor
+                determinant_jitter = posterior_jitter
+            covariance = (covariance + covariance.T) * 0.5
             logdet = n_rows * math.log(sigma2) + 2.0 * float(np.log(np.diag(determinant_factor)).sum())
-            quadratic = float(y_centered @ y_centered) / sigma2 - float(rhs @ weights)
+            rhs_original = (x.T @ y_centered) / sigma2
+            quadratic = float(y_centered @ y_centered) / sigma2 - float(rhs_original @ weights)
             log_marginal = -0.5 * (n_rows * math.log(2.0 * math.pi) + logdet + quadratic)
         if not np.isfinite(weights).all() or not np.isfinite(covariance).all() or not math.isfinite(log_marginal):
             raise ModelFitError("posterior or marginal likelihood contains a non-finite value")

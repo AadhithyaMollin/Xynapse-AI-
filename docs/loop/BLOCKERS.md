@@ -45,4 +45,11 @@
 - **Change:** Use duplicated orthogonal feature clusters, so selecting one cluster removes uncertainty for its duplicate while independent clusters remain available. Keep the required comparison against a fixed seeded random batch.
 - **Result:** The greedy selections stay separated and the acquisition focused suite passes. The selector itself was not changed to add an unregistered distance heuristic.
 
+## Phase 6 posterior conditioning
+
+- **Symptom:** The first quick synthetic benchmark emitted repeated large-jitter warnings during evidence optimization on low-N, high-dimensional designs.
+- **Hypothesis:** Forming a feature-space Gram determinant and solving the primal posterior at extreme optimizer probes was numerically ill-conditioned when the design was rank deficient. Relative jitter at those probes could distort the marginal likelihood.
+- **Change:** Evaluate posterior and determinant systems in the smaller dual space when labels are fewer than features, use the primal form for tall designs, and bound evidence-fit precisions/noise away from numerically extreme lower values. Keep bounded Cholesky escalation and its warning behavior intact.
+- **Result:** Fixed-hyperparameter posterior tests and the synthetic episode suite pass; the quick benchmark rerun completes with no Cholesky stabilization warnings and byte-identical aggregated JSON across repeated runs.
+
 Predictions are computational hypotheses, not experimental findings.

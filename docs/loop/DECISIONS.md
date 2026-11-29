@@ -36,4 +36,12 @@
 - If the per-position cap makes the requested batch infeasible, acquisition raises a typed error rather than silently returning a short batch or violating the cap. The output key is the mutation token, accompanied by all key fields so CSV exports remain unambiguous.
 - The naive zero-shot baseline assumes a positive anchor-to-assay relation; the oracle-sign baseline receives only a precomputed sign from the simulator, never oracle labels or values.
 
+## Phase 6
+
+- Synthetic generator parameters and quick/full assay counts live in the strict loop config. Generated Tier-C features are explicit synthetic proxies, not Tier-1 model outputs; benchmark artifacts state this in both `data_origin` and a visible banner.
+- Simulation evaluation keeps a separate truth mapping for scoring. Strategy calls receive only the scored/oracle intersection, feature matrix, queried-key history, and the oracle sign only for the intentionally favorable oracle-sign baseline. An injected oracle can be checked with a poisoned attribute guard.
+- Evidence fitting uses the dual posterior/determinant form for wide low-N designs and primal solves for tall designs. The log-space bounds exclude numerically extreme variance/precision combinations; default prior settings remain candidates in optimization.
+- Primary EF uses a top set of `ceil(q * intersection_size)` candidates, stable-key ties, and the registered denominator `q`; the pool intersection is computed before the top set. Across-assay comparisons are descriptive below the preregistered assay-count threshold; Wilcoxon is limited to primary EF when eligible.
+- Benchmark JSON omits timestamps and records the config hash, source-tree hash, git SHA, and source-dirty flag. Repeated runs with the same committed source/config/seeds are expected to be byte-identical.
+
 Predictions are computational hypotheses, not experimental findings.
