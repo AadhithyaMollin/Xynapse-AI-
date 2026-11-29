@@ -2,6 +2,8 @@
 
 This split and objective mapping is frozen before any held-out frozen predictions are materialized and before any real benchmark outcome is computed. PTEN and TP53 case-study assays are listed in `configs/loop.yaml` as `demo_only`; they are never part of dev/test evaluation.
 
+Pre-registration commit: `8f166fd61ba7ac5a3ae624f1c39692975c76221f`
+
 ## Assignment rule
 
 For each target separately, sort the recorded held-out protein IDs by the ascending hexadecimal SHA-256 digest of the UTF-8 protein ID. Assign the first floor-half to `dev` and the remainder to `test`. The exact machine-readable assignments below are also validated against the frozen config and inventory by `tests/loop/test_preregistration.py`.
