@@ -17,6 +17,12 @@ Inspection date: 2026-11-29.
 
 ## Resume point
 
-No v2 phase has a committed gate. V0 is incomplete: baseline regression, scope-guard verification, saved-episode H1 diagnosis review, V0 config validation, and V0 gate documentation remain. The existing diagnosis artifacts are uncommitted and not trusted as completed work.
+No v2 phase had a committed gate at resume entry. V0 was incomplete at that point; the initial diagnosis artifacts were uncommitted scratch and were not trusted as completed work.
+
+## V0 closure
+
+- V0 source gate is committed as `dcfd301` (`loop-v2(phase-0): complete V0 baseline and H1 diagnosis`); push and tag status are recorded in the worklog after the gate operation.
+- Baseline evidence is generated at `docs/loop/v2/BASELINE_V2.md` and `reports/loop/v2/baseline_v2.json`; the saved-v1 H1 diagnosis is at `docs/loop/v2/V2_DIAGNOSIS.md` and `reports/loop/v2/diagnosis_v2.json`.
+- The family release directory was verified to exist but its contents remain unread; V1 precedes F0, where release contents will be inventoried read-only.
 
 Predictions are computational hypotheses, not experimental findings.
