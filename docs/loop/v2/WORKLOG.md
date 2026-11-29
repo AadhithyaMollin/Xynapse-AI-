@@ -56,4 +56,7 @@ Predictions are computational hypotheses, not experimental findings.
 - V2 core gate commit `1e7f029` (`loop-v2(phase-2): implement meta-prior and posterior core`) is on `Innovation-prototyping`; the staged diff contained only the three new v2 modules, their tests, and the two phase notes.
 - Focused tests (`60 passed`), full regression (`321 passed`), the v2 claims audit, v1 report check, F0 inventory check, and scope guard all passed before the core commit; legacy audit failures match baseline.
 - The phase-2 gate record is commit `5445032`; `Innovation-prototyping` and tag `loop-v2-phase-2` were pushed successfully, with the tag on that gate-record commit.
-- Next: implement V3 acquisition, calibration, direction posterior, strategy registry, and episode runner; do not compute confirmatory evaluation results.
+- Implemented V3 deterministic parallel Thompson acquisition, UCB and ablations, frozen-v1/baseline strategy adapters, orientation reporting, MAP-component LOO inflation, mixture intervals, reliability summaries, and a sealed episode runner with R15 runtime assertions.
+- Added V3 fixture coverage for row-order invariance, independent draw streams, orientation proportions, objective symmetry, position caps, LOO-vs-refit equality, mixture interval Monte Carlo checks, causal unqueried-label perturbation, and v1 strategy adapters.
+- V3 validation: focused v2 suite `80 passed`; full regression `341 passed`; scope guard `2 passed`; Lab Loop claims audit, v1 report check, and F0 inventory check pass. Legacy audit failures match baseline.
+- No real-data V2 prior, benchmark, or confirmatory result has been run. V3 files are still uncommitted; next gate is stage/review/commit/tag, then V4 timing only.

@@ -11,8 +11,11 @@ em:
 loo_min_labels: 8
 inflation_clip: [0.5, 4.0]
 interval_nominal: 0.80
+reliability_bins: 10
 strategy_defaults:
   ts_scale: 1.0
   ell: 2
   position_cap: none
   prior_tempering: 1.0
+  ucb_beta: 1.0
+  no_meta_tau_P: 1.0

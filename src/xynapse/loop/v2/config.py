@@ -24,10 +24,11 @@ _TOP_KEYS = {
     "loo_min_labels",
     "inflation_clip",
     "interval_nominal",
+    "reliability_bins",
     "strategy_defaults",
 }
 _EM_KEYS = {"max_iter", "tol"}
-_STRATEGY_KEYS = {"ts_scale", "ell", "position_cap", "prior_tempering"}
+_STRATEGY_KEYS = {"ts_scale", "ell", "position_cap", "prior_tempering", "ucb_beta", "no_meta_tau_P"}
 
 
 def _fail(source: str, message: str) -> NoReturn:
@@ -90,6 +91,7 @@ def validate_v2_config(raw: object, *, source: str = "<mapping>") -> dict[str, A
     interval_nominal = _finite_number(config["interval_nominal"], "interval_nominal", source)
     if not 0.0 < interval_nominal < 1.0:
         _fail(source, f"interval_nominal must be strictly between 0 and 1, got {interval_nominal}")
+    _positive_int(config["reliability_bins"], "reliability_bins", source)
 
     em = _mapping(config["em"], "em", source, _EM_KEYS)
     _positive_int(em["max_iter"], "em.max_iter", source)
@@ -117,6 +119,10 @@ def validate_v2_config(raw: object, *, source: str = "<mapping>") -> dict[str, A
         _fail(source, "strategy_defaults.prior_tempering must be strictly positive")
     if float(strategy["prior_tempering"]) > 1.0:
         _fail(source, "strategy_defaults.prior_tempering must be at most 1")
+    if _finite_number(strategy["ucb_beta"], "strategy_defaults.ucb_beta", source) < 0.0:
+        _fail(source, "strategy_defaults.ucb_beta must be non-negative")
+    if _finite_number(strategy["no_meta_tau_P"], "strategy_defaults.no_meta_tau_P", source) <= 0.0:
+        _fail(source, "strategy_defaults.no_meta_tau_P must be strictly positive")
 
     config["em"] = em
     config["inflation_clip"] = clip_values

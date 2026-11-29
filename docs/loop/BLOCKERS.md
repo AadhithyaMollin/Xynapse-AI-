@@ -163,3 +163,14 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** The generated fixture had too few labels to make the expected posterior concentration reliable; this did not indicate a normalization or sign-symmetry defect.
 - **Change:** Increased fixture sample size while keeping the posterior threshold unchanged.
 - **Result:** Focused v2 feature/meta/posterior tests pass (`24 passed`); mixture probabilities normalize and sign reversal swaps orientation weights.
+
+## V3 implementation test failures
+
+- **Symptom:** The first V3 focused run failed acquisition/simulation tests because the posterior predictor received a position design containing only labeled rows while scoring the full candidate pool.
+- **Hypothesis:** The fitter's returned position matrix was correctly shaped for the training observations but was reused for candidate prediction.
+- **Change:** Keep the labeled design only for posterior fitting and construct the active position design across the full pool for scoring; add row-alignment coverage.
+- **Result:** The acquisition/simulation failures cleared; the focused suite passed (`80 passed`) and the full regression passed (`341 passed`).
+- **Symptom:** The first orientation-reliability fixture did not produce a sufficiently separated positive-orientation posterior.
+- **Hypothesis:** The fixture had a weak prior relative to its response scale and a mixed ordering of informative anchor values.
+- **Change:** Make the fixture explicitly well-separated with a stronger planted anchor prior and informative labels; retain the original posterior probability and direction thresholds.
+- **Result:** The orientation posterior moves toward the planted positive orientation; all calibration tests pass. No real-data evaluation was used to tune this fixture.
