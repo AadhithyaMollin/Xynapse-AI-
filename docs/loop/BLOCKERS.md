@@ -128,4 +128,4 @@ Predictions are computational hypotheses, not experimental findings.
 - **Symptom:** The fresh clone installed requirements and passed all 129 loop tests, then the real CLI smoke failed with `ModuleNotFoundError: No module named 'xynapse'` while preparing the verified PTEN observation.
 - **Hypothesis:** The parent clean-clone checker process did not include the cloned repository's `src` directory on `sys.path`; the CLI subprocess did.
 - **Change:** Resolve and temporarily prepend the clone's `src` path before importing its mutation parser; use that clone path for the checked import.
-- **Result:** Correction is committed for rerun; final clean-clone result pending.
+- **Result:** The clean-clone rerun passed after installing requirements: all loop tests passed, the CLI completed init/propose/ingest/propose with one archive-checksum-verified PTEN measurement and the provenance-verified pool, and the headless Streamlit health endpoint returned `ok`. The first failed attempt remains documented here; no benchmark evaluation was repeated.

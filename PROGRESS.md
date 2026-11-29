@@ -151,3 +151,8 @@
 - Rendered the held-out real-data report, README block, model card, demo script, figure-source manifest, and figures from the recorded JSON artifacts. The report distinguishes dev tuning from the held-out test inventory and makes no superiority claim against the favorable oracle-sign baseline.
 - Added a numeric-source audit, exact generated-text check, real-provenance/figure-hash checks, and a temporary README tampering test. Repeated report generation was byte-identical.
 - Full regression tests and focused report/scope tests passed. Legacy table/leakage/claims audits remain at their recorded Phase 0 baseline; no Phase 7 evaluation was rerun.
+
+### Lab Loop Phase 11 — final verification and handoff
+- Added targeted regression coverage for labeled-candidate exclusion, a source mutation harness, and a clean-clone verifier. `reports/loop/mutation_check.json` records assertion-based kills for every registered mutant.
+- The clean clone installed the project requirements, passed the loop test suite, completed a provenance-verified PTEN init/propose/ingest/propose CLI smoke using a checksum-verified DMS observation, and passed the headless Streamlit health check. The initial checker import-path failure and its fix are in `docs/loop/BLOCKERS.md`.
+- Full and reversed-order regression runs passed; the generated real-data report and claims audit remain unchanged, and the preregistered held-out evaluation was not rerun. Exact evidence and the honest interpretation are in `docs/loop/HANDOFF.md`.

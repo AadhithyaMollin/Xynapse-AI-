@@ -10,4 +10,10 @@ The user-supplied processed path is `/Users/parthsrivastava/Developer/xynapse-ai
 
 The previous Phase 0 Tier C note described a different checkout state, before the user supplied this real data root. Synthetic-only output is not an acceptable outcome under the resume contract. Synthetic fixtures must be isolated to tests and must not produce product, report, or headline outputs.
 
+## Final benchmark tier after Phase 7
+
+The real-data gate and held-out prediction materialization completed. The final inventory supports **claim-grade evaluation for stability** and **descriptive-only evaluation for function**: the stability test cohort meets the preregistered minimum assay count for cross-assay claims, while the function test cohort does not. PTEN remains a real-data live-demo option and is excluded from held-out statistics. The authoritative pools, labels, checksums, and membership evidence are in `DATA_INVENTORY.json`; the final measured comparison is in `../../reports/loop/aggregated.json` relative to this document.
+
+The measured outcome is mixed and does not support an overall superiority claim. Adaptive acquisition beats random on the registered stability test assays but loses to the deliberately favorable oracle-sign baseline on all of them. Function comparisons are descriptive and mixed. See the primary EF@B entries in `reports/loop/aggregated.json`; no test result was used for tuning and no held-out evaluation was rerun during Phase 11.
+
 Predictions are computational hypotheses, not experimental findings.
