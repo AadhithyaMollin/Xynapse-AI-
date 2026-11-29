@@ -156,3 +156,10 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** The legacy audits intentionally accept dataset hashes recorded by the protected `DATA_INVENTORY.json`; new v2 inventory and derived report hashes are source-artifact checksums, not datasets.
 - **Change:** Split verified source-data hashes into `dataset_checksums` and generated/derived hashes into `source_artifact_checksums`; added the standard disclaimer to the generated quarantine note after the legacy claims audit identified its absence.
 - **Result:** Focused provenance/family checks pass; the full regression passes (`292 passed`); `loop_claims_audit.py` and v1 report `--check` pass. The legacy claims audit has only the documented protected `app/app.py` disclaimer failure. `validate_tables.py --dir <supplied processed/>` reproduces the baseline feature/protein membership mismatch, and `leakage_audit.py` reproduces the missing checkout-local split-assignment file. No tests were weakened.
+
+## V2 orientation fixture threshold
+
+- **Symptom:** The first posterior orientation fixture produced `P(s=+1)=0.9395`, below its registered well-separated fixture assertion.
+- **Hypothesis:** The generated fixture had too few labels to make the expected posterior concentration reliable; this did not indicate a normalization or sign-symmetry defect.
+- **Change:** Increased fixture sample size while keeping the posterior threshold unchanged.
+- **Result:** Focused v2 feature/meta/posterior tests pass (`24 passed`); mixture probabilities normalize and sign reversal swaps orientation weights.
