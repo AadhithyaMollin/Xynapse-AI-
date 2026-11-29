@@ -1,0 +1,151 @@
+{
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "ProteinGym_source_archive_as_recorded": "3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921",
+    "processed/features_tier1.parquet": "35304ff669593fde16983dcc62cec11e86bfaa844346f1f366184c945f7b3fb2",
+    "processed/proteins.parquet": "d76d5fe18d6a6ca2d27abfbefb16fe9fd13516461d6aeff1225002526b431bf9"
+  },
+  "dataset_ids": [
+    "TP53:P04637",
+    "TP63_TP73_RELEASE",
+    "PTEN:P60484"
+  ],
+  "excluded_items": {
+    "FAM_O": "No TP53 data card exists in the repository, so no orientation demo is registered.",
+    "PTEN_as_family_member": "P60484 is not a p53-family member; it is used only for the registered FAM-N negative control.",
+    "TP53_as_fresh_FAM_LT_A_target": "Previously evaluated in v1; R13 permits exploratory/source use only.",
+    "TP63_as_live_or_transfer_target": "Quarantined under R19 until source provenance, pool model checksum, and assay labels are supplied.",
+    "TP73_as_live_or_transfer_target": "Quarantined under R19 until source provenance, pool model checksum, and assay labels are supplied."
+  },
+  "family": [
+    "TP53",
+    "TP63",
+    "TP73"
+  ],
+  "family_and_pten_ids_excluded_from_meta_prior": [
+    "P04637",
+    "P60484",
+    "TP63",
+    "TP73"
+  ],
+  "leakage_evidence_sha256": "92c68a10488ccb9fe74bc4b711eda4e25833104701972afc32e1dedbd62e5d22",
+  "live_mode_members": [
+    "TP53"
+  ],
+  "lt_a_fresh_evaluation_members": [],
+  "lt_a_members": [
+    "TP53"
+  ],
+  "lt_b_members": [],
+  "member_evidence": {
+    "TP53": {
+      "reason": "Repository DATA_INVENTORY records four ProteinGym assay members; committed case-study variant labels match the inventory key counts and verified repo pool, but this protein is burned under R13.",
+      "source_assay_ids": [
+        "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+        "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+        "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+        "P53_HUMAN_Kotler_2018"
+      ],
+      "tier": "LT-A source only; exploratory/live because v1 case study was already seen",
+      "training_cohort_member": false,
+      "verified_pool": true
+    },
+    "TP63": {
+      "reason": "Candidate sequence/pool files are unverified-by-source; no source-documented continuous assay labels exist; positional annotations do not establish damaging-class labels.",
+      "tier": "LT-C for verified experiments",
+      "training_cohort_member": false,
+      "verified_pool": false
+    },
+    "TP73": {
+      "reason": "Candidate sequence/pool files are unverified-by-source; no source-documented continuous assay labels exist; positional annotations do not establish damaging-class labels.",
+      "tier": "LT-C for verified experiments",
+      "training_cohort_member": false,
+      "verified_pool": false
+    }
+  },
+  "member_ids": {
+    "TP53": "P04637",
+    "TP63": "TP63",
+    "TP73": "TP73"
+  },
+  "meta_prior_training_ids_sha256": "0e94f90e03bd8d6d4a5aba7fd7918748aa66895a14a9f377f0decdb504fdbd97",
+  "negative_control_available": true,
+  "negative_control_pairs": [
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Kotler_2018",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+      "target_protein_id": "P60484"
+    },
+    {
+      "source_assay_id": "P53_HUMAN_Kotler_2018",
+      "source_protein_id": "P04637",
+      "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+      "target_protein_id": "P60484"
+    }
+  ],
+  "negative_control_provenance_note": "Repository DATA_INVENTORY records the source archive checksum and assay members; derived case-study rows match inventory counts and repo pools. The original source archive is not present at its recorded path, so family results remain exploratory.",
+  "orientation_demo_candidates": [],
+  "orientation_demo_reason": "No TP53 data card was found; candidates are not inferred from the case-study report.",
+  "reason": {
+    "live_mode_members": "Only repository-verified TP53 pool/labels qualify; TP63/TP73 release files are quarantined.",
+    "lt_a_members": "TP53 has assay-grade DMS_score labels from DATA_INVENTORY but is already seen; listed as source-only, not fresh evaluation.",
+    "lt_b_members": "No verified damaging-class annotations are available for TP63 or TP73.",
+    "negative_control_available": "PTEN and TP53 have repository case-study labels and pools, verified against DATA_INVENTORY row counts and WT matches.",
+    "transfer_pairs": "No ordered family pair has both a verified source and target LT-A pool/label set."
+  },
+  "release_inventory_sha256": "d25751decde511ef8c953380e9a56c89bd32364876f1d39a6b2f47ee8a0706c2",
+  "schema_version": 1,
+  "source_artifact_checksums": {
+    "TP63_TP73_RELEASE_inventory": "d25751decde511ef8c953380e9a56c89bd32364876f1d39a6b2f47ee8a0706c2",
+    "docs/loop/DATA_INVENTORY.json": "dda5e0628255e23b238b65f98f9defd104820fb494140a707b39eef3b40c5a2c",
+    "docs/loop/v2/DATA_INVENTORY_V2.json": "0447649df369670dd8125fa755d23b6c0faef18e9d28e875e50f2002ff359db9",
+    "reports/loop/v2/family/leakage_family.json": "92c68a10488ccb9fe74bc4b711eda4e25833104701972afc32e1dedbd62e5d22",
+    "reports/tables/test_case_study_P04637_variants.csv": "395a5a82ba18b588b02f5982205c55cd747a61b8edbe1f8e91b1167a8b2befaa",
+    "reports/tables/test_case_study_P60484_variants.csv": "6d0869f0c48eba61bccc32e446484f193be6005b82a0a7494a50d6b0d034b876"
+  },
+  "status": "F0 plan; not a performance result",
+  "transfer_pair_exclusion_reasons": {
+    "TP53_to_TP63": "TP63 has no verified LT-A labels/pool; quarantined under R19.",
+    "TP53_to_TP73": "TP73 has no verified LT-A labels/pool; quarantined under R19.",
+    "TP63_to_TP53": "TP63 source labels/pool are unverified-by-source.",
+    "TP73_to_TP53": "TP73 source labels/pool are unverified-by-source."
+  },
+  "transfer_pairs": []
+}

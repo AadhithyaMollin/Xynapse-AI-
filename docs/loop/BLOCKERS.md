@@ -142,3 +142,17 @@ Predictions are computational hypotheses, not experimental findings.
 - **Change:** Log the disposition in `WORKLOG.md`/`DECISIONS.md`, discard only the stale search output, missing-release note, and search-only helper, then perform F0 from the supplied path as required.
 - **Result:** Rerun the full regression suite after cleanup; no tests are to be weakened or skipped.
 - **Resolution:** Removed only the obsolete uncommitted search scratch. The final full suite passes (`271 passed`); the baseline is captured by `scripts/loop_v2_baseline.py` in `reports/loop/v2/baseline_v2.json` and `docs/loop/v2/BASELINE_V2.md`. `loop_claims_audit.py` passes. Legacy audits retain baseline failures: `validate_tables.py` reports feature/protein membership mismatches, `leakage_audit.py` cannot find checkout-local `data/interim/split_assignments.parquet`, and `claims_audit.py` flags the protected `app/app.py` disclaimer. No existing test or protected behavior was weakened.
+
+## F0 family-inventory generation
+
+- **Symptom:** The first regenerated family inventory stopped with `NameError` while building the leakage dataset ID.
+- **Hypothesis:** The new field referenced a helper-local training list instead of the already-available inventory count.
+- **Change:** Use `leakage["training_assay_count"]`, which is derived from the verified training inventory.
+- **Result:** Regeneration and `--check` both pass; the leakage artifact contains the complete TP53-to-training comparison set. Focused family tests pass; full F0 regression and audits are pending.
+
+## F0 provenance regression and audit
+
+- **Symptom:** The first full suite after generating F0 failed two provenance tests because the report artifacts mixed hashes of source datasets with hashes of inventory/report files in `dataset_checksums`.
+- **Hypothesis:** The legacy audits intentionally accept dataset hashes recorded by the protected `DATA_INVENTORY.json`; new v2 inventory and derived report hashes are source-artifact checksums, not datasets.
+- **Change:** Split verified source-data hashes into `dataset_checksums` and generated/derived hashes into `source_artifact_checksums`; added the standard disclaimer to the generated quarantine note after the legacy claims audit identified its absence.
+- **Result:** Focused provenance/family checks pass; the full regression passes (`292 passed`); `loop_claims_audit.py` and v1 report `--check` pass. The legacy claims audit has only the documented protected `app/app.py` disclaimer failure. `validate_tables.py --dir <supplied processed/>` reproduces the baseline feature/protein membership mismatch, and `leakage_audit.py` reproduces the missing checkout-local split-assignment file. No tests were weakened.
