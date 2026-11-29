@@ -1,0 +1,21 @@
+seed_base: 20261129
+batch_size: 12
+rounds: 6
+top_q: 0.10
+ucb_beta: 1.0
+explore_frac: 0.25
+max_per_position: 2
+min_labels_for_evidence_fit: 5
+min_labels_for_direction: 8
+bootstrap_B: 2000
+interval_nominal: 0.80
+n_seeds_full: 30
+n_seeds_quick: 5
+dev_grid:
+  ucb_beta: [0.0, 0.5, 1.0, 2.0]
+  explore_frac: [0.0, 0.2, 0.4]
+  max_per_position: [1, 2, 3]
+default_prior:
+  tau_A: 1.0e-2
+  tau_R: 1.0e+1
+  sigma2: 1.0
