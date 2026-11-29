@@ -115,3 +115,10 @@ Predictions are computational hypotheses, not experimental findings.
 - The saved-real-JSON report, README block, model card, demo script, figure manifest, and figures were regenerated. Re-rendering all generated outputs produced no byte changes.
 - Focused report/provenance/scope tests and the claims audit passed, including a temporary hand-edited README number that the numeric-source audit rejected.
 - The full regression suite passed. `validate_tables.py`, `leakage_audit.py`, and `claims_audit.py` retain the exact Phase 0 baseline limitations: unavailable checkout-local processed/split tables and the protected `app/app.py` disclaimer mismatch. No protected behavior or registered benchmark evaluation was changed.
+
+## Phase 11 mutation harness detection
+
+- **Symptom:** The intentionally flipped UCB-sign mutant caused its focused test assertion to fail, but the harness reported a subprocess failure instead of a killed mutant.
+- **Hypothesis:** The harness expected pytest's verbose separator summary, while quiet mode prints a `FAILED <nodeid>` line followed by a compact summary.
+- **Change:** Detect the explicit pytest failed-node summary; import/collection errors still do not count as mutant kills.
+- **Result:** Rerun the full mutation matrix and require assertion-failure evidence for every mutant.

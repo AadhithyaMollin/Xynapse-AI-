@@ -1,0 +1,184 @@
+{
+  "artifact_kind": "source_mutation_test",
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "data_origin_note": "REAL identifies the verified release provenance attached for repository auditing. Mutation tests use test-only fixtures and this artifact stores no assay measurements or synthetic outputs.",
+  "dataset_checksums": {
+    "2MXD.pdb:features_tier1.parquet": "725b8e03c3b12baa71e9fb66935aead002d823a047c530cf2ebf1ce57e26d605",
+    "2MXD.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "2MXD.pdb:predictions.parquet": "f0aacc52b772de253bf88e6dd4d1fe394856c65633d6a7bbacb3d4806783d18e",
+    "2MXD.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "GLPA_HUMAN_Elazar_2016:features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+    "GLPA_HUMAN_Elazar_2016:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "GLPA_HUMAN_Elazar_2016:predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+    "GLPA_HUMAN_Elazar_2016:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "HHH_rd2_0090.pdb:features_tier1.parquet": "8a6714db5980779b0fa9ad594fa5fd57d26677879948ce6319c05bec933cab40",
+    "HHH_rd2_0090.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "HHH_rd2_0090.pdb:predictions.parquet": "130dfabe649a9a3f387afd497ef18c2dd9efec4d8240febdd4f8a2ddbac702f4",
+    "HHH_rd2_0090.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "IF1_ECOLI_Kelsic_2016:features_tier1.parquet": "a0b91012afb77e5f34caff43ffe361f1e21f79ba4acd7c4b10a9f5034c95e7f7",
+    "IF1_ECOLI_Kelsic_2016:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "IF1_ECOLI_Kelsic_2016:predictions.parquet": "a19b345c682de2f39d90935e7ea66673e23cec8cfcc2f8ee58f449ccf2652a45",
+    "IF1_ECOLI_Kelsic_2016:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "XX|run7_0974_0003.pdb:features_tier1.parquet": "7818b8894f1c1a91bfc90953506c45ec5745266de32c27f5ca962656d7389bc8",
+    "XX|run7_0974_0003.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "XX|run7_0974_0003.pdb:predictions.parquet": "1eb1bf053eff6f8293e336dd5137cb8c320a6d32b7753133f7a4f821c0e5786d",
+    "XX|run7_0974_0003.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "r11_80_TrROS_Hall.pdb:features_tier1.parquet": "dbfde4f2ea5855ff7e92548dffeea59877d467465e3c42cba55b318a48890acb",
+    "r11_80_TrROS_Hall.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "r11_80_TrROS_Hall.pdb:predictions.parquet": "68af7866be5d34a70b24e7b1ccbe60e6016011116be8df0c7009a98ae0ee144f",
+    "r11_80_TrROS_Hall.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "2MXD.pdb",
+    "GLPA_HUMAN_Elazar_2016",
+    "HHH_rd2_0090.pdb",
+    "IF1_ECOLI_Kelsic_2016",
+    "XX|run7_0974_0003.pdb",
+    "r11_80_TrROS_Hall.pdb"
+  ],
+  "mutants": [
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____________ test_ucb_zero_bonus_selects_planted_argmax_and_argmin _____________\ntests/loop/test_acquire.py:190: in test_ucb_zero_bonus_selects_planted_argmax_and_argmin\n    assert maximize.iloc[0][\"position\"] == 4\nE   assert np.int64(1) == 4\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "UCB sign",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin",
+      "tests": [
+        "tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "FF                                                                       [100%]\n=================================== FAILURES ===================================\n____________ test_ucb_zero_bonus_selects_planted_argmax_and_argmin _____________\ntests/loop/test_acquire.py:191: in test_ucb_zero_bonus_selects_planted_argmax_and_argmin\n    assert minimize.iloc[0][\"position\"] == 1\nE   assert np.int64(4) == 1\n__________ test_maximize_and_negated_minimize_have_objective_symmetry __________\ntests/loop/test_acquire.py:102: in test_maximize_and_negated_minimize_have_objective_symmetry\n    assert set(maximize[\"key\"]) == set(minimize_negated[\"key\"])\nE   AssertionError: assert {'C2F', 'D3A'... 'D3E', 'D3F'} == {'A1C', 'A1D'... 'E4F', 'F5A'}\nE     \nE     Extra items in the left set:\nE     'D3C'\nE     'D3F'\nE     'C2F'\nE     'D3A'\nE     'D3E'...\nE     \nE     ...Full output truncated, use '-vv' to show\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin\nFAILED tests/loop/test_acquire.py::test_maximize_and_negated_minimize_have_objective_symmetry\n2 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "Minimize sign",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin",
+      "tests": [
+        "tests/loop/test_acquire.py::test_ucb_zero_bonus_selects_planted_argmax_and_argmin",
+        "tests/loop/test_acquire.py::test_maximize_and_negated_minimize_have_objective_symmetry"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n________ test_positions_are_one_based_and_boundary_positions_round_trip ________\ntests/loop/test_mutation_keys.py:20: in test_positions_are_one_based_and_boundary_positions_round_trip\n    first = parse_mutation(\"A1C\", protein_id=\"PTEST\")\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/private/var/folders/ff/vqxm8q9n377fr4dgx4mvt9xr0000gn/T/zed-agent-terminal-KaiSlT/xynapse-loop-mutant-1fjm2eab/src/xynapse/loop/schema.py:54: in parse_mutation\n    return MutationKey(protein_id=protein_id, position=position, wt=wt, mut=mutant)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n<string>:7: in __init__\n    ???\n/private/var/folders/ff/vqxm8q9n377fr4dgx4mvt9xr0000gn/T/zed-agent-terminal-KaiSlT/xynapse-loop-mutant-1fjm2eab/src/xynapse/loop/schema.py:32: in __post_init__\n    raise MutationParseError(f\"position must be a positive 1-based integer, got {self.position!r}\")\nE   xynapse.loop.schema.MutationParseError: position must be a positive 1-based integer, got 0\n=========================== short test summary info ============================\nFAILED tests/loop/test_mutation_keys.py::test_positions_are_one_based_and_boundary_positions_round_trip\n1 failed in 0.02s\n",
+      "killed": true,
+      "mutant": "Position off-by-one",
+      "source_file": "src/xynapse/loop/schema.py",
+      "test_summary": "FAILED tests/loop/test_mutation_keys.py::test_positions_are_one_based_and_boundary_positions_round_trip",
+      "tests": [
+        "tests/loop/test_mutation_keys.py::test_positions_are_one_based_and_boundary_positions_round_trip"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___ test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score ___\ntests/loop/test_acquire.py:59: in test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score\n    assert tuple(batch.iloc[0][[\"protein_id\", \"position\", \"wt\", \"mut\"]]) != labeled_key\nE   AssertionError: assert ('PTEST', np.int64(1), 'A', 'E') != ('PTEST', np.int64(1), 'A', 'E')\nE    +  where ('PTEST', np.int64(1), 'A', 'E') = tuple(protein_id    PTEST\\nposition          1\\nwt                A\\nmut               E\\nName: 0, dtype: object)\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "Labeled-key leakage",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score",
+      "tests": [
+        "tests/loop/test_acquire.py::test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_______ test_oracle_exposes_only_sorted_keys_and_explicit_query_results ________\ntests/loop/test_oracle.py:16: in test_oracle_exposes_only_sorted_keys_and_explicit_query_results\n    with pytest.raises(AttributeError, match=\"does not expose\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   AssertionError: Regex pattern did not match.\nE     Expected regex: 'does not expose'\nE     Actual message: \"'SealedOracle' object has no attribute 'labels'\"\n=========================== short test summary info ============================\nFAILED tests/loop/test_oracle.py::test_oracle_exposes_only_sorted_keys_and_explicit_query_results\n1 failed in 0.04s\n",
+      "killed": true,
+      "mutant": "Oracle leakage",
+      "source_file": "src/xynapse/loop/oracle.py",
+      "test_summary": "FAILED tests/loop/test_oracle.py::test_oracle_exposes_only_sorted_keys_and_explicit_query_results",
+      "tests": [
+        "tests/loop/test_oracle.py::test_oracle_exposes_only_sorted_keys_and_explicit_query_results"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____ test_feature_design_splits_anchors_and_reports_pool_median_imputation _____\ntests/loop/test_features.py:45: in test_feature_design_splits_anchors_and_reports_pool_median_imputation\n    assert design.matrix[0, 2] == pytest.approx(expected_imputed)\nE   assert np.float64(-0...4034337526483) == -0.0152697469...3309 ± 1.5e-08\nE     \nE     comparison failed\nE     Obtained: -0.02064034337526483\nE     Expected: -0.015269746906243309 ± 1.5e-08\n=========================== short test summary info ============================\nFAILED tests/loop/test_features.py::test_feature_design_splits_anchors_and_reports_pool_median_imputation\n1 failed in 0.20s\n",
+      "killed": true,
+      "mutant": "No pool standardization",
+      "source_file": "src/xynapse/loop/features.py",
+      "test_summary": "FAILED tests/loop/test_features.py::test_feature_design_splits_anchors_and_reports_pool_median_imputation",
+      "tests": [
+        "tests/loop/test_features.py::test_feature_design_splits_anchors_and_reports_pool_median_imputation"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____ test_explore_selection_scores_use_epistemic_std_and_updates_covariance ____\ntests/loop/test_acquire.py:123: in test_explore_selection_scores_use_epistemic_std_and_updates_covariance\n    np.testing.assert_allclose(batch[\"score\"].to_numpy(), batch[\"epistemic_std\"].to_numpy())\nE   AssertionError: \nE   Not equal to tolerance rtol=1e-07, atol=0\nE   \nE   Mismatched elements: 2 / 2 (100%)\nE   Mismatch at indices:\nE    [0]: 1.4142135623730951 (ACTUAL), 1.0 (DESIRED)\nE    [1]: 1.4142135623730951 (ACTUAL), 1.0 (DESIRED)\nE   Max absolute difference among violations: 0.41421356\nE   Max relative difference among violations: 0.41421356\nE    ACTUAL: array([1.414214, 1.414214])\nE    DESIRED: array([1., 1.])\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "Wrong variance",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance",
+      "tests": [
+        "tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______ test_equal_scores_use_stable_mutation_key_across_pool_permutations ______\ntests/loop/test_acquire.py:144: in test_equal_scores_use_stable_mutation_key_across_pool_permutations\n    assert first[\"key\"].tolist() == second[\"key\"].tolist() == [\"A1C\", \"A2C\"]\nE   AssertionError: assert ['A4C', 'A1C'] == ['A2C', 'A3C']\nE     \nE     At index 0 diff: 'A4C' != 'A2C'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_equal_scores_use_stable_mutation_key_across_pool_permutations\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "No stable tie-break",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_equal_scores_use_stable_mutation_key_across_pool_permutations",
+      "tests": [
+        "tests/loop/test_acquire.py::test_equal_scores_use_stable_mutation_key_across_pool_permutations"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n_____ test_positive_and_inverted_assay_relations_resolve_deterministically _____\ntests/loop/test_direction.py:16: in test_positive_and_inverted_assay_relations_resolve_deterministically\n    assert result.state == \"resolved_positive\"\nE   AssertionError: assert 'resolved_negative' == 'resolved_positive'\nE     \nE     - resolved_positive\nE     ?          ^^^^\nE     + resolved_negative\nE     ?          ^^^^\n=========================== short test summary info ============================\nFAILED tests/loop/test_direction.py::test_positive_and_inverted_assay_relations_resolve_deterministically\n1 failed in 0.43s\n",
+      "killed": true,
+      "mutant": "Direction state flipped",
+      "source_file": "src/xynapse/loop/direction.py",
+      "test_summary": "FAILED tests/loop/test_direction.py::test_positive_and_inverted_assay_relations_resolve_deterministically",
+      "tests": [
+        "tests/loop/test_direction.py::test_positive_and_inverted_assay_relations_resolve_deterministically"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n___ test_top_q_and_enrichment_factor_match_hand_computation_both_objectives ____\ntests/loop/test_metrics.py:25: in test_top_q_and_enrichment_factor_match_hand_computation_both_objectives\n    assert top == (keys[9], keys[8])\nE   AssertionError: assert (('PTEST', 1,... 2, 'A', 'C')) == (('PTEST', 10... 9, 'A', 'C'))\nE     \nE     At index 0 diff: ('PTEST', 1, 'A', 'C') != ('PTEST', 10, 'A', 'C')\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/loop/test_metrics.py::test_top_q_and_enrichment_factor_match_hand_computation_both_objectives\n1 failed in 0.28s\n",
+      "killed": true,
+      "mutant": "EF objective swapped",
+      "source_file": "src/xynapse/loop/metrics.py",
+      "test_summary": "FAILED tests/loop/test_metrics.py::test_top_q_and_enrichment_factor_match_hand_computation_both_objectives",
+      "tests": [
+        "tests/loop/test_metrics.py::test_top_q_and_enrichment_factor_match_hand_computation_both_objectives"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____ test_batch_size_excludes_labeled_duplicates_and_respects_position_cap _____\ntests/loop/test_acquire.py:71: in test_batch_size_excludes_labeled_duplicates_and_respects_position_cap\n    assert batch.groupby(\"position\").size().max() <= 1\nE   AssertionError: assert np.int64(2) <= 1\nE    +  where np.int64(2) = max()\nE    +    where max = position\\n3    2\\n4    2\\ndtype: int64.max\nE    +      where position\\n3    2\\n4    2\\ndtype: int64 = size()\nE    +        where size = <pandas.core.groupby.generic.DataFrameGroupBy object at 0x113cf7da0>.size\nE    +          where <pandas.core.groupby.generic.DataFrameGroupBy object at 0x113cf7da0> = groupby('position')\nE    +            where groupby =    key      mean  epistemic_std     score  ... protein_id  position wt  mut\\n0  E4F  0.433380       1.598863  2.032243 ...ST         4  E    D\\n3  D3F  0.456914       0.326232  0.326232  ...      PTEST         3  D    F\\n\\n[4 rows x 10 columns].groupby\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_batch_size_excludes_labeled_duplicates_and_respects_position_cap\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "No position cap",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_batch_size_excludes_labeled_duplicates_and_respects_position_cap",
+      "tests": [
+        "tests/loop/test_acquire.py::test_batch_size_excludes_labeled_duplicates_and_respects_position_cap"
+      ]
+    },
+    {
+      "exit_code": 1,
+      "failure_excerpt": "F                                                                        [100%]\n=================================== FAILURES ===================================\n____ test_explore_selection_scores_use_epistemic_std_and_updates_covariance ____\ntests/loop/test_acquire.py:122: in test_explore_selection_scores_use_epistemic_std_and_updates_covariance\n    assert batch[\"position\"].tolist() == [1, 3]\nE   assert [1, 2] == [1, 3]\nE     \nE     At index 1 diff: 2 != 3\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance\n1 failed in 0.36s\n",
+      "killed": true,
+      "mutant": "No covariance update",
+      "source_file": "src/xynapse/loop/acquire.py",
+      "test_summary": "FAILED tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance",
+      "tests": [
+        "tests/loop/test_acquire.py::test_explore_selection_scores_use_epistemic_std_and_updates_covariance"
+      ]
+    }
+  ],
+  "schema_version": 1,
+  "source_tree_sha256": "5da8a2fd33261c29c21fc3158b69b76a0873602a5c23985c29d3914913a9a615",
+  "summary": {
+    "killed": 12,
+    "survived": 0,
+    "total": 12
+  },
+  "tested_git_sha": "bf9432e7c867f69f99ba2dfafd02637fabf80dc8",
+  "working_tree_dirty": true
+}

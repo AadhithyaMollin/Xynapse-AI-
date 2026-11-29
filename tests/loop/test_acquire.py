@@ -42,6 +42,23 @@ def _config(*, explore: float = 0.4, cap: int = 10, beta: float = 1.0) -> dict:
     return {"ucb_beta": beta, "explore_frac": explore, "max_per_position": cap}
 
 
+def test_labeled_candidate_is_never_returned_even_when_it_has_the_best_score() -> None:
+    pool = _pool(positions=1, mutations_per_position=3)
+    candidate_x = pool[["ddg_pred"]].to_numpy(dtype=float)
+    model = GroupedBayesianLinear(
+        tau_A=0.01, tau_R=10.0, sigma2=0.01, min_labels_for_evidence_fit=10, optimize_evidence=False,
+    ).fit(candidate_x, 3.0 * candidate_x[:, 0], anchor_indices=(0,), residual_indices=())
+    labeled_key = tuple(pool.iloc[-1][["protein_id", "position", "wt", "mut"]])
+
+    batch = propose_batch(
+        pool, [labeled_key], model, "maximize", 1, _config(explore=0.0, cap=10, beta=0.0), 6,
+        feature_matrix=candidate_x, residual_indices=(),
+    )
+
+    assert len(batch) == 1
+    assert tuple(batch.iloc[0][["protein_id", "position", "wt", "mut"]]) != labeled_key
+
+
 def test_batch_size_excludes_labeled_duplicates_and_respects_position_cap() -> None:
     pool = _pool(positions=4, mutations_per_position=4)
     model = _model(pool)
