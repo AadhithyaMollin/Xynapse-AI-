@@ -28,6 +28,18 @@ def _inventory_checksums() -> set[str]:
         for entry in inventory["model_bundle"]["frozen_inference_files"].values()
     )
     checksums.update(assay["sha256"] for assay in inventory["protein_gym_case_study_assays"])
+    for pool in inventory.get("pipeline_generated_pools", []):
+        checksums.update(
+            pool[field]
+            for field in (
+                "predictions_sha256",
+                "features_sha256",
+                "model_artifact_manifest_sha256",
+                "model_bundle_archive_sha256",
+                "source_features_sha256",
+            )
+            if isinstance(pool.get(field), str)
+        )
     return checksums
 
 

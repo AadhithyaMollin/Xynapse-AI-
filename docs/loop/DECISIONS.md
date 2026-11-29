@@ -65,4 +65,13 @@
 
 The Phase 0 Tier-C and Phase 6 synthetic-runner decisions above are retained as historical records and superseded by this real-data-only resume.
 
+## Phase 7 implementation decisions
+
+- Tune `ucb_beta`, `explore_frac`, and `max_per_position` separately for function and stability. Pooling targets was rejected because their measured scales and assay semantics differ; each target's objective remains the pre-registered assay-value direction.
+- Select by the unweighted mean of per-assay adaptive-full EF@B over `as_is` dev episodes. Exact score ties prefer registered defaults, then the closest defaults, then stable numeric order. This prevents the larger assays from dominating the target-level tuning objective.
+- Require the frozen parameter JSON to be a committed, byte-identical `REAL` artifact before any test-split benchmark call. The test runner refuses to overwrite existing test outputs; test results are written only after every preregistered test assay completes.
+- Fit variance inflation on the selected adaptive-full policy's dev-only unqueried predictions, and use that frozen scalar for test interval coverage. This is not split-conformal calibration; acquisition changes the queried/unqueried distribution, so coverage remains an empirical report rather than a guarantee.
+- Report aggregate metrics separately by target. Do not combine function and stability assays for cross-assay inference. The available test-assay counts do not satisfy the six-assay threshold for Wilcoxon; wins/ties/losses remain descriptive.
+- The supplied generated pools are verified against their prediction/feature hashes, frozen manifest, and frozen bundle checksums. Existing sidecars do not encode historical library versions; runtime parity evidence and the limitation are recorded in `ENV.md`. Do not rewrite external source data to add retrospective metadata.
+
 Predictions are computational hypotheses, not experimental findings.

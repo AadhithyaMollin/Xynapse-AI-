@@ -42,3 +42,10 @@ Predictions are computational hypotheses, not experimental findings.
 | huggingface | 3 | https://huggingface.co | 0 | 200 | 0.029909 | 0.047 |
 
 The recorded source hosts and Hugging Face hub were reachable during these probes. No labels or weights were downloaded during R0.
+
+## Phase 7 frozen-inference runtime verification
+
+- Active project environment: Python 3.12.16, numpy 2.4.6, pandas 2.3.3, scikit-learn 1.8.0, lightgbm 4.7.0.
+- Frozen model metadata records numpy 2.5.5, pandas 3.1.1, scikit-learn 1.9.1, and lightgbm 4.7.0. The version difference is not hidden or treated as an assumption of compatibility.
+- A local ignored scikit-learn 1.9.1 runtime overlay was used for a direct parity check. Frozen-model prediction outputs were bitwise identical across the compared runtimes for the generated held-out pools; recomputation also matched the supplied PTEN/TP53 predictions. No label values were used in this parity check.
+- The currently inventoried held-out pool sidecars predate the materializer's runtime-version fields. Their prediction, feature, frozen-manifest, and bundle hashes are verified; the missing historical runtime field is recorded rather than retroactively inferred. New materializations record both inference and model-metadata library versions.

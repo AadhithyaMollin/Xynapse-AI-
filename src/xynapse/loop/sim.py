@@ -145,6 +145,8 @@ def simulate_episode(
     objective: str = "maximize",
     oracle: Any | None = None,
     evaluation_labels: Mapping[tuple[str, int, str, str], float] | None = None,
+    calibration_sink: list[tuple[float, float, float]] | None = None,
+    variance_inflation: float = 1.0,
 ) -> dict[str, Any]:
     """Run a sealed episode; full oracle values are reserved for evaluator metrics.
 
@@ -273,8 +275,14 @@ def simulate_episode(
                 prediction.mean,
                 prediction.total_variance,
                 nominal=float(config["interval_nominal"]),
+                variance_inflation=variance_inflation,
             )
             interval_coverage = empirical_coverage(truth[unqueried_indices], lower, upper)
+            if calibration_sink is not None:
+                calibration_sink.extend(
+                    (float(truth[index]), float(prediction.mean[offset]), float(prediction.total_variance[offset]))
+                    for offset, index in enumerate(unqueried_indices)
+                )
         observed_anchor = np.asarray([assay_key_to_anchor[key] for key, _ in history], dtype=np.float64)
         direction = infer_direction(
             np.asarray([value for _, value in history]),
@@ -317,6 +325,7 @@ def simulate_episode(
         "target": assay.target,
         "condition": condition,
         "objective": objective,
+        "variance_inflation": float(variance_inflation),
         "strategy": strategy,
         "seed": seed,
         "true_direction_sign": true_sign,

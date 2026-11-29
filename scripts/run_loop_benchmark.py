@@ -219,10 +219,18 @@ def _load_processed_labels(
     if missing:
         raise RealBenchmarkError(f"{path}: label table missing required columns {missing}")
     assay_column = "assay_id" if "assay_id" in frame.columns else "source"
-    selected = frame.loc[
-        frame["protein_id"].astype("string").eq(protein_id)
-        & frame[assay_column].astype("string").eq(assay_id)
-    ]
+    protein_rows = frame.loc[frame["protein_id"].astype("string").eq(protein_id)]
+    if assay_column == "assay_id":
+        selected = protein_rows.loc[protein_rows[assay_column].astype("string").eq(assay_id)]
+    elif assay_id == protein_id:
+        source_values = sorted(protein_rows[assay_column].dropna().astype(str).unique().tolist())
+        if len(source_values) != 1:
+            raise RealBenchmarkError(
+                f"{path}: expected one recorded source for {protein_id!r}, found {source_values}"
+            )
+        selected = protein_rows
+    else:
+        selected = protein_rows.loc[protein_rows[assay_column].astype("string").eq(assay_id)]
     if selected.empty:
         raise RealBenchmarkError(
             f"{path}: no real {target} labels for protein_id={protein_id!r}, {assay_column}={assay_id!r}"
@@ -271,6 +279,16 @@ def _git_show(commit: str, path: str) -> str:
         ).stdout
     except (OSError, subprocess.CalledProcessError) as exc:
         raise RealBenchmarkError(f"{commit}: cannot read committed {path}: {exc}") from exc
+
+
+def _resolve_commit_sha(commit: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "--verify", f"{commit}^{{commit}}"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise RealBenchmarkError(f"{commit!r} is not a valid commit SHA") from exc
 
 
 def _verify_preregistration(
@@ -325,11 +343,29 @@ def load_real_assay(
     inventory = _read_inventory(inventory_path)
     data_root = _data_root(inventory, data_root_override)
     prediction_entry = inventory.get("processed_files", {}).get("predictions.parquet", {})
-    if pool_path is None:
+    generated = [
+        row for row in inventory.get("pipeline_generated_pools", [])
+        if isinstance(row, dict)
+        and row.get("protein_id") == protein_id
+        and row.get("target") == target
+    ]
+    if len(generated) > 1:
+        raise RealBenchmarkError(f"inventory contains multiple generated pools for {protein_id}/{target}")
+    if pool_path is None and generated:
+        raw_pool_path = generated[0].get("output_path")
+        if not isinstance(raw_pool_path, str):
+            raise RealBenchmarkError(f"generated pool inventory for {protein_id} lacks output_path")
+        pool_path = _resolve_inventory_path(raw_pool_path, inventory, data_root)
+    elif pool_path is None:
         if not isinstance(prediction_entry, dict) or not isinstance(prediction_entry.get("path"), str):
             raise RealBenchmarkError("inventory is missing processed_files.predictions.parquet.path")
         pool_path = _resolve_inventory_path(prediction_entry["path"], inventory, data_root)
-    provenance = provenance_path or inventory_path
+    if provenance_path is not None:
+        provenance = provenance_path
+    else:
+        pool_directory = pool_path if pool_path.is_dir() else pool_path.parent
+        sidecar = pool_directory / "pipeline_summary.json"
+        provenance = sidecar if sidecar.is_file() else inventory_path
     try:
         pool = load_candidates(pool_path, protein_id, target, provenance_path=provenance)
     except CandidateLoadError as exc:
@@ -358,9 +394,7 @@ def load_real_assay(
         "model_artifact_manifest.json": _sha256_file(ROOT / "reports/model_artifact_bundle.json"),
         **label_checksums,
     }
-    if design.imputed_counts and any(design.imputed_counts.values()):
-        # Imputations are recorded by the fit metadata; labels are never used for this step.
-        pass
+
     return RealAssay(
         assay_id=assay_id,
         target=target,
@@ -404,6 +438,66 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+def _load_committed_frozen_params(
+    path: Path, *, target: str, prereg_commit: str, config_hash: str, config: dict[str, Any]
+) -> tuple[dict[str, float | int], float, str]:
+    resolved = path.resolve()
+    expected_path = ROOT / "reports/loop/frozen_loop_params.json"
+    if resolved != expected_path.resolve():
+        raise RealBenchmarkError(f"test evaluation requires the canonical frozen params file {expected_path}")
+    try:
+        current_bytes = resolved.read_bytes()
+    except OSError as exc:
+        raise RealBenchmarkError(f"{resolved}: frozen development parameters are unavailable: {exc}") from exc
+    current_hash = _sha256_bytes(current_bytes)
+    try:
+        committed_text = _git_show("HEAD", "reports/loop/frozen_loop_params.json")
+    except RealBenchmarkError as exc:
+        raise RealBenchmarkError("test evaluation is blocked until frozen_loop_params.json is committed") from exc
+    if _sha256_bytes(committed_text.encode("utf-8")) != current_hash:
+        raise RealBenchmarkError("frozen_loop_params.json differs from the committed dev freeze; commit it before test")
+    try:
+        payload = json.loads(current_bytes)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise RealBenchmarkError(f"{resolved}: invalid frozen parameter JSON: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("data_origin") != "REAL":
+        raise RealBenchmarkError(f"{resolved}: frozen parameters must be a REAL artifact")
+    if payload.get("split") != "dev":
+        raise RealBenchmarkError(f"{resolved}: frozen parameters must declare split='dev'")
+    dataset_ids = payload.get("dataset_ids")
+    dataset_checksums = payload.get("dataset_checksums")
+    if not isinstance(dataset_ids, list) or not dataset_ids or not isinstance(dataset_checksums, dict) or not dataset_checksums:
+        raise RealBenchmarkError(f"{resolved}: dev dataset_ids and dataset_checksums are required")
+    configured_dev_ids = {
+        row["assay_id"] for row in config["proteins"]["benchmark"] if row["split"] == "dev"
+    }
+    if not set(dataset_ids) <= configured_dev_ids:
+        raise RealBenchmarkError(f"{resolved}: frozen dataset_ids include a non-dev or unregistered assay")
+    if payload.get("config_hash") != config_hash:
+        raise RealBenchmarkError(f"{resolved}: config_hash does not match the current configs/loop.yaml")
+    if payload.get("prereg_commit") != prereg_commit:
+        raise RealBenchmarkError(f"{resolved}: prereg_commit differs from the requested preregistration")
+    selection = payload.get("selection")
+    selected = selection.get(target) if isinstance(selection, dict) else None
+    if not isinstance(selected, dict):
+        raise RealBenchmarkError(f"{resolved}: selection.{target} is missing or malformed")
+    parameters = selected.get("parameters")
+    if not isinstance(parameters, dict) or set(parameters) != {"ucb_beta", "explore_frac", "max_per_position"}:
+        raise RealBenchmarkError(f"{resolved}: selection.{target}.parameters is missing or malformed")
+    beta = parameters["ucb_beta"]
+    explore = parameters["explore_frac"]
+    cap = parameters["max_per_position"]
+    grid = config["dev_grid"]
+    if beta not in grid["ucb_beta"] or explore not in grid["explore_frac"] or cap not in grid["max_per_position"]:
+        raise RealBenchmarkError(f"{resolved}: selection.{target}.parameters are outside the registered dev_grid")
+    variance_inflation = selected.get("variance_inflation")
+    if isinstance(variance_inflation, bool) or not isinstance(variance_inflation, (int, float)):
+        raise RealBenchmarkError(f"{resolved}: selection.{target}.variance_inflation is missing or malformed")
+    if not np.isfinite(float(variance_inflation)) or float(variance_inflation) <= 0.0:
+        raise RealBenchmarkError(f"{resolved}: selection.{target}.variance_inflation must be finite and positive")
+    return {"ucb_beta": beta, "explore_frac": explore, "max_per_position": cap}, float(variance_inflation), current_hash
+
+
 def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
     inventory_path = args.inventory.resolve()
     inventory = _read_inventory(inventory_path)
@@ -417,8 +511,9 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         raise RealBenchmarkError(
             f"{args.protein}/{args.target} is not a recorded held-out assay in DATA_INVENTORY.json"
         )
+    prereg_commit = _resolve_commit_sha(args.prereg_commit)
     _verify_preregistration(
-        args.prereg_commit,
+        prereg_commit,
         protein_id=args.protein,
         target=args.target,
         assay_id=args.assay_id,
@@ -426,6 +521,20 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         objective=args.objective,
     )
     config = load_config()
+    config_path = ROOT / "configs" / "loop.yaml"
+    config_hash = _sha256_file(config_path)
+    frozen_params_hash: str | None = None
+    variance_inflation = 1.0
+    if args.split == "test":
+        params_path = Path(getattr(args, "frozen_params", ROOT / "reports/loop/frozen_loop_params.json"))
+        frozen_params, variance_inflation, frozen_params_hash = _load_committed_frozen_params(
+            params_path,
+            target=args.target,
+            prereg_commit=prereg_commit,
+            config_hash=config_hash,
+            config=config,
+        )
+        config.update(frozen_params)
     assay = load_real_assay(
         inventory_path=inventory_path,
         protein_id=args.protein,
@@ -437,8 +546,6 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
     )
     mode = "quick" if args.quick else "full"
     seed_count = int(config["n_seeds_quick"] if args.quick else config["n_seeds_full"])
-    config_path = ROOT / "configs" / "loop.yaml"
-    config_hash = _sha256_file(config_path)
     git_sha, working_tree_dirty = _git_metadata()
     source_hash = _source_tree_hash()
     strategies = sorted(STRATEGY_REGISTRY)
@@ -455,11 +562,13 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
                     seed=seed,
                     condition=condition,
                     objective=args.objective,
+                    variance_inflation=variance_inflation,
                 )
                 episode.update({
                     "split": args.split,
-                    "prereg_commit": args.prereg_commit,
+                    "prereg_commit": prereg_commit,
                     "config_hash": config_hash,
+                    "frozen_loop_params_sha256": frozen_params_hash,
                     "git_sha": git_sha,
                     "working_tree_dirty": working_tree_dirty,
                     "source_tree_sha256": source_hash,
@@ -472,17 +581,38 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         bootstrap_B=int(config["bootstrap_B"]),
         seed=int(config["seed_base"]),
     )
+    label_values = np.asarray(list(assay.labels.values()), dtype=np.float64)
+    scored_keys = set(
+        assay.candidate_pool.loc[:, ["protein_id", "position", "wt", "mut"]]
+        .itertuples(index=False, name=None)
+    )
+    intersection_count = len(scored_keys & set(assay.labels))
     payload: dict[str, Any] = {
         "data_origin": "REAL",
         "dataset_ids": list(assay.dataset_ids),
         "dataset_checksums": assay.dataset_checksums,
+        "assay_data_summary": {
+            "n_scored": len(scored_keys),
+            "n_labels": len(assay.labels),
+            "n_intersection": intersection_count,
+            "coverage_fraction_of_labels": float(intersection_count / len(assay.labels)),
+            "coverage_fraction_of_scored_pool": float(intersection_count / len(scored_keys)),
+            "label_distribution": {
+                "n": int(label_values.size),
+                "min": float(np.min(label_values)),
+                "median": float(np.median(label_values)),
+                "max": float(np.max(label_values)),
+            },
+        },
         "protein_id": args.protein,
         "target": args.target,
         "assay_id": assay.assay_id,
         "split": args.split,
-        "prereg_commit": args.prereg_commit,
+        "prereg_commit": prereg_commit,
         "mode": mode,
         "config_hash": config_hash,
+        "frozen_loop_params_sha256": frozen_params_hash,
+        "variance_inflation": variance_inflation,
         "git_sha": git_sha,
         "working_tree_dirty": working_tree_dirty,
         "source_tree_sha256": source_hash,
@@ -508,6 +638,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--assay-id", required=True)
     parser.add_argument("--split", required=True, choices=("dev", "test"), help="must match the committed preregistration")
     parser.add_argument("--prereg-commit", required=True, help="commit containing docs/loop/PREREG.md")
+    parser.add_argument(
+        "--frozen-params", type=Path, default=ROOT / "reports/loop/frozen_loop_params.json",
+        help="committed dev-only parameter freeze required for test split evaluation",
+    )
     parser.add_argument("--objective", required=True, choices=("maximize", "minimize"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--quick", action="store_true", help="run the configured quick seed count")
