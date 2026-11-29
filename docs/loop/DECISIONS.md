@@ -28,4 +28,12 @@
 - Calibration input explicitly carries `split` and rejects any non-dev row. A caller cannot pass a mixed dev/test table and accidentally leak held-out coverage into the fitted scale.
 - Empty coverage data and non-positive predictive variances are errors rather than NaN or silent exclusions, so downstream JSON cannot accidentally serialize an undefined metric.
 
+## Phase 5
+
+- Acquisition consumes already pool-standardized feature-design columns; callers may pass the design matrix separately when their keyed table retains raw pipeline columns. Silent re-standardization inside acquisition was rejected because it could refit statistics on a subset after labels arrive.
+- Cold-start medoid selection uses squared Euclidean distance, whose exact medoid is the candidate nearest the pool centroid. This preserves the medoid definition in that metric without constructing a quadratic candidate-by-candidate distance matrix. Uncovered positions are preferred until each feasible position has representation.
+- Greedy selection completes exploit picks before explore picks, updating the posterior covariance after every pick. A different interleaving was rejected because it adds an unregistered policy choice and complicates reason-count guarantees.
+- If the per-position cap makes the requested batch infeasible, acquisition raises a typed error rather than silently returning a short batch or violating the cap. The output key is the mutation token, accompanied by all key fields so CSV exports remain unambiguous.
+- The naive zero-shot baseline assumes a positive anchor-to-assay relation; the oracle-sign baseline receives only a precomputed sign from the simulator, never oracle labels or values.
+
 Predictions are computational hypotheses, not experimental findings.

@@ -121,3 +121,7 @@
 ### Lab Loop Phase 4 — interval calibration
 - Implemented normal prediction intervals, empirical coverage, and dev-only variance-inflation fitting with strict split validation. No OOF files were available or used.
 - Focused Gaussian-coverage, planted-scale, interval, and leakage-guard tests pass. Predictions are computational hypotheses, not experimental findings.
+
+### Lab Loop Phase 5 — acquisition and baselines
+- Implemented deterministic cold-start farthest-point selection, exploit/explore greedy acquisition with rank-one covariance updates, per-position caps, and the registered baseline strategies. Batch infeasibility under a strict position cap is reported as an actionable error.
+- Focused acquisition tests pass for selection semantics, objective symmetry, deterministic ties/order, cold start, uncertainty reduction, and baseline dispatch. Predictions are computational hypotheses, not experimental findings.

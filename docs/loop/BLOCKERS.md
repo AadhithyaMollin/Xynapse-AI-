@@ -38,4 +38,11 @@
 - **Change:** Assert zero epistemic variance for the zero query row and positive variance for a nonzero row; calculate the imputed standardized value from the measured finite pool median and fitted pool mean/scale.
 - **Result:** These were specification-consistent assertion/fixture corrections, not relaxed numerical tolerances. The final focused rerun passed all 21 model, feature, and direction tests.
 
+## Phase 5 spread-test fixture
+
+- **Symptom:** The initial spread assertion failed: after two selections, the two-dimensional circular feature pool exhausted its independent directions and stable tie-breaking chose neighboring points.
+- **Hypothesis:** This was a fixture geometry limitation, not a covariance-update or selection defect; posterior uncertainty was tied for the remaining points after the feature rank was exhausted.
+- **Change:** Use duplicated orthogonal feature clusters, so selecting one cluster removes uncertainty for its duplicate while independent clusters remain available. Keep the required comparison against a fixed seeded random batch.
+- **Result:** The greedy selections stay separated and the acquisition focused suite passes. The selector itself was not changed to add an unregistered distance heuristic.
+
 Predictions are computational hypotheses, not experimental findings.
