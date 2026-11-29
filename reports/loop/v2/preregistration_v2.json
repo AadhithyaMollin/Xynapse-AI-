@@ -1,0 +1,483 @@
+{
+  "assay_assignments": {
+    "function": {
+      "A0A1I9GEU1_NEIME_Kennouche_2019": "C",
+      "ADRB2_HUMAN_Jones_2020": "C",
+      "AICDA_HUMAN_Gajula_2014_3cycles": "D",
+      "B2L11_HUMAN_Dutta_2010_binding-Mcl-1": "D",
+      "CALM1_HUMAN_Weile_2017": "C",
+      "CASP3_HUMAN_Roychowdhury_2020": "C",
+      "CCDB_ECOLI_Tripathi_2016": "C",
+      "DYR_ECOLI_Nguyen_2023": "D",
+      "F7YBW8_MESOW_Ding_2023": "C",
+      "GCN4_YEAST_Staller_2018": "C",
+      "KCNJ2_MOUSE_Coyote-Maestas_2022_function": "C",
+      "KKA2_KLEPN_Melnikov_2014": "D",
+      "MET_HUMAN_Estevam_2023": "D",
+      "MK01_HUMAN_Brenan_2016": "C",
+      "OTC_HUMAN_Lo_2023": "C",
+      "P84126_THETH_Chan_2017": "C",
+      "PAI1_HUMAN_Huttinger_2021": "C",
+      "PHOT_CHLRE_Chen_2023": "D",
+      "PRKN_HUMAN_Clausen_2023": "C",
+      "Q6WV12_9MAXI_Somermeyer_2022": "C",
+      "RASK_HUMAN_Weng_2022_binding-DARPin_K55": "C",
+      "REV_HV1H2_Fernandes_2016": "C",
+      "RPC1_LAMBD_Li_2019_high-expression": "C",
+      "SERC_HUMAN_Xie_2023": "C",
+      "TADBP_HUMAN_Bolognesi_2019": "D",
+      "TRPC_THEMA_Chan_2017": "C"
+    },
+    "stability": {
+      "1GB4.pdb_A27K": "D",
+      "1LP1.pdb": "D",
+      "1QCV.pdb": "C",
+      "1W4E.pdb": "C",
+      "2B88.pdb_pross4": "D",
+      "2EXD.pdb_V23S": "C",
+      "2EXD.pdb_V54A": "C",
+      "2K57.pdb": "C",
+      "2KZJ.pdb": "D",
+      "2LUM.pdb": "D",
+      "2M5A.pdb": "D",
+      "2M5A.pdb_pross9": "D",
+      "2MI6.pdb": "C",
+      "2MKX.pdb": "C",
+      "2MLB.pdb_I5K": "C",
+      "2N35.pdb_V39D": "C",
+      "2PDD.pdb": "C",
+      "2PFU.pdb": "C",
+      "2PTL.pdb_L38S": "D",
+      "2ZW1.pdb_Y34A": "D",
+      "3ZGK.pdb": "C",
+      "4HCK.pdb": "C",
+      "5KPH.pdb": "D",
+      "5VWE.pdb": "C",
+      "EA|run1_0153_0005.pdb": "C",
+      "EA|run3_0525_0006.pdb": "C",
+      "EA|run3_1140_0005.pdb": "C",
+      "EEHEE_rd3_0809.pdb": "C",
+      "EHEE_rd2_0251.pdb": "C",
+      "EHEE_rd4_0840.pdb": "D",
+      "GG|run3_0687_0004.pdb": "C",
+      "HEEH_KT_rd6_0015.pdb": "D",
+      "HEEH_KT_rd6_0403.pdb": "C",
+      "HEEH_KT_rd6_0595.pdb": "C",
+      "HEEH_KT_rd6_1930.pdb": "C",
+      "HEEH_KT_rd6_2371.pdb": "D",
+      "HEEH_KT_rd6_2853.pdb": "D",
+      "HEEH_KT_rd6_3636.pdb": "C",
+      "HEEH_rd3_0055.pdb": "C",
+      "HHH_rd1_0244.pdb": "C",
+      "HHH_rd4_0017.pdb": "D",
+      "HHH_rd4_0019.pdb": "D",
+      "HHH_rd4_0122.pdb": "D",
+      "XX|run6_1081_0004.pdb": "D",
+      "r11_541_TrROS_Hall.pdb": "C",
+      "r15_464_TrROS_Hall.pdb": "D",
+      "r3_211_TrROS_Hall.pdb": "C",
+      "r6_859_TrROS_Hall.pdb": "C",
+      "r6_869_TrROS_Hall.pdb": "C",
+      "r9_340_TrROS_Hall.pdb": "C",
+      "v2_2LLW.pdb": "D",
+      "v2_6CQ7.pdb": "C"
+    }
+  },
+  "assay_ids": [
+    "stability:1GB4.pdb_A27K",
+    "stability:1LP1.pdb",
+    "stability:1QCV.pdb",
+    "stability:1W4E.pdb",
+    "stability:2B88.pdb_pross4",
+    "stability:2EXD.pdb_V23S",
+    "stability:2EXD.pdb_V54A",
+    "stability:2K57.pdb",
+    "stability:2KZJ.pdb",
+    "stability:2LUM.pdb",
+    "stability:2M5A.pdb",
+    "stability:2M5A.pdb_pross9",
+    "stability:2MI6.pdb",
+    "stability:2MKX.pdb",
+    "stability:2MLB.pdb_I5K",
+    "stability:2N35.pdb_V39D",
+    "stability:2PDD.pdb",
+    "stability:2PFU.pdb",
+    "stability:2PTL.pdb_L38S",
+    "stability:2ZW1.pdb_Y34A",
+    "stability:3ZGK.pdb",
+    "stability:4HCK.pdb",
+    "stability:5KPH.pdb",
+    "stability:5VWE.pdb",
+    "stability:EA|run1_0153_0005.pdb",
+    "stability:EA|run3_0525_0006.pdb",
+    "stability:EA|run3_1140_0005.pdb",
+    "stability:EEHEE_rd3_0809.pdb",
+    "stability:EHEE_rd2_0251.pdb",
+    "stability:EHEE_rd4_0840.pdb",
+    "stability:GG|run3_0687_0004.pdb",
+    "stability:HEEH_KT_rd6_0015.pdb",
+    "stability:HEEH_KT_rd6_0403.pdb",
+    "stability:HEEH_KT_rd6_0595.pdb",
+    "stability:HEEH_KT_rd6_1930.pdb",
+    "stability:HEEH_KT_rd6_2371.pdb",
+    "stability:HEEH_KT_rd6_2853.pdb",
+    "stability:HEEH_KT_rd6_3636.pdb",
+    "stability:HEEH_rd3_0055.pdb",
+    "stability:HHH_rd1_0244.pdb",
+    "stability:HHH_rd4_0017.pdb",
+    "stability:HHH_rd4_0019.pdb",
+    "stability:HHH_rd4_0122.pdb",
+    "stability:XX|run6_1081_0004.pdb",
+    "stability:r11_541_TrROS_Hall.pdb",
+    "stability:r15_464_TrROS_Hall.pdb",
+    "stability:r3_211_TrROS_Hall.pdb",
+    "stability:r6_859_TrROS_Hall.pdb",
+    "stability:r6_869_TrROS_Hall.pdb",
+    "stability:r9_340_TrROS_Hall.pdb",
+    "stability:v2_2LLW.pdb",
+    "stability:v2_6CQ7.pdb",
+    "function:A0A1I9GEU1_NEIME_Kennouche_2019",
+    "function:ADRB2_HUMAN_Jones_2020",
+    "function:AICDA_HUMAN_Gajula_2014_3cycles",
+    "function:B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+    "function:CALM1_HUMAN_Weile_2017",
+    "function:CASP3_HUMAN_Roychowdhury_2020",
+    "function:CCDB_ECOLI_Tripathi_2016",
+    "function:DYR_ECOLI_Nguyen_2023",
+    "function:F7YBW8_MESOW_Ding_2023",
+    "function:GCN4_YEAST_Staller_2018",
+    "function:KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+    "function:KKA2_KLEPN_Melnikov_2014",
+    "function:MET_HUMAN_Estevam_2023",
+    "function:MK01_HUMAN_Brenan_2016",
+    "function:OTC_HUMAN_Lo_2023",
+    "function:P84126_THETH_Chan_2017",
+    "function:PAI1_HUMAN_Huttinger_2021",
+    "function:PHOT_CHLRE_Chen_2023",
+    "function:PRKN_HUMAN_Clausen_2023",
+    "function:Q6WV12_9MAXI_Somermeyer_2022",
+    "function:RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+    "function:REV_HV1H2_Fernandes_2016",
+    "function:RPC1_LAMBD_Li_2019_high-expression",
+    "function:SERC_HUMAN_Xie_2023",
+    "function:TADBP_HUMAN_Bolognesi_2019",
+    "function:TRPC_THEMA_Chan_2017"
+  ],
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "processed/features_tier1.parquet": "35304ff669593fde16983dcc62cec11e86bfaa844346f1f366184c945f7b3fb2",
+    "processed/labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "processed/labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "processed/features_tier1.parquet",
+    "processed/labels_ddg.parquet",
+    "processed/labels_function.parquet"
+  ],
+  "environment": {
+    "scipy_version": "1.15.3"
+  },
+  "plan": {
+    "citations": [
+      "The meta-prior follows the idea of Hsu et al. 2022, Nature Biotechnology, Learning protein fitness models from evolutionary and assay-labeled data.",
+      "Parallel Thompson sampling follows the idea of Kandasamy et al. 2018, AISTATS, Parallelised Bayesian Optimisation via Thompson Sampling."
+    ],
+    "confirmatory": {
+      "conditions": [
+        "as_is",
+        "sign_flipped"
+      ],
+      "evaluation_count": "once, after the frozen-parameter commit",
+      "exclusion_hashes": "protein and cluster exclusion-set hashes saved in every result JSON",
+      "meta_fit": "leave-cluster-out over D union C; evaluated assay protein and cluster excluded and asserted at runtime",
+      "seeds": 10,
+      "strategies": [
+        "v2_full",
+        "v1_full",
+        "v2_ucb",
+        "v2_no_position",
+        "v2_no_meta",
+        "v2_no_mixture",
+        "random",
+        "zeroshot_esm_oracle_sign",
+        "zeroshot_esm_naive_sign"
+      ]
+    },
+    "dev_tuning": {
+      "candidate_config_count": 10,
+      "freeze": "write reports/loop/v2/frozen_v2_params.json and commit it before any C evaluation",
+      "grid": {
+        "ell": [
+          0,
+          2,
+          5
+        ],
+        "position_cap": [
+          "none",
+          3,
+          6
+        ],
+        "prior_tempering": [
+          1.0,
+          0.5,
+          0.25
+        ],
+        "ts_scale": [
+          0.7,
+          1.0,
+          1.4
+        ]
+      },
+      "meta_fit": "leave-cluster-out within D only; runtime exclusion of evaluated protein and cluster",
+      "selection": "default plus one-at-a-time alternatives; choose each axis winner by mean NEF@B over D assays in the as_is condition and all dev seeds (ties to default); evaluate one combined config of axis winners"
+    },
+    "exploratory_E": {
+      "assays": "v1 held-out six plus PTEN/TP53 case studies, only if the existing verified exploratory inputs are available",
+      "label": "exploratory under R13; never confirmatory or a headline",
+      "meta_training": "all permitted training-cohort assays; exclude evaluated protein and cluster",
+      "strategies": [
+        "v2_full",
+        "v1_full",
+        "random",
+        "zeroshot_esm_oracle_sign",
+        "zeroshot_esm_naive_sign"
+      ]
+    },
+    "family": {
+      "constants": {
+        "fam_n_noninferiority_margin_nef": -0.05,
+        "min_window_identity": 0.35,
+        "position_shrinkage_m0": 3,
+        "tau_F_default": 1.0,
+        "tau_F_logsd": 1.5,
+        "window": 11
+      },
+      "fam_n_available": true,
+      "fam_n_pairs": [
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Kotler_2018",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Matreyek_2021",
+          "target_protein_id": "P60484"
+        },
+        {
+          "source_assay_id": "P53_HUMAN_Kotler_2018",
+          "source_protein_id": "P04637",
+          "target_assay_id": "PTEN_HUMAN_Mighell_2018",
+          "target_protein_id": "P60484"
+        }
+      ],
+      "fam_o_candidates": [],
+      "fam_o_exclusion_reason": "No TP53 data card was found; candidates are not inferred from the case-study report.",
+      "fam_o_registered": false,
+      "family_plan_sha256": "54fc27592e87d2132ba8280d635dbab63771ff63a78224c15bf10a676c7d77c9",
+      "leakage_evidence_sha256": "92c68a10488ccb9fe74bc4b711eda4e25833104701972afc32e1dedbd62e5d22",
+      "live_mode_members": [
+        "TP53"
+      ],
+      "lt_a_fresh_evaluation_members": [],
+      "lt_a_members": [
+        "TP53"
+      ],
+      "lt_b_members": [],
+      "members": [
+        {
+          "name": "TP53",
+          "protein_id": "P04637",
+          "reason": "Repository DATA_INVENTORY records four ProteinGym assay members; committed case-study variant labels match the inventory key counts and verified repo pool, but this protein is burned under R13.",
+          "source_assay_ids": [
+            "P53_HUMAN_Giacomelli_2018_Null_Etoposide",
+            "P53_HUMAN_Giacomelli_2018_Null_Nutlin",
+            "P53_HUMAN_Giacomelli_2018_WT_Nutlin",
+            "P53_HUMAN_Kotler_2018"
+          ],
+          "tier": "LT-A source only; exploratory/live because v1 case study was already seen",
+          "training_cohort_member": false,
+          "verified_pool": true
+        },
+        {
+          "name": "TP63",
+          "protein_id": "TP63",
+          "reason": "Candidate sequence/pool files are unverified-by-source; no source-documented continuous assay labels exist; positional annotations do not establish damaging-class labels.",
+          "source_assay_ids": [],
+          "tier": "LT-C for verified experiments",
+          "training_cohort_member": false,
+          "verified_pool": false
+        },
+        {
+          "name": "TP73",
+          "protein_id": "TP73",
+          "reason": "Candidate sequence/pool files are unverified-by-source; no source-documented continuous assay labels exist; positional annotations do not establish damaging-class labels.",
+          "source_assay_ids": [],
+          "tier": "LT-C for verified experiments",
+          "training_cohort_member": false,
+          "verified_pool": false
+        }
+      ],
+      "meta_prior_excluded_ids": [
+        "P04637",
+        "P60484",
+        "TP63",
+        "TP73"
+      ],
+      "metrics": {
+        "fam_n_rule": "for each registered PTEN-target/TP53-source pair, gate-on and forced-on, the lower bound of the 95% seed-bootstrap CI for delta NEF must be >= -0.05",
+        "inferential_tests": "none",
+        "primary_descriptive": "NEF@B per member/pair and strategy",
+        "queries_saved_definition": "B minus the first 12-query round at which transfer mean hits reaches the final-round mean hits of v2_full; 0 if not reached",
+        "queries_saved_resolution": 12,
+        "seed_bootstrap_ci": 0.95
+      },
+      "release_inventory_sha256": "d25751decde511ef8c953380e9a56c89bd32364876f1d39a6b2f47ee8a0706c2",
+      "seeds": 10,
+      "status": "pre-registered descriptive scope; no family results computed",
+      "within_family_transfer_pairs": []
+    },
+    "negative_result_clause": "If the registered improvement rule fails, v1 remains the default and all surfaces state the negative result plainly.",
+    "no_changes_after_registration": "No registered choice changes after the preregistration commit except logged bug fixes that do not alter registered choices.",
+    "primary": {
+      "alpha": 0.05,
+      "baseline_execution_strategy": "v1_full run with Track L features only; report under the analysis label v1_full_LF",
+      "comparison": "v2_full minus v1_full_LF on identical Track L pools",
+      "condition": "as_is",
+      "definition": "NEF@B = EF@B / EF_ceiling; EF_ceiling = min(top_q_count, B) / (B * q); q is top_q",
+      "ef_budget": 72,
+      "effect_ci": "95% assay-level bootstrap CI for median paired delta; registered resample count and seed are in config",
+      "metric": "NEF@B",
+      "stage": "C",
+      "success_rule": "for each target, Holm-adjusted p < alpha and median paired delta NEF > 0; v2 becomes default only if both targets succeed",
+      "test": "scipy.stats.wilcoxon(differences, alternative='greater', method='auto') per target; record scipy version and actual exact/approx method; Holm correction across the two targets",
+      "top_q": 0.1,
+      "v1_determinism": "one v1_full run per assay; v2 uses all registered confirmatory seeds"
+    },
+    "secondary": {
+      "bootstrap_resamples": 2000,
+      "bootstrap_seed": 20261129,
+      "comparisons": [
+        "v2_full vs zeroshot_esm_oracle_sign",
+        "v2_full vs random",
+        "each ablation vs v2_full",
+        "sign_flipped condition"
+      ],
+      "effect_ci": "95% assay-level bootstrap CI",
+      "label": "exploratory-secondary; not used for default selection",
+      "metrics": [
+        "paired NEF ratios and two-sided Wilcoxon",
+        "orientation-posterior reliability",
+        "interval coverage vs nominal",
+        "direction state vs labels used"
+      ]
+    },
+    "seeds": {
+      "confirmatory": 10,
+      "dev": 10,
+      "minimum": 10,
+      "v1_runs_per_assay": 1
+    },
+    "target_assignment": "separately per target, sort unique cluster IDs by sha256(cluster_id), first floor(0.30 * cluster count) clusters to D, remainder C; all assays in a cluster stay together",
+    "track_l_anchor": "esm_llr plus label-free residual Tier-1 features; frozen-model outputs excluded because verified grouped OOF anchors are unavailable",
+    "unit_of_analysis": "assay; per-assay mean over seeds"
+  },
+  "preregistration_commit": null,
+  "schema_version": 1,
+  "sources": {
+    "base_config": {
+      "path": "loop-v2-phase-4:configs/loop_v2.yaml",
+      "sha256": "bad2fc559547619cf4a47e70363f429d58dbee3df7a811c1222ba20df26c0c62"
+    },
+    "family_plan": {
+      "path": "reports/loop/v2/family/family_plan.json",
+      "sha256": "54fc27592e87d2132ba8280d635dbab63771ff63a78224c15bf10a676c7d77c9"
+    },
+    "training_inventory": {
+      "path": "docs/loop/v2/DATA_INVENTORY_V2.json",
+      "sha256": "0447649df369670dd8125fa755d23b6c0faef18e9d28e875e50f2002ff359db9"
+    },
+    "v4_compute_plan": {
+      "path": "reports/loop/v2/compute_plan_v4.json",
+      "sha256": "bd47d2b08dabb61f6536c0e2f7dbc56abcecf124fcdb1e973069513da1daa150"
+    },
+    "v4_timing": {
+      "path": "reports/loop/v2/timing_v4.json",
+      "sha256": "cfa4621202da6aed7c539bc74009ea54642d095b5fd4a7e687761f44f8e4a7b9"
+    }
+  },
+  "split_summary": {
+    "function": {
+      "assay_count": 26,
+      "cluster_count": 25,
+      "confirmatory_assay_count": 19,
+      "confirmatory_cluster_count": 18,
+      "dev_assay_count": 7,
+      "dev_cluster_count": 7,
+      "dev_cluster_ids": [
+        "AICDA_HUMAN_Gajula_2014_3cycles",
+        "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "DYR_ECOLI_Nguyen_2023",
+        "KKA2_KLEPN_Melnikov_2014",
+        "MET_HUMAN_Estevam_2023",
+        "PHOT_CHLRE_Chen_2023",
+        "TADBP_HUMAN_Bolognesi_2019"
+      ]
+    },
+    "stability": {
+      "assay_count": 52,
+      "cluster_count": 40,
+      "confirmatory_assay_count": 32,
+      "confirmatory_cluster_count": 28,
+      "dev_assay_count": 20,
+      "dev_cluster_count": 12,
+      "dev_cluster_ids": [
+        "2KZJ.pdb",
+        "2LUM.pdb",
+        "2PTL.pdb_L38S",
+        "5KPH.pdb",
+        "EHEE_rd4_0840.pdb",
+        "HEEH_KT_rd6_0015.pdb",
+        "HEEH_KT_rd6_2371.pdb",
+        "HEEH_KT_rd6_2853.pdb",
+        "HHH_rd4_0019.pdb",
+        "XX|run6_1081_0004.pdb",
+        "r15_464_TrROS_Hall.pdb",
+        "v2_2LLW.pdb"
+      ]
+    }
+  },
+  "status": "pre-registration; no v2 performance metrics computed"
+}

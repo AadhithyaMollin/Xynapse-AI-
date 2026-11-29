@@ -76,3 +76,13 @@ Predictions are computational hypotheses, not experimental findings.
 - V4 implementation and sizing commit: d09007e. The full regression passed; focused v2 tests, scope guard, claims audit, v1 report check, and F0 inventory check passed. Legacy audit outcomes match the captured baseline.
 - V4 measurement artifacts are committed and contain only timing/provenance/planning data; the real-D parallel parity record stores a digest, not proposed mutations or queried labels.
 - V4 gate record is the next commit; after it is pushed/tagged, proceed to V5 preregistration before any performance metric or frozen tuning output.
+
+- V5 config-schema work was started without evaluating any D or C performance metrics. The first new config-test failure was a malformed test mutation; corrected the fixture so it now exercises a duplicate assay ID across targets, and the focused config suite passes.
+- Current uncommitted scope is limited to the strict v2 config validator and its tests; no preregistration file or result artifact has been written yet.
+- Next: generate assignments and the complete analysis/family pre-registration from the committed V4 JSON artifacts, validate it, and commit it before running dev tuning.
+- Replaced the incomplete preregistration draft with a deterministic generator tied to the committed V4 config, timing plan, assay inventory, and F0 family plan; it rejects changed inputs and recomputes the grouped D/C assignment.
+- Added strict prereg config validation and tests for the registered grid, minimum seed count, resamples, alpha, and assignment shape; focused config tests pass in the repository `.venv` (the system Python lacks pandas).
+- Generated and checked `PREREG_V2.md`, `preregistration_v2.json`, and the complete assignment map; confirmed the existing frozen `v1_full` path accepts Track L features for the registered label-free baseline. No benchmark metrics were computed.
+- Decision: the primary condition is `as_is`; `sign_flipped` remains secondary. The full pre-result regression and scope guard are green; the v2 claims audit, report check, and generated-preregistration check pass.
+- The three legacy audits reproduce the already-recorded V0 baseline failures (processed-table membership mismatch, missing checkout-local split assignments, and the protected app disclaimer); no protected file was changed.
+- No performance metric or result artifact was computed. Next: stage only the V5 preregistration, config, tests, and decision/worklog changes; inspect the staged diff, commit it, then record its SHA before D tuning.
