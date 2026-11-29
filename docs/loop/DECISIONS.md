@@ -15,4 +15,11 @@
 - Replicates are averaged only within the same mutation key and (when present) the same `assay_id`; distinct assay IDs remain separate measurements. Averaging values across different assays was rejected because assay direction and scale are not interchangeable.
 - Invalid observation rows are returned in a row-level error report; missing file/header/schema errors raise typed exceptions. A zero-byte CSV is an error, while a header-only CSV is a valid empty upload.
 
+## Phase 3
+
+- Direction uncertainty uses a paired, nonparametric percentile bootstrap at the 2.5th and 97.5th percentiles with an explicit NumPy seed. BCa intervals were rejected for this small-n adapter because the more elaborate jackknife correction adds instability without a preregistered requirement. Resamples with undefined Spearman correlation are omitted; if none remain, the state is ambiguous and the interval is absent.
+- An all-NaN numeric candidate column is imputed to zero before pool standardization and is explicitly listed in feature metadata; its standardized values are zero. A constant column uses scale one. Dropping such columns was rejected to keep the fitted feature inventory stable and observable.
+- The intercept is the measured-label mean and is treated as a fixed unpenalized estimate; posterior covariance covers only the standardized slope features. This follows the specified centered-label formulation rather than adding an unrequested intercept prior.
+- Marginal-likelihood restarts are fixed and deterministic; the configured default hyperparameters remain a candidate solution, so optimization cannot return a lower objective merely because a restart found a worse local optimum.
+
 Predictions are computational hypotheses, not experimental findings.

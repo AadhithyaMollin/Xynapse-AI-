@@ -31,4 +31,11 @@
 - **Change:** Group validated Python records deterministically using explicit tuple keys, preserving `None` for an absent assay id.
 - **Result:** The blank-id replicate test now verifies both the average and warning; the focused parser and IO suite passes.
 
+## Phase 3 focused-test assumptions
+
+- **Symptom:** The first adapter/feature/direction test run failed two assertions: a zero-valued prior feature was expected to have positive epistemic variance, and a pool-median-imputed standardized value was expected to equal zero.
+- **Hypothesis:** Both test expectations ignored the model's defined geometry: a zero design row has exactly zero epistemic variance, and median imputation followed by mean-centering is not generally zero.
+- **Change:** Assert zero epistemic variance for the zero query row and positive variance for a nonzero row; calculate the imputed standardized value from the measured finite pool median and fitted pool mean/scale.
+- **Result:** These were specification-consistent assertion/fixture corrections, not relaxed numerical tolerances. The final focused rerun passed all 21 model, feature, and direction tests.
+
 Predictions are computational hypotheses, not experimental findings.

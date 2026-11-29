@@ -112,3 +112,8 @@
 - Kept one Streamlit entry point (`app/app.py`) and connected it to the verified BIO-2 PTEN release, BIO-1 audit tables/reports, and local prediction pipeline outputs. Pipeline `predictions.parquet` can be joined to same-directory `features_tier1.parquet`; adjacent `pipeline_summary.json` and available local protein records are displayed. The mutation view can expose all available fields and exports every field.
 - The default BIO-2 table and its ranked/position tables are checksum-verified against `releases/BIO2_PTEN_v1/BIO2_manifest.json`. The PTEN/TP53 preview remains explicitly marked `DEMO - NOT REAL`.
 - AppTest against the latest main-branch release rendered all five tabs without exceptions and showed the expected 7,657 PTEN variants, 1,389 high-impact, 2,725 destabilizing, and 1,317 meeting both thresholds. Full-suite and headless-server checks recorded with this follow-up.
+
+### Lab Loop Phase 3 — Bayesian adapter and direction inference
+- Implemented pool-only standardized features, the grouped Bayesian linear adapter with evidence optimization and rank-one covariance updates, and deterministic bootstrap inference of assay-to-anchor direction. Added focused mathematical, degeneracy, feature-preparation, and direction tests.
+- Focused tests and the full repository suite passed. The table validator, leakage audit, and existing claims audit outcomes matched the documented Phase 0 baseline; raw command outputs are under ignored `logs/loop_phase3_*.log` files.
+- Phase 3 DONE on `Innovation-prototyping`, tagged `loop-phase-3`. Decisions on bootstrap intervals, all-NaN columns, and intercept handling are recorded in `docs/loop/DECISIONS.md`. Predictions are computational hypotheses, not experimental findings.
