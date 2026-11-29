@@ -1,0 +1,70 @@
+{
+  "branch": "Innovation-prototyping",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "labels_ddg.parquet",
+    "labels_function.parquet"
+  ],
+  "diagnosis": {
+    "adaptive_full_round0_hit_rate": 0.14583333333333331,
+    "adaptive_full_rounds1_to_5_hit_rate": 0.5958333333333333,
+    "h1_verdict": "H1 supported",
+    "oracle_sign_gap_reduction": 1.2291666666666665,
+    "saved_episodes_checked": 720,
+    "stability_assays": 4
+  },
+  "head_commit": "ca491ec82a898a5ca81b36ef68f21ddfd81c0cb5",
+  "regression": {
+    "full_regression": {
+      "duration_seconds": 38.68,
+      "failed": 0,
+      "passed": 271,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "leakage_audit": {
+      "failure_lines": [
+        "FileNotFoundError: [Errno 2] No such file or directory: '/Users/parthsrivastava/Developer/Xynapse-AI-/data/interim/split_assignments.parquet'"
+      ],
+      "status": "FAIL"
+    },
+    "legacy_claims_audit": {
+      "failure_lines": [
+        "FAIL: app/app.py contains the required disclaimer | disclaimer_present=False"
+      ],
+      "status": "FAIL"
+    },
+    "loop_claims_audit": {
+      "failure_lines": [],
+      "status": "PASS"
+    },
+    "scope_and_config": {
+      "duration_seconds": 0.08,
+      "failed": 0,
+      "passed": 12,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "validate_tables": {
+      "failure_lines": [
+        "[FAIL] features_tier1.parquet",
+        "[FAIL] labels_ddg.parquet",
+        "[FAIL] labels_function.parquet"
+      ],
+      "status": "FAIL"
+    }
+  },
+  "schema_version": 1,
+  "source_log_sha256": {
+    "logs/loop_v2_V0_final_regression.log": "2f032130bdd920bad2857ce90d184d1b7b9939073d2a1692b4113bc91f92dfce",
+    "logs/loop_v2_V0_leakage_audit.log": "8f2d864f1f85d329ffa44e4d55f8d93c1799925e381fdd7522f9b7c15422de94",
+    "logs/loop_v2_V0_legacy_claims_audit_after_docfix.log": "24a8b9d1bb4b4cc91443013c3120a0f35fb195041bf12246e437db441b5ef567",
+    "logs/loop_v2_V0_loop_claims_audit.log": "0fa98fafda79a155a0ef8f2b21ec2609e047c5df12d8277d6a9315b2b7253e67",
+    "logs/loop_v2_V0_scope_config.log": "7a31e66378c8cfe7c15128f94cc1506ce059a413da978d80115e1e55e5e976e5",
+    "logs/loop_v2_V0_validate_tables.log": "3d9ed237db4b9d4243947df89d156421c865179f56fe17595d90ec459631ace8"
+  }
+}

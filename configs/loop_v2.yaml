@@ -1,0 +1,18 @@
+schema_version: 1
+seed_base: 20261129
+batch_size: 12
+rounds: 6
+top_q: 0.10
+min_labels_for_posterior_update: 4
+direction_resolve_p: 0.95
+em:
+  max_iter: 200
+  tol: 0.000001
+loo_min_labels: 8
+inflation_clip: [0.5, 4.0]
+interval_nominal: 0.80
+strategy_defaults:
+  ts_scale: 1.0
+  ell: 2
+  position_cap: none
+  prior_tempering: 1.0

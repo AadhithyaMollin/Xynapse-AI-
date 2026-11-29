@@ -78,3 +78,9 @@ The Phase 0 Tier-C and Phase 6 synthetic-runner decisions above are retained as 
 - Before the full run, serial and process-pool block JSON were compared byte-for-byte on a small test-fixture subset and a small real dev subset; both matched. These parity checks wrote no benchmark artifacts.
 
 Predictions are computational hypotheses, not experimental findings.
+
+## Lab Loop v2 resume decisions
+
+- **V0 diagnosis provenance:** Keep verified feature/label input hashes in `dataset_checksums`; keep the v1 aggregate and derived episode-manifest hashes in a distinct `source_artifact_checksums` field. This preserves the source chain while remaining compatible with the legacy audit's dataset-inventory contract. Rejected: classifying report/manifest hashes as dataset checksums or weakening the existing audit.
+- **Family release discovery:** Use the human-supplied `/Users/parthsrivastava/Downloads/TP63_TP73_RELEASE` because it exists. The uncommitted `family_search_v2.json` / `NEED_FAMILY_RELEASE.md` scratch says `not_found` and is inconsistent with that verified input; it will be discarded and F0 will inventory the supplied directory read-only. Rejected: selecting another search hit or treating the stale missing-release note as authority.
+- **Scope guard protected files:** Apply v1-protection checks to working-tree changes relative to `HEAD`, while retaining the older base-to-HEAD allowlist check for historical v1 changes. This catches unauthorized edits without retroactively blocking the completed v1 history. Protect `LOOP_REPORT.md` by default; V7 may add only a byte-identity-verified generated-report exception. Rejected: relying on the broad historical path prefix alone or broadly permitting all v1 modules/results.

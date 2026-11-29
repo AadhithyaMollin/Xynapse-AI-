@@ -129,3 +129,16 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** The parent clean-clone checker process did not include the cloned repository's `src` directory on `sys.path`; the CLI subprocess did.
 - **Change:** Resolve and temporarily prepend the clone's `src` path before importing its mutation parser; use that clone path for the checked import.
 - **Result:** The clean-clone rerun passed after installing requirements: all loop tests passed, the CLI completed init/propose/ingest/propose with one archive-checksum-verified PTEN measurement and the provenance-verified pool, and the headless Streamlit health endpoint returned `ok`. The first failed attempt remains documented here; no benchmark evaluation was repeated.
+
+## v2 V0 regression baseline — stale scratch artifacts
+
+- **Symptom:** The first full regression run failed 2 tests because `reports/loop/v2/diagnosis_v2.json` placed hashes of `reports/loop/aggregated.json` and a derived episode manifest in `dataset_checksums`; the legacy provenance audit only recognizes source-data checksums from `DATA_INVENTORY.json`.
+- **Hypothesis:** The uncommitted diagnosis artifact was stale and its writer conflated input datasets with derived evidence artifacts. The saved episodes remain provenance-referenced separately.
+- **Change:** Keep only the verified feature/label inputs in `dataset_checksums`; store the aggregate and derived episode-manifest hashes in `source_artifact_checksums`. Regenerated the diagnosis from the supplied real data root.
+- **Result:** Diagnosis regenerated from 720 saved v1 episodes and reports `H1 supported`; the next full suite still fails on the separate stale family-search artifact.
+
+- **Symptom:** The second full regression run failed 2 tests on uncommitted `family_search_v2.json`, whose checksum set included a config hash absent from the v1 inventory and whose result said the release was not found, despite the explicitly supplied release directory existing.
+- **Hypothesis:** This is obsolete search scratch from a run that ignored the now-explicit human input; it cannot represent F0 inventory or a release-provenance decision.
+- **Change:** Log the disposition in `WORKLOG.md`/`DECISIONS.md`, discard only the stale search output, missing-release note, and search-only helper, then perform F0 from the supplied path as required.
+- **Result:** Rerun the full regression suite after cleanup; no tests are to be weakened or skipped.
+- **Resolution:** Removed only the obsolete uncommitted search scratch. The final full suite passes (`271 passed`); the baseline is captured by `scripts/loop_v2_baseline.py` in `reports/loop/v2/baseline_v2.json` and `docs/loop/v2/BASELINE_V2.md`. `loop_claims_audit.py` passes. Legacy audits retain baseline failures: `validate_tables.py` reports feature/protein membership mismatches, `leakage_audit.py` cannot find checkout-local `data/interim/split_assignments.parquet`, and `claims_audit.py` flags the protected `app/app.py` disclaimer. No existing test or protected behavior was weakened.
