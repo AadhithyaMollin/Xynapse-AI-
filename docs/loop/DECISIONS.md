@@ -22,4 +22,10 @@
 - The intercept is the measured-label mean and is treated as a fixed unpenalized estimate; posterior covariance covers only the standardized slope features. This follows the specified centered-label formulation rather than adding an unrequested intercept prior.
 - Marginal-likelihood restarts are fixed and deterministic; the configured default hyperparameters remain a candidate solution, so optimization cannot return a lower objective merely because a restart found a worse local optimum.
 
+## Phase 4
+
+- Fit the single interval scale from the pooled dev-prediction quantile of absolute standardized residuals, divided by the nominal normal quantile. Per-assay scaling was rejected because this phase registers one scalar and needs a defined aggregation rule; the report must still retain assay-level results.
+- Calibration input explicitly carries `split` and rejects any non-dev row. A caller cannot pass a mixed dev/test table and accidentally leak held-out coverage into the fitted scale.
+- Empty coverage data and non-positive predictive variances are errors rather than NaN or silent exclusions, so downstream JSON cannot accidentally serialize an undefined metric.
+
 Predictions are computational hypotheses, not experimental findings.

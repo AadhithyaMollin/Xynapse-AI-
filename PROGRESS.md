@@ -117,3 +117,7 @@
 - Implemented pool-only standardized features, the grouped Bayesian linear adapter with evidence optimization and rank-one covariance updates, and deterministic bootstrap inference of assay-to-anchor direction. Added focused mathematical, degeneracy, feature-preparation, and direction tests.
 - Focused tests and the full repository suite passed. The table validator, leakage audit, and existing claims audit outcomes matched the documented Phase 0 baseline; raw command outputs are under ignored `logs/loop_phase3_*.log` files.
 - Phase 3 DONE on `Innovation-prototyping`, tagged `loop-phase-3`. Decisions on bootstrap intervals, all-NaN columns, and intercept handling are recorded in `docs/loop/DECISIONS.md`. Predictions are computational hypotheses, not experimental findings.
+
+### Lab Loop Phase 4 — interval calibration
+- Implemented normal prediction intervals, empirical coverage, and dev-only variance-inflation fitting with strict split validation. No OOF files were available or used.
+- Focused Gaussian-coverage, planted-scale, interval, and leakage-guard tests pass. Predictions are computational hypotheses, not experimental findings.
