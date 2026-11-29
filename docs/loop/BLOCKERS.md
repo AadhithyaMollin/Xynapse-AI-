@@ -14,4 +14,21 @@
 - **Change:** Escape expected literal error-message text with `re.escape` and re-run the focused tests.
 - **Result:** All focused loop tests passed; no validation rule or tolerance was weakened.
 
+## Phase 2 data-layer attempts
+
+- **Symptom:** The first IO test collection found invalid Python syntax in the non-finite-value mask.
+- **Hypothesis:** A boolean negation was written directly after a bitwise operator.
+- **Change:** Parenthesize the scalar boolean before combining it with the NumPy mask.
+- **Result:** Test collection proceeded; no validation rule changed.
+
+- **Symptom:** Follow-up IO tests showed that a missing directory was reported as an invalid parquet path and a key-mismatch fixture failed earlier on a duplicate.
+- **Hypothesis:** A nonexistent directory has no `is_dir()` signal, and changing one alternative residue in a complete table necessarily duplicates a key.
+- **Change:** Resolve non-parquet inputs as output directories and build a valid complete pool with a different WT/key set for the mismatch case.
+- **Result:** The intended actionable missing-file and key-join checks were reached and passed.
+
+- **Symptom:** A repeated observation with a blank optional `assay_id` was averaged, but its duplicate warning was absent.
+- **Hypothesis:** Pandas group-key null normalization no longer matched the row-number lookup key used to emit warnings.
+- **Change:** Group validated Python records deterministically using explicit tuple keys, preserving `None` for an absent assay id.
+- **Result:** The blank-id replicate test now verifies both the average and warning; the focused parser and IO suite passes.
+
 Predictions are computational hypotheses, not experimental findings.

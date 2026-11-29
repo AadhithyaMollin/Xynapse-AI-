@@ -8,4 +8,11 @@
 - **Benchmark tier:** Select Tier C. No source labels or local processed feature/prediction pool is available in this checkout, and the one short-timeout network HEAD probe timed out. Cached ESM files do not make the DMS labels available. Do not use the tracked `DEMO - NOT REAL` parquet for benchmarking.
 - **Dependency install:** Use the documented Python 3.12 interpreter and install the project requirements constrained by the checked-in lock. No new dependency is justified for Phase 0.
 
+## Phase 2
+
+- Candidate files are pipeline predictions and adjacent Tier-1 features; this loader accepts a directory or either parquet path, requires both inputs, and validates complete mutation tables. Partial scored/oracle intersections belong in the simulator, not in source-table validation. This rejects silently accepting a truncated pipeline artifact.
+- If predictions duplicate a numeric Tier-1 feature column, verify it against the feature table and then use the feature-table copy. This avoids pandas suffix ambiguity and rejects inconsistent copies instead of silently choosing one.
+- Replicates are averaged only within the same mutation key and (when present) the same `assay_id`; distinct assay IDs remain separate measurements. Averaging values across different assays was rejected because assay direction and scale are not interchangeable.
+- Invalid observation rows are returned in a row-level error report; missing file/header/schema errors raise typed exceptions. A zero-byte CSV is an error, while a header-only CSV is a valid empty upload.
+
 Predictions are computational hypotheses, not experimental findings.
