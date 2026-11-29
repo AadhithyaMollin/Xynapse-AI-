@@ -233,6 +233,10 @@ def _run_episode_tasks(
         else:
             pending.append(task)
 
+    print(
+        f"test episode tasks={len(tasks)} checkpoints_reused={len(results)} pending={len(pending)} workers={workers}",
+        flush=True,
+    )
     if pending:
         checkpoint_dir.mkdir(parents=True, exist_ok=True)
         if workers == 1:
@@ -243,6 +247,7 @@ def _run_episode_tasks(
                 path = Path(raw_path)
                 assay = assays[(str(task["target"]), str(task["assay_id"]))]
                 results[_task_key(task)] = _read_valid_checkpoint(path, _checkpoint_metadata(task, assay))
+                print(f"test checkpoint saved {len(results)}/{len(tasks)} {path.name}", flush=True)
         else:
             with ProcessPoolExecutor(
                 max_workers=workers,
@@ -255,6 +260,7 @@ def _run_episode_tasks(
                     path = Path(future.result())
                     assay = assays[(str(task["target"]), str(task["assay_id"]))]
                     results[_task_key(task)] = _read_valid_checkpoint(path, _checkpoint_metadata(task, assay))
+                    print(f"test checkpoint saved {len(results)}/{len(tasks)} {path.name}", flush=True)
 
     return [results[_task_key(task)]["episode"] for task in tasks]
 
