@@ -53,4 +53,6 @@ Predictions are computational hypotheses, not experimental findings.
 - Spec review caught that EM initialization used Pearson correlation rather than the registered Spearman sign; initialization now uses deterministic average ranks, with a regression fixture where the signs differ.
 - Final V2 fixture run: `60 passed`; complete regression after the Spearman correction: `321 passed` with `PYTHONHASHSEED=0`.
 - No benchmark, real-data meta-prior, or confirmatory result was run; the TP63/TP73 quarantine and the baseline legacy-audit failures remain unchanged.
-- Next: rerun claims checks after this update, then stage only the three v2 modules, their three tests, `BLOCKERS.md`, and this worklog for the phase-2 gate.
+- V2 core gate commit `1e7f029` (`loop-v2(phase-2): implement meta-prior and posterior core`) is on `Innovation-prototyping`; the staged diff contained only the three new v2 modules, their tests, and the two phase notes.
+- Focused tests (`60 passed`), full regression (`321 passed`), the v2 claims audit, v1 report check, F0 inventory check, and scope guard all passed before the core commit; legacy audit failures match baseline.
+- Next: finalize the phase-2 worklog follow-up, push the branch, tag `loop-v2-phase-2`, then begin V3 acquisition/calibration without computing evaluation results.
