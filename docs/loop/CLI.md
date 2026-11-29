@@ -5,7 +5,7 @@ The CLI operates only on provenance-verified real prediction and Tier-1 feature 
 ## Start a session
 
 ```sh
-python -m xynapse.loop init \
+PYTHONPATH=src python -m xynapse.loop init \
   --pool "$XYNAPSE_DATA_ROOT/processed/lab_loop_pools/<assay-id>" \
   --protein <protein-id> --target stability --objective maximize \
   --state session.json
@@ -18,16 +18,16 @@ To start with an existing, user-supplied assay-results CSV, pass `--results <csv
 ## Propose, measure, and update
 
 ```sh
-python -m xynapse.loop propose --state session.json --k <batch-size> --out next_batch.csv
+PYTHONPATH=src python -m xynapse.loop propose --state session.json --k <batch-size> --out next_batch.csv
 # Perform the experiment and write newly measured variants to results.csv.
-python -m xynapse.loop ingest --state session.json --results results.csv
-python -m xynapse.loop status --state session.json
+PYTHONPATH=src python -m xynapse.loop ingest --state session.json --results results.csv
+PYTHONPATH=src python -m xynapse.loop status --state session.json
 ```
 
-A proposal advances and records the round counter only when at least one candidate is returned. Each round uses the config seed base plus the zero-based round counter. `ingest` refuses invalid rows by default; `--allow-partial` accepts valid rows while retaining a complete printed report of invalid rows and duplicate warnings. A mutation already in the session cannot be ingested again; combine its replicate measurements in one upload so the validated loader averages them.
+The proposal CSV includes REAL origin, dataset identifiers, and the checksums of the verified pool and frozen model bundle. A proposal advances and records the round counter only when at least one candidate is returned. Each round uses the config seed base plus the zero-based round counter. `ingest` refuses invalid rows by default; `--allow-partial` accepts valid rows while retaining a complete printed report of invalid rows and duplicate warnings. A mutation already in the session cannot be ingested again; combine its replicate measurements in one upload so the validated loader averages them.
 
 `status` verifies the state and pool, then reports the label count, adapter hyperparameters, direction inference state and interval, and a non-mutating preview of the next picks. `export --state session.json --out session-copy.json` copies a validated state file for transfer or backup.
 
 ## State safety
 
-The state JSON records a schema version, config SHA-256, candidate-pool fingerprint (stable mutation keys plus exact target-anchor values), validated labeled history, proposal seeds, round counter, and self-checksum. Every command that consumes state re-loads the candidate pool through the provenance-enforcing loader and rejects changed config, pool contents, missing provenance, or tampering. The referenced real pool and its verified provenance must remain available at the recorded path when resuming.
+The state JSON records a schema version, config SHA-256, candidate-pool fingerprint (stable mutation keys plus exact target-anchor values), verified dataset identifiers/checksums, validated labeled history, proposal seeds, round counter, and self-checksum. Every command that consumes state re-loads the candidate pool through the provenance-enforcing loader and rejects changed config, pool contents, missing provenance, or tampering. If the pool moved with the real data directory, set `XYNAPSE_DATA_ROOT`; the state loader rebases the saved `processed/` suffix and still verifies the same candidate fingerprint and provenance.

@@ -82,7 +82,7 @@ def test_scope_guard_from_recorded_base() -> None:
         if status.startswith("D"):
             deleted.update(paths)
 
-    for line in _git("status", "--porcelain").splitlines():
+    for line in _git("status", "--porcelain", "--untracked-files=all").splitlines():
         status = line[:2]
         path_field = line[3:]
         paths = path_field.split(" -> ") if " -> " in path_field else [path_field]

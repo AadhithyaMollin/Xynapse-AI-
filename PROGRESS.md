@@ -137,3 +137,12 @@
 ### Lab Loop Phase 8 — resumable CLI
 - Added a real-pool-only CLI for initialization, proposals, result ingestion, status, and state export. Session files validate their own checksum, config hash, candidate fingerprint, and pool provenance before use; `--results` supports bringing an assay CSV into a new session.
 - CLI/API batch parity, full CLI init-to-ingest-to-next-proposal round trip, resume determinism, pool/config/state integrity failures, and bad-wild-type reporting pass in focused tests. Usage is documented in `docs/loop/CLI.md`.
+
+### Lab Loop Phase 9 — real-data dashboard
+- Added a Lab Loop tab using the existing dashboard structure, verified real candidate pools, bring-your-own results, row-level validation, downloadable CSV and resumable JSON, adapter diagnostics, and benchmark JSON rendering. The original `DEMO - NOT REAL` dashboard behavior is unchanged.
+- Added a checksum-verified PTEN/TP53 DMS-oracle flow that filters to the scored-and-labeled intersection and reveals measured values only after proposals. Its discovery comparison uses adaptive, random, and zero-shot-naive trajectories and is visibly described as a database-label simulation, not a wet-lab result.
+- The dashboard smoke test passes without a local real-data root, and a real PTEN live-round AppTest passed with the verified external inventory. User instructions are in `docs/loop/UI.md`.
+
+### Phase 9 regression correction
+- Preserved the existing five dashboard tabs by registering Lab Loop as a separate Streamlit multipage page at `app/pages/2_lab_loop.py`. State reads, including rejected ingestion, no longer write relocated metadata; successful state-changing operations persist refreshed paths. The previous Phase 9 tab wording above records the initial implementation; this correction describes the final gate candidate.
+- Revalidation: 250 tests passed. The standalone Lab Loop AppTest with the verified external PTEN data root rendered the real provenance and assay banners with no errors. Details and the initial failure diagnosis are in `docs/loop/BLOCKERS.md`.

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -20,6 +21,7 @@ from xynapse.loop.state import (
     ingest_state,
     initialize_state,
     propose_state,
+    session_diagnostics,
     session_status,
 )
 
@@ -102,6 +104,9 @@ def test_cli_and_api_propose_identical_batch(tmp_path: Path) -> None:
     assert process.returncode == 0, process.stderr
     pd.testing.assert_frame_equal(api_batch, pd.read_csv(cli_csv), check_dtype=False, check_exact=False, atol=1e-12)
     assert api_csv.read_bytes() == cli_csv.read_bytes()
+    assert set(api_batch["data_origin"]) == {"REAL"}
+    assert json.loads(api_batch.iloc[0]["dataset_ids"]) == ["PTEST:stability"]
+    assert json.loads(api_batch.iloc[0]["dataset_checksums"])
 
 
 def test_cli_init_propose_ingest_propose_matches_api_round_trip(tmp_path: Path) -> None:
@@ -219,6 +224,51 @@ def test_ingest_bad_wild_type_refuses_and_allow_partial_reports(tmp_path: Path) 
     assert count == 1
     assert report.loc[0, "reason"] == "wild_type_mismatch"
     assert session_status(state_path)["n_labeled"] == 1
+
+
+def test_filtered_real_pool_state_and_diagnostics_stay_bound_to_verified_candidates(tmp_path: Path) -> None:
+    pool_path = _make_pool(tmp_path / "pool")
+    pool = load_candidates(pool_path, "PTEST", "stability")
+    selected = pool.iloc[:32]
+    selected_keys = list(selected.loc[:, list(MUTATION_KEY_COLUMNS)].itertuples(index=False, name=None))
+    state_path = tmp_path / "filtered-state.json"
+    initialize_state(
+        pool_path=pool_path, protein_id="PTEST", target="stability", objective="maximize",
+        state_path=state_path, candidate_keys=selected_keys,
+    )
+    assert session_status(state_path)["pool_size"] == len(selected_keys)
+    batch = propose_state(state_path, k=2)
+    result = pd.DataFrame([
+        {"protein_id": row.protein_id, "position": row.position, "wt": row.wt, "mut": row.mut, "value": 0.5}
+        for row in batch.itertuples(index=False)
+    ])
+    results_path = tmp_path / "filtered-results.csv"
+    result.to_csv(results_path, index=False)
+    ingest_state(state_path, results_path)
+    diagnostics = session_diagnostics(state_path)
+    assert len(diagnostics["labeled_predictions"]) == 2
+    assert len(diagnostics["pool_epistemic_std"]) == len(selected_keys)
+
+
+def test_state_rebases_pool_under_xynapse_data_root_after_relocation(tmp_path: Path, monkeypatch) -> None:
+    old_pool = _make_pool(tmp_path / "old-data" / "processed" / "lab_loop_pools" / "PTEST")
+    state_path = tmp_path / "portable-state.json"
+    initialize_state(
+        pool_path=old_pool, protein_id="PTEST", target="stability", objective="maximize", state_path=state_path
+    )
+    new_data = tmp_path / "new-data"
+    new_pool = new_data / "processed" / "lab_loop_pools" / "PTEST"
+    shutil.copytree(old_pool, new_pool)
+    shutil.rmtree(tmp_path / "old-data")
+    monkeypatch.setenv("XYNAPSE_DATA_ROOT", str(new_data))
+    before_read = state_path.read_bytes()
+    assert session_status(state_path)["pool_size"] == 4 * 19
+    assert state_path.read_bytes() == before_read
+
+    propose_state(state_path, k=1)
+    rebased = json.loads(state_path.read_text(encoding="utf-8"))
+    assert rebased["pool_path"] == str(new_pool.resolve())
+    assert rebased["self_checksum"]
 
 
 def test_state_export_preserves_a_verified_copy(tmp_path: Path) -> None:

@@ -74,3 +74,10 @@
 - **Result:** All proposed batches matched across the real dev assay for the full configured episode; details are in the ignored `logs/loop_phase7_real_dev_causality.log`. No test-split data were used by this causality probe.
 
 Predictions are computational hypotheses, not experimental findings.
+
+## Phase 9 state and multipage regression
+
+- **Symptom:** The first complete Phase 9 regression run had 249 passing tests and one failure: rejecting a bad-wild-type ingest had still rewritten the session file because `_load_session()` persisted relocated-path metadata during a read. The existing dashboard test also requires exactly its original five tabs; adding Lab Loop as a sixth tab violated that contract. The scope guard additionally saw the newly created `app/pages/` as a directory-level untracked path.
+- **Hypothesis:** State hydration and persistence were coupled even for rejected operations; dashboard integration should use Streamlit's separate multipage navigation rather than changing the existing tab set. Git's default porcelain collapses new directories unless untracked files are expanded.
+- **Change:** Make `_load_session()` read-only and persist refreshed paths only when a successful state-changing operation saves state; test that rejected ingest and status leave bytes unchanged and a successful proposal persists rebasing. Register Lab Loop in `app/pages/2_lab_loop.py`, leaving the original five tabs intact. Ask the scope guard for `--untracked-files=all` so each new file is validated against the allowlist.
+- **Result:** Focused state/UI/scope/dashboard tests passed (20 passed); full suite passed (250 passed). Real-data AppTest using `XYNAPSE_DATA_ROOT=/Users/parthsrivastava/Developer/xynapse-ai/data` rendered the provenance-verified PTEN pool and checksum-verified `PTEN_HUMAN_Matreyek_2021` assay with no exceptions or errors. Existing claims-audit mismatch in protected `app/app.py` and missing checked-out tables remain the recorded baseline.
