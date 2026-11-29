@@ -59,4 +59,6 @@ Predictions are computational hypotheses, not experimental findings.
 - Implemented V3 deterministic parallel Thompson acquisition, UCB and ablations, frozen-v1/baseline strategy adapters, orientation reporting, MAP-component LOO inflation, mixture intervals, reliability summaries, and a sealed episode runner with R15 runtime assertions.
 - Added V3 fixture coverage for row-order invariance, independent draw streams, orientation proportions, objective symmetry, position caps, LOO-vs-refit equality, mixture interval Monte Carlo checks, causal unqueried-label perturbation, and v1 strategy adapters.
 - V3 validation: focused v2 suite `80 passed`; full regression `341 passed`; scope guard `2 passed`; Lab Loop claims audit, v1 report check, and F0 inventory check pass. Legacy audit failures match baseline.
-- No real-data V2 prior, benchmark, or confirmatory result has been run. V3 files are still uncommitted; next gate is stage/review/commit/tag, then V4 timing only.
+- V3 source gate commit `800f08b` (`loop-v2(phase-3): add Thompson acquisition and calibration`) is committed on `Innovation-prototyping`; the staged scope contained only v2 implementation, tests, and phase notes.
+- Full regression after V3: `341 passed`; focused v2 suite: `80 passed`; scope guard, Lab Loop claims audit, report check, and family inventory check pass. Legacy audits reproduce the recorded baseline only.
+- No real-data V2 prior, benchmark, or confirmatory result has been run. Next: push and tag the V3 gate, then V4 timing/compute sizing only.
