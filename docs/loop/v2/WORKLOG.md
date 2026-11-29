@@ -85,4 +85,6 @@ Predictions are computational hypotheses, not experimental findings.
 - Generated and checked `PREREG_V2.md`, `preregistration_v2.json`, and the complete assignment map; confirmed the existing frozen `v1_full` path accepts Track L features for the registered label-free baseline. No benchmark metrics were computed.
 - Decision: the primary condition is `as_is`; `sign_flipped` remains secondary. The full pre-result regression and scope guard are green; the v2 claims audit, report check, and generated-preregistration check pass.
 - The three legacy audits reproduce the already-recorded V0 baseline failures (processed-table membership mismatch, missing checkout-local split assignments, and the protected app disclaimer); no protected file was changed.
-- No performance metric or result artifact was computed. Next: stage only the V5 preregistration, config, tests, and decision/worklog changes; inspect the staged diff, commit it, then record its SHA before D tuning.
+- No performance metric or result artifact was computed. The registration and grouped assignments are committed in `0adb8cc70f8ea52ba727284ce788008cd8213fc7`.
+- Recorded that source commit SHA in the generated preregistration JSON and Markdown via the checked `--record-commit` path; source inputs and output checks remain deterministic.
+- Pre-registration commit is not performance evidence and the V5 phase is still incomplete. Next: commit the SHA metadata, push the locked plan, then begin D-only tuning with the registered grid and R15 exclusion checks.
