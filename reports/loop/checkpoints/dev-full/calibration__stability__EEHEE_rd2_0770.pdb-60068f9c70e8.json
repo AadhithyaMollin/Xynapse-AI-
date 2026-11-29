@@ -1,0 +1,58 @@
+{
+  "assay_id": "EEHEE_rd2_0770.pdb",
+  "checkpoint_schema": 1,
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "d4734f43d1d31b451c1d45756dafb014de88f7147bcffe75ac0cea86e90e5176",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "e94c7a60beeae7aa0922f61b69395b08f47513c8b8cb595fd1c94e5be6546f58",
+    "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "EEHEE_rd2_0770.pdb"
+  ],
+  "parameters": {
+    "explore_frac": 0.0,
+    "max_per_position": 3,
+    "ucb_beta": 0.5
+  },
+  "residual_file": "calibration__stability__EEHEE_rd2_0770.pdb-60068f9c70e8.zlib",
+  "residual_file_bytes": 963888,
+  "residual_file_sha256": "7aca4a30c4ac40c9141e9079a2b3997eb0be1f72a6b849220b7be27b7a820bd1",
+  "seeds": [
+    20261129,
+    20261130,
+    20261131,
+    20261132,
+    20261133,
+    20261134,
+    20261135,
+    20261136,
+    20261137,
+    20261138,
+    20261139,
+    20261140,
+    20261141,
+    20261142,
+    20261143,
+    20261144,
+    20261145,
+    20261146,
+    20261147,
+    20261148,
+    20261149,
+    20261150,
+    20261151,
+    20261152,
+    20261153,
+    20261154,
+    20261155,
+    20261156,
+    20261157,
+    20261158
+  ],
+  "split": "dev",
+  "standardized_residual_count": 126540,
+  "target": "stability"
+}

@@ -1,0 +1,58 @@
+{
+  "assay_id": "LYAM1_HUMAN_Elazar_2016",
+  "checkpoint_schema": 1,
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "46c88870447efad306cbd47f64ae8edbe9d440a98cdcc3e73c0a32372b636f97",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "9438498c0eeeaadd20b340b7b80f6c88109e6b644c0fa3f033374761c5e05023",
+    "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "LYAM1_HUMAN_Elazar_2016"
+  ],
+  "parameters": {
+    "explore_frac": 0.0,
+    "max_per_position": 3,
+    "ucb_beta": 0.5
+  },
+  "residual_file": "calibration__function__LYAM1_HUMAN_Elazar_2016-b6b57390e73d.zlib",
+  "residual_file_bytes": 18188,
+  "residual_file_sha256": "407bc7a126f44a21518efd781f825c72a966200304541b4b1c72a4b8fc635fb2",
+  "seeds": [
+    20261129,
+    20261130,
+    20261131,
+    20261132,
+    20261133,
+    20261134,
+    20261135,
+    20261136,
+    20261137,
+    20261138,
+    20261139,
+    20261140,
+    20261141,
+    20261142,
+    20261143,
+    20261144,
+    20261145,
+    20261146,
+    20261147,
+    20261148,
+    20261149,
+    20261150,
+    20261151,
+    20261152,
+    20261153,
+    20261154,
+    20261155,
+    20261156,
+    20261157,
+    20261158
+  ],
+  "split": "dev",
+  "standardized_residual_count": 57060,
+  "target": "function"
+}
