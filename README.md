@@ -114,3 +114,21 @@ For full detail, see [`docs/limitations.md`](docs/limitations.md), [`docs/label_
 
 **Predictions are computational hypotheses, not experimental findings.**
 <!-- XYNAPSE-ML:END -->
+<!-- LOOP:BEGIN -->
+
+## Lab Loop: real-data results
+
+The Lab Loop proposes assay-specific variants using a Bayesian adapter over frozen Tier-1 outputs. Results below come from the registered held-out DMS evaluation; DMS labels act as a simulated query oracle, not a wet-lab experiment.
+
+| Target | Adaptive full vs random (W/T/L) | Adaptive full vs favorable oracle-sign zero-shot (W/T/L) | Cross-assay status |
+|---|---:|---:|---|
+| Function | 2/0/0 | 1/0/1 | descriptive only |
+| Stability | 4/0/0 | 0/0/4 | descriptive only |
+
+Held-out assays: `2MXD.pdb`, `GLPA_HUMAN_Elazar_2016`, `HHH_rd2_0090.pdb`, `IF1_ECOLI_Kelsic_2016`, `XX|run7_0974_0003.pdb`, `r11_80_TrROS_Hall.pdb`. These comparisons are descriptive only at the available assay counts; no superiority headline claim is made.
+
+See [`reports/loop/LOOP_REPORT.md`](reports/loop/LOOP_REPORT.md) for per-assay EF@B, uncertainty intervals, sign-flip analysis, empirical calibration and limitations. Exact data IDs and checksums are recorded in `reports/loop/aggregated.json` and [`docs/loop/DATA_INVENTORY.md`](docs/loop/DATA_INVENTORY.md).
+
+Predictions are computational hypotheses, not experimental findings.
+
+<!-- LOOP:END -->

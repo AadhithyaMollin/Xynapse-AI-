@@ -146,3 +146,8 @@
 ### Phase 9 regression correction
 - Preserved the existing five dashboard tabs by registering Lab Loop as a separate Streamlit multipage page at `app/pages/2_lab_loop.py`. State reads, including rejected ingestion, no longer write relocated metadata; successful state-changing operations persist refreshed paths. The previous Phase 9 tab wording above records the initial implementation; this correction describes the final gate candidate.
 - Revalidation: 250 tests passed. The standalone Lab Loop AppTest with the verified external PTEN data root rendered the real provenance and assay banners with no errors. Details and the initial failure diagnosis are in `docs/loop/BLOCKERS.md`.
+
+### Lab Loop Phase 10 — JSON-derived report and claims audit
+- Rendered the held-out real-data report, README block, model card, demo script, figure-source manifest, and figures from the recorded JSON artifacts. The report distinguishes dev tuning from the held-out test inventory and makes no superiority claim against the favorable oracle-sign baseline.
+- Added a numeric-source audit, exact generated-text check, real-provenance/figure-hash checks, and a temporary README tampering test. Repeated report generation was byte-identical.
+- Full regression tests and focused report/scope tests passed. Legacy table/leakage/claims audits remain at their recorded Phase 0 baseline; no Phase 7 evaluation was rerun.

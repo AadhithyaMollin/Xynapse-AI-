@@ -85,6 +85,48 @@ def test_maximize_and_negated_minimize_have_objective_symmetry() -> None:
     assert set(maximize["key"]) == set(minimize_negated["key"])
 
 
+def test_explore_selection_scores_use_epistemic_std_and_updates_covariance() -> None:
+    pool = pd.DataFrame({
+        "protein_id": ["PVAR"] * 3,
+        "position": [1, 2, 3],
+        "wt": ["A"] * 3,
+        "mut": ["C"] * 3,
+    })
+    candidate_x = np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]])
+    model = GroupedBayesianLinear(
+        tau_A=1.0, tau_R=1.0, sigma2=1.0, min_labels_for_evidence_fit=10, optimize_evidence=False,
+    ).fit(np.zeros((1, 2)), np.zeros(1), anchor_indices=(0, 1), residual_indices=())
+
+    batch = propose_batch(
+        pool, [], model, "maximize", 2, _config(explore=1.0, cap=10), 5,
+        feature_matrix=candidate_x, residual_indices=(),
+    )
+
+    assert batch["position"].tolist() == [1, 3]
+    np.testing.assert_allclose(batch["score"].to_numpy(), batch["epistemic_std"].to_numpy())
+
+
+def test_equal_scores_use_stable_mutation_key_across_pool_permutations() -> None:
+    pool = pd.DataFrame({
+        "protein_id": ["PTIE"] * 4,
+        "position": [4, 1, 3, 2],
+        "wt": ["A"] * 4,
+        "mut": ["C"] * 4,
+    })
+    model = GroupedBayesianLinear(
+        tau_A=1.0, tau_R=1.0, sigma2=1.0, min_labels_for_evidence_fit=10, optimize_evidence=False,
+    ).fit(np.zeros((2, 1)), np.zeros(2), anchor_indices=(0,), residual_indices=())
+    matrix = np.zeros((len(pool), 1))
+    config = _config(explore=0.0, cap=10, beta=0.0)
+
+    first = propose_batch(pool, [], model, "maximize", 2, config, 3, feature_matrix=matrix, residual_indices=())
+    shuffled = pool.sample(frac=1.0, random_state=22).reset_index(drop=True)
+    second = propose_batch(shuffled, [], model, "maximize", 2, config, 3,
+                           feature_matrix=matrix, residual_indices=())
+
+    assert first["key"].tolist() == second["key"].tolist() == ["A1C", "A2C"]
+
+
 def test_explore_scores_reduce_greedily_and_candidates_are_spread() -> None:
     cluster_count = 12
     matrix = np.repeat(np.eye(cluster_count), repeats=2, axis=0)

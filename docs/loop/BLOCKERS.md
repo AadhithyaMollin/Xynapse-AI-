@@ -81,3 +81,37 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** State hydration and persistence were coupled even for rejected operations; dashboard integration should use Streamlit's separate multipage navigation rather than changing the existing tab set. Git's default porcelain collapses new directories unless untracked files are expanded.
 - **Change:** Make `_load_session()` read-only and persist refreshed paths only when a successful state-changing operation saves state; test that rejected ingest and status leave bytes unchanged and a successful proposal persists rebasing. Register Lab Loop in `app/pages/2_lab_loop.py`, leaving the original five tabs intact. Ask the scope guard for `--untracked-files=all` so each new file is validated against the allowlist.
 - **Result:** Focused state/UI/scope/dashboard tests passed (20 passed); full suite passed (250 passed). Real-data AppTest using `XYNAPSE_DATA_ROOT=/Users/parthsrivastava/Developer/xynapse-ai/data` rendered the provenance-verified PTEN pool and checksum-verified `PTEN_HUMAN_Matreyek_2021` assay with no exceptions or errors. Existing claims-audit mismatch in protected `app/app.py` and missing checked-out tables remain the recorded baseline.
+
+## Phase 10 frozen-split validation
+
+- **Symptom:** The first report-rendering test rejected the committed frozen-parameter artifact because the renderer expected `split: "dev_selection_frozen_test_once"`.
+- **Hypothesis:** The renderer inferred the wrong split label. The registered protocol selects and freezes parameters on `dev`, then the aggregate reports the one-time `test` evaluation; both artifacts cite the same preregistration commit.
+- **Change:** Validate the aggregate as `test`, the frozen parameter artifact as `dev`, and require the preregistration commit to match between them. Do not alter or rerun any held-out episode.
+- **Result:** The validation correction matches the verified JSON artifacts; rerun the focused report tests before considering Phase 10 complete.
+- **Symptom:** The next report test reached calibration rendering and raised `KeyError: 'dev_interval_coverage_before'`.
+- **Hypothesis:** The renderer used an abbreviated key not present in the frozen dev artifact; the saved schema uses `dev_interval_coverage_before_inflation` and `dev_interval_coverage_after_inflation`.
+- **Change:** Read the exact recorded keys; no calibration or test result is recomputed.
+- **Result:** Re-run the report tests and complete report generation before closing this blocker.
+- **Symptom:** The first claims-audit test rejected an existing number from the legacy README before reaching the new Lab Loop content.
+- **Hypothesis:** The audit applied its JSON-only numeric rule to the entire README, including protected pre-existing text, rather than only the generated LOOP block.
+- **Change:** Keep exact full-README regeneration validation, but inspect numeric literals only in the generated LOOP block and LOOP_REPORT as specified.
+- **Result:** Re-run the audit and its tampered-number test; no legacy README text or registered evaluation data is modified.
+- **Symptom:** The narrowed numeric audit then rejected a displayed held-out coverage mean that is not stored as a single scalar in one episode.
+- **Hypothesis:** The renderer correctly computes a mean across the saved episode JSON, but the audit's initial source-value set included only individual values and direct percentages.
+- **Change:** Add the exact JSON-derived secondary means produced by the report renderer to the allowed source values; keep rejecting literals not derivable from these inputs.
+- **Result:** Re-run focused audit tests, including the temporary tampered-number test.
+- **Symptom:** A stricter provenance consistency check rejected the frozen dev artifact because its dataset IDs and checksums differ from the held-out test aggregate.
+- **Hypothesis:** Those artifacts intentionally describe disjoint cohorts: dev inputs freeze the adapter/calibration settings, while the aggregate records test inputs. Requiring identical dataset provenance would erase the split boundary.
+- **Change:** Validate shared config/seed/preregistration metadata, assert dev/test dataset IDs are disjoint, and report the two provenance inventories separately.
+- **Result:** Re-run focused tests and regenerate the report from the existing artifacts; do not recompute any dev or test episode.
+- **Symptom:** Episode-level provenance validation rejected a test episode because its `dataset_ids` contains only its own assay and its checksum keys are assay-local, while the aggregate stores the full held-out inventory with assay-prefixed checksum keys.
+- **Hypothesis:** Per-episode provenance is intentionally scoped to that assay; equality with the aggregate-level inventory is too strict.
+- **Change:** Require each episode to name exactly its own assay and compare its local checksum map to the matching assay-prefixed subset of aggregate provenance. Shared config, preregistration, and frozen-parameter hashes must still match exactly.
+- **Result:** Per-assay episode checksums now validate against the existing aggregate; no test episodes are recomputed.
+
+### Phase 10 resolution
+
+- Report input checks now distinguish dev-frozen tuning provenance from held-out test provenance while checking their shared config, seed count, and preregistration metadata; episode hashes are verified against their assay-local inventory.
+- The saved-real-JSON report, README block, model card, demo script, figure manifest, and figures were regenerated. Re-rendering all generated outputs produced no byte changes.
+- Focused report/provenance/scope tests and the claims audit passed, including a temporary hand-edited README number that the numeric-source audit rejected.
+- The full regression suite passed. `validate_tables.py`, `leakage_audit.py`, and `claims_audit.py` retain the exact Phase 0 baseline limitations: unavailable checkout-local processed/split tables and the protected `app/app.py` disclaimer mismatch. No protected behavior or registered benchmark evaluation was changed.
