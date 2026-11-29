@@ -55,4 +55,5 @@ Predictions are computational hypotheses, not experimental findings.
 - No benchmark, real-data meta-prior, or confirmatory result was run; the TP63/TP73 quarantine and the baseline legacy-audit failures remain unchanged.
 - V2 core gate commit `1e7f029` (`loop-v2(phase-2): implement meta-prior and posterior core`) is on `Innovation-prototyping`; the staged diff contained only the three new v2 modules, their tests, and the two phase notes.
 - Focused tests (`60 passed`), full regression (`321 passed`), the v2 claims audit, v1 report check, F0 inventory check, and scope guard all passed before the core commit; legacy audit failures match baseline.
-- Next: finalize the phase-2 worklog follow-up, push the branch, tag `loop-v2-phase-2`, then begin V3 acquisition/calibration without computing evaluation results.
+- The phase-2 gate record is commit `5445032`; `Innovation-prototyping` and tag `loop-v2-phase-2` were pushed successfully, with the tag on that gate-record commit.
+- Next: implement V3 acquisition, calibration, direction posterior, strategy registry, and episode runner; do not compute confirmatory evaluation results.
