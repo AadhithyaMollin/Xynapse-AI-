@@ -174,3 +174,17 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** The fixture had a weak prior relative to its response scale and a mixed ordering of informative anchor values.
 - **Change:** Make the fixture explicitly well-separated with a stronger planted anchor prior and informative labels; retain the original posterior probability and direction thresholds.
 - **Result:** The orientation posterior moves toward the planted positive orientation; all calibration tests pass. No real-data evaluation was used to tune this fixture.
+
+## V4 timing initialization
+
+- Symptom: The first timing-only run stopped while preparing pools because the Tier-1 schema repeats the mutation key column wt.
+- Hypothesis: Concatenating key and feature column lists without de-duplication created a non-unique DataFrame column label before the assay merge.
+- Change: Use a stable de-duplicated key-plus-feature column tuple at both parquet loading and proposal preparation.
+- Result: The attempt ended before fitting a prior or timing an episode; no evaluation metric or performance artifact was produced. Rerun the checksum-verified timing-only script after the fix.
+
+## V4 real meta-fit convergence
+
+- Symptom: The leakage-excluded real stability meta-fit reached its configured EM iteration ceiling without convergence; no evaluation metric was computed.
+- Hypothesis: The timing fit required more EM updates than the initial V0 configuration allowed.
+- Change: Increased the configured EM iteration ceiling before pre-registration and repeated the timing-only real fit without inspecting performance outcomes.
+- Result: The repeated stability fit converged; the function fit also converged. Exact measured iterations and seconds are generated in reports/loop/v2/timing_v4.json and docs/loop/v2/COMPUTE_PLAN.md.

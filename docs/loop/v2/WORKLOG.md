@@ -62,3 +62,13 @@ Predictions are computational hypotheses, not experimental findings.
 - V3 source gate commit `800f08b` (`loop-v2(phase-3): add Thompson acquisition and calibration`) is committed on `Innovation-prototyping`; the staged scope contained only v2 implementation, tests, and phase notes.
 - Full regression after V3: `341 passed`; focused v2 suite: `80 passed`; scope guard, Lab Loop claims audit, report check, and family inventory check pass. Legacy audits reproduce the recorded baseline only.
 - No real-data V2 prior, benchmark, or confirmatory result has been run. Next: push and tag the V3 gate, then V4 timing/compute sizing only.
+
+- Resume audit after compaction: branch `Innovation-prototyping` is clean at pushed `1bd6083`; tags confirm V0–V3 and F0 gates. No real-data v2 performance output has been computed.
+- F0 plan rechecked: TP53 is source-only/exploratory, TP63/TP73 are quarantined LT-C, and there are zero verified transfer pairs. Alignment was already committed in F0 and its eight tests pass.
+- Added source-only transfer feature construction plus fixture tests for orientation, exact substitutions, positional shrinkage, gating, WT integrity, and source/target isolation; focused family mechanics tests pass (15). Learned-precision integration and real family stats are intentionally deferred under R19.
+- Verified processed table hashes still match the V1 inventory. Candidate V4 timing assays are `5VWE.pdb` stability (980 intersection rows) and `PRKN_HUMAN_Clausen_2023` function (8,756); next verify train-split membership and benchmark timing only.
+
+- V4 timing used checksum-verified real training intersections. Full-cohort, R15-excluded stability and function meta-fits converged; no EF, NEF, reliability, or coverage metric was computed.
+- Measured all v2 core strategies on the selected typical/maximum real pools; timing artifact and generated compute plan include input hashes, environment, group assignments, seed counts, worker cap, and safety margins.
+- Added per-block atomic provenance checkpoints and passed fixture plus real-D serial/parallel byte parity using a first-batch proposal only; no oracle values from that D assay were read.
+- Next: run the full regression and scope/audit gates, then commit the V4 source and sizing artifacts before V5 preregistration. Family transfer performance remains unavailable and is not claimed.

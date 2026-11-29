@@ -56,3 +56,13 @@ The recorded source hosts and Hugging Face hub were reachable during these probe
 - The preregistered held-out run completed once in full mode using `timeout 3600 .venv/bin/python scripts/loop_evaluate_test.py --full --workers 8 --data-root /Users/parthsrivastava/Developer/xynapse-ai/data --prereg-commit 8f166fd61ba7ac5a3ae624f1c39692975c76221f --out reports/loop`; the complete output and per-episode checkpoint progress are in ignored `logs/loop_phase7_test_evaluation_full.log`. `reports/loop/aggregated.json` declares REAL origin, the frozen parameter checksum, preregistration SHA, dataset IDs/checksums, and per-assay coverage/label summaries.
 - After that one-time evaluation, a provenance audit caught missing top-level fields in its episode-checkpoint wrappers. The wrappers were migrated from their own verified nested metadata; an explicit before/after digest check proved every embedded episode result unchanged. The audit now passes; no test metric was recomputed.
 - A real dev-only causality check, with original values retained for queried variants and permutations restricted to remaining unqueried labels, produced identical proposal batches. Its evidence is in ignored `logs/loop_phase7_real_dev_causality.log`; no test-split labels were used for this check.
+
+## V2 compute sizing (generated)
+
+- Machine: macOS-27.2.1-arm64-arm-64bit (arm64), 10 logical CPUs, 16.0 GiB physical memory.
+- Runtime: Python 3.12.16, NumPy 2.4.6, pandas 2.3.3; BLAS/OpenMP thread counts were capped at one for measured runs.
+- Leakage-excluded real meta-fit timings: stability=5.600s/265 iterations/49 assays; function=1.329s/18 iterations/25 assays. Both timing fits converged; no prior artifact was retained.
+- Real episode timings (seconds): stability/v2_full=0.027s; stability/v2_ucb=0.018s; stability/v2_no_position=0.020s; stability/v2_no_meta=0.041s; stability/v2_no_mixture=0.024s; function/v2_full=0.616s; function/v2_ucb=0.417s; function/v2_no_position=0.180s; function/v2_no_meta=0.619s; function/v2_no_mixture=0.602s.
+- Real D first-batch checkpoint parity: assay 1GB4.pdb_A27K, 12 proposed keys; serial and parallel checkpoint bytes identical; no oracle labels or evaluation metrics were read.
+- Planned workload uses 10 dev and 10 confirmatory seeds, 8 workers, and is estimated at 2495.7s including safety factors.
+- Timing artifact SHA-256: `cfa4621202da6aed7c539bc74009ea54642d095b5fd4a7e687761f44f8e4a7b9`; processed input checksums are recorded in `reports/loop/v2/timing_v4.json`.

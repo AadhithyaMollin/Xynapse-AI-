@@ -6,7 +6,7 @@ top_q: 0.10
 min_labels_for_posterior_update: 4
 direction_resolve_p: 0.95
 em:
-  max_iter: 200
+  max_iter: 1000
   tol: 0.000001
 loo_min_labels: 8
 inflation_clip: [0.5, 4.0]
