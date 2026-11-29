@@ -424,7 +424,7 @@
     "track_l_anchor": "esm_llr plus label-free residual Tier-1 features; frozen-model outputs excluded because verified grouped OOF anchors are unavailable",
     "unit_of_analysis": "assay; per-assay mean over seeds"
   },
-  "preregistration_commit": null,
+  "preregistration_commit": "6008d2102577d696fcdb03fc03e81b135cdc16e8",
   "schema_version": 1,
   "sources": {
     "base_config": {
