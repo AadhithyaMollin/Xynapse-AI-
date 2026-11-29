@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 
 from scripts.loop_v2_preregister import _assignments, _cluster_assignments, _outputs
-from scripts.loop_v2_preregister import _read_json, COMPUTE_PLAN, INVENTORY
+from scripts.loop_v2_preregister import _read_json, COMPUTE_PLAN, INVENTORY, REGISTRATION
 
 
 def test_cluster_assignment_is_deterministic_and_keeps_clusters_together() -> None:
@@ -51,3 +51,24 @@ def test_preregistration_outputs_are_deterministic_and_current() -> None:
     for path, expected in _outputs():
         assert path.is_file()
         assert path.read_text(encoding="utf-8") == expected
+
+
+def test_ef_ceiling_uses_each_assays_available_query_budget() -> None:
+    registration = _read_json(REGISTRATION)
+    inventory = _read_json(INVENTORY)
+    primary = registration["plan"]["primary"]
+    budget = primary["ef_budget"]
+    expected_short_pools = [
+        {
+            "target": row["target"],
+            "assay_id": row["assay_id"],
+            "pool_size": row["n_intersection"],
+            "stage": registration["assay_assignments"][row["target"]][row["assay_id"]],
+        }
+        for row in inventory["assays"]
+        if row["n_intersection"] < budget
+    ]
+
+    assert primary["below_budget_assays"] == expected_short_pools
+    assert "min(nominal B, scored-intersection pool size)" in primary["effective_budget_rule"]
+    assert "B_i = min(B, n_intersection)" in primary["definition"]

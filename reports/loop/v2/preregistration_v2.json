@@ -1,4 +1,5 @@
 {
+  "amendment_reason": "A registered assay pool is smaller than the nominal query budget; use min(nominal budget, pool size) to preserve the attainable EF ceiling without dropping the assay.",
   "assay_assignments": {
     "function": {
       "A0A1I9GEU1_NEIME_Kennouche_2019": "C",
@@ -374,11 +375,20 @@
     "primary": {
       "alpha": 0.05,
       "baseline_execution_strategy": "v1_full run with Track L features only; report under the analysis label v1_full_LF",
+      "below_budget_assays": [
+        {
+          "assay_id": "GCN4_YEAST_Staller_2018",
+          "pool_size": 33,
+          "stage": "C",
+          "target": "function"
+        }
+      ],
       "comparison": "v2_full minus v1_full_LF on identical Track L pools",
       "condition": "as_is",
-      "definition": "NEF@B = EF@B / EF_ceiling; EF_ceiling = min(top_q_count, B) / (B * q); q is top_q",
+      "definition": "NEF@B = EF@B_i / EF_ceiling_i; EF_ceiling_i = min(top_q_count, B_i) / (B_i * q), where B_i = min(B, n_intersection) and q is top_q",
       "ef_budget": 72,
       "effect_ci": "95% assay-level bootstrap CI for median paired delta; registered resample count and seed are in config",
+      "effective_budget_rule": "B_i = min(nominal B, scored-intersection pool size); every registered assay is retained",
       "metric": "NEF@B",
       "stage": "C",
       "success_rule": "for each target, Holm-adjusted p < alpha and median paired delta NEF > 0; v2 becomes default only if both targets succeed",
@@ -414,7 +424,7 @@
     "track_l_anchor": "esm_llr plus label-free residual Tier-1 features; frozen-model outputs excluded because verified grouped OOF anchors are unavailable",
     "unit_of_analysis": "assay; per-assay mean over seeds"
   },
-  "preregistration_commit": "0adb8cc70f8ea52ba727284ce788008cd8213fc7",
+  "preregistration_commit": null,
   "schema_version": 1,
   "sources": {
     "base_config": {
@@ -479,5 +489,6 @@
       ]
     }
   },
-  "status": "pre-registration; no v2 performance metrics computed"
+  "status": "pre-registration amendment; no v2 performance metrics computed",
+  "supersedes_preregistration_commit": "0adb8cc70f8ea52ba727284ce788008cd8213fc7"
 }

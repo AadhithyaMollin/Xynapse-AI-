@@ -279,6 +279,8 @@ def _build_registration(
     timing: dict[str, Any],
     family: dict[str, Any],
     commit_sha: str | None,
+    supersedes_commit: str | None,
+    amendment_reason: str | None,
 ) -> dict[str, Any]:
     if timing.get("metrics_computed") != []:
         raise ValueError("V4 timing artifact reports evaluation metrics; registration must stop")
@@ -287,6 +289,17 @@ def _build_registration(
     if compute_plan.get("data_origin") != "REAL":
         raise ValueError("V4 compute plan is not marked REAL")
     evaluation = config["evaluation"]
+    nominal_budget = int(evaluation["B"])
+    below_budget_assays = [
+        {
+            "target": row["target"],
+            "assay_id": row["assay_id"],
+            "pool_size": int(row["n_intersection"]),
+            "stage": assignments[row["target"]][row["assay_id"]],
+        }
+        for row in inventory["assays"]
+        if int(row["n_intersection"]) < nominal_budget
+    ]
     confirmatory_strategies = [
         "v2_full", "v1_full", "v2_ucb", "v2_no_position", "v2_no_meta",
         "v2_no_mixture", "random", "zeroshot_esm_oracle_sign",
@@ -305,8 +318,14 @@ def _build_registration(
     return {
         "schema_version": 1,
         "data_origin": "REAL",
-        "status": "pre-registration; no v2 performance metrics computed",
+        "status": (
+            "pre-registration amendment; no v2 performance metrics computed"
+            if supersedes_commit
+            else "pre-registration; no v2 performance metrics computed"
+        ),
         "preregistration_commit": commit_sha,
+        "supersedes_preregistration_commit": supersedes_commit,
+        "amendment_reason": amendment_reason,
         "sources": {
             "training_inventory": {
                 "path": "docs/loop/v2/DATA_INVENTORY_V2.json",
@@ -342,9 +361,11 @@ def _build_registration(
                 "stage": "C",
                 "condition": "as_is",
                 "metric": evaluation["primary_metric"],
-                "ef_budget": evaluation["B"],
+                "ef_budget": nominal_budget,
+                "effective_budget_rule": "B_i = min(nominal B, scored-intersection pool size); every registered assay is retained",
+                "below_budget_assays": below_budget_assays,
                 "top_q": base["top_q"],
-                "definition": "NEF@B = EF@B / EF_ceiling; EF_ceiling = min(top_q_count, B) / (B * q); q is top_q",
+                "definition": "NEF@B = EF@B_i / EF_ceiling_i; EF_ceiling_i = min(top_q_count, B_i) / (B_i * q), where B_i = min(B, n_intersection) and q is top_q",
                 "comparison": "v2_full minus v1_full_LF on identical Track L pools",
                 "baseline_execution_strategy": "v1_full run with Track L features only; report under the analysis label v1_full_LF",
                 "v1_determinism": "one v1_full run per assay; v2 uses all registered confirmatory seeds",
@@ -420,6 +441,10 @@ def _render_markdown(registration: dict[str, Any]) -> str:
         f"- Track L anchor: {plan['track_l_anchor']}.",
         f"- Assignment rule: {plan['target_assignment']}.",
     ]
+    if registration.get("supersedes_preregistration_commit"):
+        lines.append(
+            f"- This pre-result amendment supersedes `{registration['supersedes_preregistration_commit']}`: {registration['amendment_reason']}"
+        )
     for target in TARGETS:
         item = split[target]
         lines.append(
@@ -430,7 +455,7 @@ def _render_markdown(registration: dict[str, Any]) -> str:
         "## Primary confirmatory test",
         "",
         f"- Unit: {plan['unit_of_analysis']}; stage `{primary['stage']}`; condition `{primary['condition']}`; per target.",
-        f"- Metric: {primary['metric']}; B={primary['ef_budget']}; q={primary['top_q']}; {primary['definition']}.",
+        f"- Metric: {primary['metric']}; nominal B={primary['ef_budget']}; q={primary['top_q']}; effective budget rule: {primary['effective_budget_rule']}; {primary['definition']}; below-budget assays: `{json.dumps(primary['below_budget_assays'], sort_keys=True)}`.",
         f"- Comparison: {primary['comparison']}; baseline execution: `{primary['baseline_execution_strategy']}`.",
         f"- Test: {primary['test']}.",
         f"- Alpha: {primary['alpha']}; effect interval: {primary['effect_ci']}.",
@@ -495,7 +520,11 @@ def _atomic_write(path: Path, content: str) -> None:
     os.replace(temporary, path)
 
 
-def _generated(commit_sha: str | None) -> tuple[str, str, str, dict[str, Any]]:
+def _generated(
+    commit_sha: str | None,
+    supersedes_commit: str | None = None,
+    amendment_reason: str | None = None,
+) -> tuple[str, str, str, dict[str, Any]]:
     inventory = _read_json(INVENTORY)
     compute_plan = _read_json(COMPUTE_PLAN)
     timing = _read_json(TIMING)
@@ -505,7 +534,7 @@ def _generated(commit_sha: str | None) -> tuple[str, str, str, dict[str, Any]]:
     config = _build_config(base, assignments, compute_plan)
     registration = _build_registration(
         base, config, assignments, summary, inventory, compute_plan,
-        timing, family, commit_sha,
+        timing, family, commit_sha, supersedes_commit, amendment_reason,
     )
     config_text = yaml.safe_dump(config, sort_keys=False, allow_unicode=True)
     registration_text = json.dumps(
@@ -517,9 +546,16 @@ def _generated(commit_sha: str | None) -> tuple[str, str, str, dict[str, Any]]:
 
 def _outputs() -> tuple[tuple[Path, str], ...]:
     existing_commit: str | None = None
+    supersedes_commit: str | None = None
+    amendment_reason: str | None = None
     if REGISTRATION.exists():
-        existing_commit = _read_json(REGISTRATION).get("preregistration_commit")
-    config_text, json_text, markdown, _ = _generated(existing_commit)
+        current = _read_json(REGISTRATION)
+        existing_commit = current.get("preregistration_commit")
+        supersedes_commit = current.get("supersedes_preregistration_commit")
+        amendment_reason = current.get("amendment_reason")
+    config_text, json_text, markdown, _ = _generated(
+        existing_commit, supersedes_commit, amendment_reason
+    )
     return (
         (CONFIG, config_text),
         (REGISTRATION, json_text),
@@ -543,6 +579,43 @@ def _write() -> None:
     print("Wrote V2 assignments and preregistration; no results were computed.")
 
 
+def _amend_before_results(reason: str) -> None:
+    current = _read_json(REGISTRATION)
+    previous_commit = current.get("preregistration_commit")
+    if not isinstance(previous_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", previous_commit):
+        raise SystemExit("cannot amend without a committed preregistration SHA")
+    if current.get("supersedes_preregistration_commit"):
+        raise SystemExit("this preregistration has already been amended")
+    if not reason.strip():
+        raise SystemExit("amendment reason must be non-empty")
+    result_paths = (
+        ROOT / "reports/loop/v2/dev_tuning.json",
+        ROOT / "reports/loop/v2/frozen_v2_params.json",
+        ROOT / "reports/loop/v2/aggregated_confirmatory.json",
+        ROOT / "reports/loop/v2/exploratory_E.json",
+    )
+    if any(path.exists() for path in result_paths):
+        raise SystemExit("cannot amend preregistration after any registered result artifact exists")
+    for directory in (
+        ROOT / "reports/loop/v2/checkpoints/dev",
+        ROOT / "reports/loop/v2/checkpoints/confirmatory",
+        ROOT / "reports/loop/v2/episodes/dev",
+        ROOT / "reports/loop/v2/episodes/confirmatory",
+    ):
+        if directory.exists() and next(directory.iterdir(), None) is not None:
+            raise SystemExit(f"cannot amend preregistration after result blocks exist in {directory}")
+    config_text, json_text, markdown, _ = _generated(
+        None, previous_commit, reason.strip()
+    )
+    if CONFIG.read_text(encoding="utf-8") != config_text:
+        raise SystemExit("config differs from registered assignments; refusing amendment")
+    for path, content in (
+        (CONFIG, config_text), (REGISTRATION, json_text), (PREREG_DOC, markdown)
+    ):
+        _atomic_write(path, content)
+    print(f"Prepared a pre-result amendment superseding {previous_commit}; no results were computed.")
+
+
 def _record_commit(commit_sha: str) -> None:
     if not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
         raise SystemExit("--record-commit requires a full 40-character commit SHA")
@@ -553,13 +626,17 @@ def _record_commit(commit_sha: str) -> None:
     current = _read_json(REGISTRATION)
     if current.get("preregistration_commit") not in (None, commit_sha):
         raise SystemExit("registration already records a different source commit")
-    _, _, _, expected = _generated(None)
+    supersedes_commit = current.get("supersedes_preregistration_commit")
+    amendment_reason = current.get("amendment_reason")
+    _, _, _, expected = _generated(None, supersedes_commit, amendment_reason)
     expected["preregistration_commit"] = None
     comparable = deepcopy(current)
     comparable["preregistration_commit"] = None
     if comparable != expected:
         raise SystemExit("registration contents differ from current preregistration inputs")
-    config_text, json_text, markdown, _ = _generated(commit_sha)
+    config_text, json_text, markdown, _ = _generated(
+        commit_sha, supersedes_commit, amendment_reason
+    )
     if CONFIG.read_text(encoding="utf-8") != config_text:
         raise SystemExit("config differs from the registered assignment/config output")
     _atomic_write(REGISTRATION, json_text)
@@ -573,11 +650,17 @@ def main() -> None:
     group.add_argument("--write", action="store_true", help="write deterministic preregistration outputs")
     group.add_argument("--check", action="store_true", help="check outputs without writing")
     group.add_argument("--record-commit", metavar="SHA", help="record the committed preregistration source SHA")
+    group.add_argument(
+        "--amend-before-results", metavar="REASON",
+        help="prepare a logged pre-result amendment and supersede the current preregistration",
+    )
     args = parser.parse_args()
     if args.write:
         _write()
     elif args.check:
         _check()
+    elif args.amend_before_results:
+        _amend_before_results(args.amend_before_results)
     else:
         _record_commit(args.record_commit)
 
