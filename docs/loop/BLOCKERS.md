@@ -122,3 +122,10 @@ Predictions are computational hypotheses, not experimental findings.
 - **Hypothesis:** The harness expected pytest's verbose separator summary, while quiet mode prints a `FAILED <nodeid>` line followed by a compact summary.
 - **Change:** Detect the explicit pytest failed-node summary; import/collection errors still do not count as mutant kills.
 - **Result:** Rerun the full mutation matrix and require assertion-failure evidence for every mutant.
+
+## Phase 11 clean-clone CLI import path
+
+- **Symptom:** The fresh clone installed requirements and passed all 129 loop tests, then the real CLI smoke failed with `ModuleNotFoundError: No module named 'xynapse'` while preparing the verified PTEN observation.
+- **Hypothesis:** The parent clean-clone checker process did not include the cloned repository's `src` directory on `sys.path`; the CLI subprocess did.
+- **Change:** Resolve and temporarily prepend the clone's `src` path before importing its mutation parser; use that clone path for the checked import.
+- **Result:** Correction is committed for rerun; final clean-clone result pending.

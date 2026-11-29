@@ -41,8 +41,17 @@ def _run(command: list[str], *, cwd: Path, env: dict[str, str], timeout: int, st
     return output
 
 
-def _real_results_row(data_root: Path, inventory: dict[str, Any], destination: Path) -> bool:
+def _real_results_row(root: Path, data_root: Path, inventory: dict[str, Any], destination: Path) -> bool:
     import pandas as pd
+
+    source_root = str((root.resolve() / "src"))
+    if not Path(source_root).is_dir():
+        raise CleanCloneError(f"{root}: cloned source package directory is missing")
+    sys.path.insert(0, source_root)
+    try:
+        from xynapse.loop.schema import parse_mutation
+    finally:
+        sys.path.remove(source_root)
 
     assay = next(
         (item for item in inventory.get("protein_gym_case_study_assays", [])
@@ -72,7 +81,8 @@ def _real_results_row(data_root: Path, inventory: dict[str, Any], destination: P
     if archive_digest != assay.get("source_archive_sha256"):
         raise CleanCloneError(f"{archive}: source archive checksum differs from DATA_INVENTORY.json")
     try:
-        raw_member = zipfile.ZipFile(archive).read(assay["member"])
+        with zipfile.ZipFile(archive) as archive_zip:
+            raw_member = archive_zip.read(assay["member"])
     except (OSError, KeyError, zipfile.BadZipFile) as exc:
         raise CleanCloneError(f"{archive}: cannot read recorded assay member {assay.get('member')!r}: {exc}") from exc
     labels = pd.read_csv(io.BytesIO(raw_member))
@@ -93,10 +103,8 @@ def _real_results_row(data_root: Path, inventory: dict[str, Any], destination: P
         (str(row.protein_id), int(row.position), str(row.wt), str(row.mut))
         for row in predictions.loc[predictions["protein_id"].eq("P60484"), list(required_keys)].itertuples(index=False)
     }
-    from xynapse.loop.schema import parse_mutation
-
     matched: list[tuple[str, float, int, str, str]] = []
-    for row_number, (token, raw_value) in enumerate(zip(labels["mutant"], labels["DMS_score"], strict=True), start=2):
+    for token, raw_value in zip(labels["mutant"], labels["DMS_score"], strict=True):
         try:
             key = parse_mutation(str(token), protein_id="P60484")
         except ValueError:
@@ -230,7 +238,7 @@ def run(root: Path, data_root: Path | None, *, install: bool = True) -> None:
             inventory = json.loads((clone / INVENTORY_RELATIVE).read_text(encoding="utf-8"))
             if Path(inventory.get("data_root", "")).resolve() != data_root:
                 print("Inventory data_root differs from supplied root; pool paths will still be verified by checksum.")
-            cli_data_verified = _real_results_row(data_root, inventory, result_csv)
+            cli_data_verified = _real_results_row(clone, data_root, inventory, result_csv)
         if cli_data_verified:
             _cli_smoke(clone, python, data_root, result_csv)
         else:
