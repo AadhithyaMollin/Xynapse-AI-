@@ -72,3 +72,7 @@ Predictions are computational hypotheses, not experimental findings.
 - Measured all v2 core strategies on the selected typical/maximum real pools; timing artifact and generated compute plan include input hashes, environment, group assignments, seed counts, worker cap, and safety margins.
 - Added per-block atomic provenance checkpoints and passed fixture plus real-D serial/parallel byte parity using a first-batch proposal only; no oracle values from that D assay were read.
 - Next: run the full regression and scope/audit gates, then commit the V4 source and sizing artifacts before V5 preregistration. Family transfer performance remains unavailable and is not claimed.
+
+- V4 implementation and sizing commit: d09007e. The full regression passed; focused v2 tests, scope guard, claims audit, v1 report check, and F0 inventory check passed. Legacy audit outcomes match the captured baseline.
+- V4 measurement artifacts are committed and contain only timing/provenance/planning data; the real-D parallel parity record stores a digest, not proposed mutations or queried labels.
+- V4 gate record is the next commit; after it is pushed/tagged, proceed to V5 preregistration before any performance metric or frozen tuning output.
