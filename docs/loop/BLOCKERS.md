@@ -57,6 +57,20 @@
 - **Symptom:** The full serial dev-grid attempt exceeded practical wall time without writing a complete tuning artifact or parameter freeze. The output code wrote artifacts only after all grid and calibration evaluations completed.
 - **Hypothesis:** Each `(setting, assay, seed)` episode performs repeated evidence-optimized Bayesian fits over all rounds. The measured single-episode runtime made the total serial full grid too expensive to wait for without durable progress.
 - **Change:** Replace serial execution with independent process-pool blocks, reserve two logical CPUs, cap numerical-library threads at one per worker, and atomically checkpoint each setting/assay and calibration/assay block. Resume validates the exact preregistered seeds, config hash, dataset IDs, data checksums, and selected calibration setting before reusing a checkpoint. A small fixture and real-dev subset passed byte-for-byte serial/parallel parity before the full run.
-- **Result:** The full parallel dev run completed; all grid and calibration blocks were checkpointed, validated, and used to write `reports/loop/dev_tuning.json` and `reports/loop/frozen_loop_params.json`. The prior serial attempt produced no checkpoint/final artifact. The test split has not been evaluated.
+- **Result:** The full parallel dev run completed; all grid and calibration blocks were checkpointed, validated, and used to write `reports/loop/dev_tuning.json` and `reports/loop/frozen_loop_params.json`. The prior serial attempt produced no checkpoint/final artifact. At the end of this dev tuning operation, the test split had not yet been evaluated.
+
+## Phase 7 checkpoint provenance wrapper
+
+- **Symptom:** The directory-wide real-output audit found that new per-episode checkpoint JSONs carried provenance only inside the nested `checkpoint` object, while the product contract and test require top-level `data_origin`, `dataset_ids`, and `dataset_checksums` on every report JSON.
+- **Hypothesis:** The checkpoint envelope was task-verifiable but did not meet the uniform top-level provenance schema used by reports and downstream audits.
+- **Change:** Add the three top-level provenance fields to newly produced checkpoint JSON and validate them against the nested checkpoint metadata. Migrate the already-computed real checkpoint wrappers by copying only those fields from the recorded metadata; verify each embedded episode's canonical digest is unchanged.
+- **Result:** The checkpoint payload digests remained identical through the wrapper migration, and the focused provenance audit plus full test suite passed. No held-out episode or metric was recomputed.
+
+## Phase 7 real-data causality probe
+
+- **Symptom:** An initial direct-oracle probe diverged in later rounds after permuting labels for all unqueried candidates.
+- **Hypothesis:** That probe also changed the measurements returned when a subsequently selected candidate was queried, so its later history legitimately differed; it was not the registered metamorphic test, which preserves the labels of queried keys and mutates only labels that remain unqueried.
+- **Change:** Re-run the real-data check following the test contract: restore each selected key's original measurement before appending it to history, then permute values only among still-unqueried keys.
+- **Result:** All proposed batches matched across the real dev assay for the full configured episode; details are in the ignored `logs/loop_phase7_real_dev_causality.log`. No test-split data were used by this causality probe.
 
 Predictions are computational hypotheses, not experimental findings.

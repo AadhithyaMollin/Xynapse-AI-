@@ -141,7 +141,14 @@ def _episode_payload(task: dict[str, Any]) -> dict[str, Any]:
         variance_inflation=float(task["variance_inflation"]),
     )
     episode.update(task["common_metadata"])
-    return {"checkpoint": _checkpoint_metadata(task, assay), "episode": episode}
+    checkpoint = _checkpoint_metadata(task, assay)
+    return {
+        "data_origin": checkpoint["data_origin"],
+        "dataset_ids": checkpoint["dataset_ids"],
+        "dataset_checksums": checkpoint["dataset_checksums"],
+        "checkpoint": checkpoint,
+        "episode": episode,
+    }
 
 
 def _episode_worker(task: dict[str, Any]) -> str:
@@ -168,6 +175,13 @@ def _read_valid_checkpoint(path: Path, expected_metadata: dict[str, Any]) -> dic
         raise TestEvaluationError(f"{path}: cannot read completed test episode checkpoint: {exc}") from exc
     if not isinstance(payload, dict) or payload.get("checkpoint") != expected_metadata:
         raise TestEvaluationError(f"{path}: checkpoint provenance/task metadata differs from the registered test run")
+    expected_provenance = {
+        "data_origin": expected_metadata["data_origin"],
+        "dataset_ids": expected_metadata["dataset_ids"],
+        "dataset_checksums": expected_metadata["dataset_checksums"],
+    }
+    if any(payload.get(field) != expected for field, expected in expected_provenance.items()):
+        raise TestEvaluationError(f"{path}: top-level provenance fields differ from checkpoint metadata")
     episode = payload.get("episode")
     if not isinstance(episode, dict) or _contains_nonfinite(episode):
         raise TestEvaluationError(f"{path}: checkpoint episode is malformed or contains non-finite values")

@@ -47,6 +47,8 @@ def test_test_episode_serial_parallel_payloads_are_byte_identical() -> None:
     assay, assays, configs, tasks = _episode_test_inputs()
     serial, parallel = evaluator.serial_parallel_episode_bytes(assays, configs, tasks, workers=2)
     assert serial == parallel
+    assert all(json.loads(payload)["data_origin"] == "SYNTHETIC" for payload in serial)
+    assert all(json.loads(payload)["dataset_ids"] == [] for payload in serial)
     assert all(json.loads(payload)["episode"]["data_origin"] == "SYNTHETIC" for payload in serial)
     assert all(json.loads(payload)["episode"]["assay_id"] == assay.assay_id for payload in parallel)
 

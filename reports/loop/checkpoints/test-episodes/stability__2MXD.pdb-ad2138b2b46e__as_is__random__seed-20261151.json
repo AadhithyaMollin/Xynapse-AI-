@@ -1,0 +1,621 @@
+{
+  "checkpoint": {
+    "assay_id": "2MXD.pdb",
+    "checkpoint_schema": 1,
+    "condition": "as_is",
+    "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+    "data_origin": "REAL",
+    "dataset_checksums": {
+      "features_tier1.parquet": "725b8e03c3b12baa71e9fb66935aead002d823a047c530cf2ebf1ce57e26d605",
+      "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+      "predictions.parquet": "f0aacc52b772de253bf88e6dd4d1fe394856c65633d6a7bbacb3d4806783d18e",
+      "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+    },
+    "dataset_ids": [
+      "2MXD.pdb"
+    ],
+    "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+    "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+    "objective": "maximize",
+    "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+    "protein_id": "2MXD.pdb",
+    "seed": 20261151,
+    "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+    "split": "test",
+    "strategy": "random",
+    "target": "stability",
+    "variance_inflation": 1.4988700259483547,
+    "working_tree_dirty": false
+  },
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "725b8e03c3b12baa71e9fb66935aead002d823a047c530cf2ebf1ce57e26d605",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "f0aacc52b772de253bf88e6dd4d1fe394856c65633d6a7bbacb3d4806783d18e",
+    "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "2MXD.pdb"
+  ],
+  "episode": {
+    "assay_id": "2MXD.pdb",
+    "condition": "as_is",
+    "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+    "data_origin": "REAL",
+    "dataset_checksums": {
+      "features_tier1.parquet": "725b8e03c3b12baa71e9fb66935aead002d823a047c530cf2ebf1ce57e26d605",
+      "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+      "predictions.parquet": "f0aacc52b772de253bf88e6dd4d1fe394856c65633d6a7bbacb3d4806783d18e",
+      "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+    },
+    "dataset_ids": [
+      "2MXD.pdb"
+    ],
+    "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+    "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+    "metrics": {
+      "EF@B": 0.6944444444444444,
+      "best_found_percentile": 0.9595551061678463,
+      "direction_correct_final": true,
+      "discovery_curve_auc": 0.056712962962962965,
+      "hits_in_top_q": 5,
+      "interval_coverage_final": 0.9367502726281353,
+      "n_queried": 72,
+      "q": 0.1
+    },
+    "objective": "maximize",
+    "pool": {
+      "n_intersection": 989,
+      "n_labeled_without_score": 0,
+      "n_oracle_labeled": 989,
+      "n_scored": 1007,
+      "n_scored_without_label": 18,
+      "top_q_count": 99
+    },
+    "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+    "rounds": [
+      {
+        "adapter_oracle_spearman_unqueried": 0.24528408396642853,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            25,
+            "Q",
+            "T"
+          ],
+          [
+            "2MXD.pdb",
+            11,
+            "Q",
+            "G"
+          ],
+          [
+            "2MXD.pdb",
+            8,
+            "D",
+            "A"
+          ],
+          [
+            "2MXD.pdb",
+            25,
+            "Q",
+            "G"
+          ],
+          [
+            "2MXD.pdb",
+            33,
+            "A",
+            "T"
+          ],
+          [
+            "2MXD.pdb",
+            21,
+            "M",
+            "Q"
+          ],
+          [
+            "2MXD.pdb",
+            20,
+            "E",
+            "D"
+          ],
+          [
+            "2MXD.pdb",
+            8,
+            "D",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            4,
+            "D",
+            "I"
+          ],
+          [
+            "2MXD.pdb",
+            39,
+            "D",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            17,
+            "W",
+            "F"
+          ],
+          [
+            "2MXD.pdb",
+            28,
+            "D",
+            "K"
+          ]
+        ],
+        "best_value_percentile": 0.9292214357937311,
+        "cumulative_queries": 12,
+        "direction_ci": [
+          -0.14309006211180123,
+          0.8696002805049088
+        ],
+        "direction_correct": null,
+        "direction_rho": 0.5244755244755246,
+        "direction_state": "ambiguous",
+        "hits_in_top_q": 1,
+        "interval_coverage_unqueried": 0.8996929375639714,
+        "round": 1
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.517064807768295,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            14,
+            "I",
+            "A"
+          ],
+          [
+            "2MXD.pdb",
+            38,
+            "S",
+            "Y"
+          ],
+          [
+            "2MXD.pdb",
+            33,
+            "A",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            44,
+            "R",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            40,
+            "P",
+            "L"
+          ],
+          [
+            "2MXD.pdb",
+            49,
+            "L",
+            "D"
+          ],
+          [
+            "2MXD.pdb",
+            27,
+            "L",
+            "R"
+          ],
+          [
+            "2MXD.pdb",
+            14,
+            "I",
+            "Y"
+          ],
+          [
+            "2MXD.pdb",
+            47,
+            "A",
+            "G"
+          ],
+          [
+            "2MXD.pdb",
+            12,
+            "D",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            46,
+            "N",
+            "K"
+          ],
+          [
+            "2MXD.pdb",
+            41,
+            "D",
+            "N"
+          ]
+        ],
+        "best_value_percentile": 0.9292214357937311,
+        "cumulative_queries": 24,
+        "direction_ci": [
+          -0.010578457977492213,
+          0.6780804861099142
+        ],
+        "direction_correct": null,
+        "direction_rho": 0.38869565217391305,
+        "direction_state": "ambiguous",
+        "hits_in_top_q": 1,
+        "interval_coverage_unqueried": 0.8756476683937824,
+        "round": 2
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.5286955543269793,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            27,
+            "L",
+            "M"
+          ],
+          [
+            "2MXD.pdb",
+            2,
+            "L",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            13,
+            "I",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            14,
+            "I",
+            "S"
+          ],
+          [
+            "2MXD.pdb",
+            5,
+            "D",
+            "S"
+          ],
+          [
+            "2MXD.pdb",
+            34,
+            "L",
+            "Q"
+          ],
+          [
+            "2MXD.pdb",
+            6,
+            "E",
+            "N"
+          ],
+          [
+            "2MXD.pdb",
+            8,
+            "D",
+            "T"
+          ],
+          [
+            "2MXD.pdb",
+            21,
+            "M",
+            "S"
+          ],
+          [
+            "2MXD.pdb",
+            46,
+            "N",
+            "F"
+          ],
+          [
+            "2MXD.pdb",
+            4,
+            "D",
+            "N"
+          ],
+          [
+            "2MXD.pdb",
+            36,
+            "G",
+            "M"
+          ]
+        ],
+        "best_value_percentile": 0.9413549039433772,
+        "cumulative_queries": 36,
+        "direction_ci": [
+          0.16055652004653365,
+          0.6737188038133511
+        ],
+        "direction_correct": true,
+        "direction_rho": 0.45765765765765765,
+        "direction_state": "resolved_positive",
+        "hits_in_top_q": 2,
+        "interval_coverage_unqueried": 0.912906610703043,
+        "round": 3
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.5500222865848873,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            29,
+            "L",
+            "H"
+          ],
+          [
+            "2MXD.pdb",
+            10,
+            "W",
+            "P"
+          ],
+          [
+            "2MXD.pdb",
+            38,
+            "S",
+            "Q"
+          ],
+          [
+            "2MXD.pdb",
+            32,
+            "R",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            53,
+            "A",
+            "K"
+          ],
+          [
+            "2MXD.pdb",
+            28,
+            "D",
+            "T"
+          ],
+          [
+            "2MXD.pdb",
+            41,
+            "D",
+            "P"
+          ],
+          [
+            "2MXD.pdb",
+            14,
+            "I",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            41,
+            "D",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            43,
+            "Q",
+            "L"
+          ],
+          [
+            "2MXD.pdb",
+            5,
+            "D",
+            "F"
+          ],
+          [
+            "2MXD.pdb",
+            20,
+            "E",
+            "Y"
+          ]
+        ],
+        "best_value_percentile": 0.9595551061678463,
+        "cumulative_queries": 48,
+        "direction_ci": [
+          0.3785013137181555,
+          0.7587232074855835
+        ],
+        "direction_correct": true,
+        "direction_rho": 0.6000868432479374,
+        "direction_state": "resolved_positive",
+        "hits_in_top_q": 4,
+        "interval_coverage_unqueried": 0.9117959617428267,
+        "round": 4
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.5610375150717637,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            30,
+            "K",
+            "D"
+          ],
+          [
+            "2MXD.pdb",
+            8,
+            "D",
+            "C"
+          ],
+          [
+            "2MXD.pdb",
+            19,
+            "K",
+            "D"
+          ],
+          [
+            "2MXD.pdb",
+            47,
+            "A",
+            "M"
+          ],
+          [
+            "2MXD.pdb",
+            6,
+            "E",
+            "D"
+          ],
+          [
+            "2MXD.pdb",
+            52,
+            "R",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            18,
+            "R",
+            "A"
+          ],
+          [
+            "2MXD.pdb",
+            36,
+            "G",
+            "A"
+          ],
+          [
+            "2MXD.pdb",
+            9,
+            "E",
+            "L"
+          ],
+          [
+            "2MXD.pdb",
+            37,
+            "A",
+            "K"
+          ],
+          [
+            "2MXD.pdb",
+            40,
+            "P",
+            "Q"
+          ],
+          [
+            "2MXD.pdb",
+            13,
+            "I",
+            "D"
+          ]
+        ],
+        "best_value_percentile": 0.9595551061678463,
+        "cumulative_queries": 60,
+        "direction_ci": [
+          0.3804192825350728,
+          0.717531541634042
+        ],
+        "direction_correct": true,
+        "direction_rho": 0.5799388719088636,
+        "direction_state": "resolved_positive",
+        "hits_in_top_q": 5,
+        "interval_coverage_unqueried": 0.9257265877287406,
+        "round": 5
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.5718432755726155,
+        "batch_keys": [
+          [
+            "2MXD.pdb",
+            33,
+            "A",
+            "L"
+          ],
+          [
+            "2MXD.pdb",
+            40,
+            "P",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            27,
+            "L",
+            "Q"
+          ],
+          [
+            "2MXD.pdb",
+            11,
+            "Q",
+            "V"
+          ],
+          [
+            "2MXD.pdb",
+            15,
+            "R",
+            "L"
+          ],
+          [
+            "2MXD.pdb",
+            3,
+            "R",
+            "N"
+          ],
+          [
+            "2MXD.pdb",
+            49,
+            "L",
+            "H"
+          ],
+          [
+            "2MXD.pdb",
+            47,
+            "A",
+            "E"
+          ],
+          [
+            "2MXD.pdb",
+            37,
+            "A",
+            "H"
+          ],
+          [
+            "2MXD.pdb",
+            22,
+            "T",
+            "P"
+          ],
+          [
+            "2MXD.pdb",
+            5,
+            "D",
+            "K"
+          ],
+          [
+            "2MXD.pdb",
+            45,
+            "Y",
+            "C"
+          ]
+        ],
+        "best_value_percentile": 0.9595551061678463,
+        "cumulative_queries": 72,
+        "direction_ci": [
+          0.3147716834627552,
+          0.6499185664763995
+        ],
+        "direction_correct": true,
+        "direction_rho": 0.4998070615473665,
+        "direction_state": "resolved_positive",
+        "hits_in_top_q": 5,
+        "interval_coverage_unqueried": 0.9367502726281353,
+        "round": 6
+      }
+    ],
+    "seed": 20261151,
+    "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+    "split": "test",
+    "strategy": "random",
+    "target": "stability",
+    "true_direction_sign": 1,
+    "variance_inflation": 1.4988700259483547,
+    "working_tree_dirty": false
+  }
+}

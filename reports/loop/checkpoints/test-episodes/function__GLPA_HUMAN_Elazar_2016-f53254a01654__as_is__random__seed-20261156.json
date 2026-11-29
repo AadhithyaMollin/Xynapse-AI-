@@ -1,0 +1,621 @@
+{
+  "checkpoint": {
+    "assay_id": "GLPA_HUMAN_Elazar_2016",
+    "checkpoint_schema": 1,
+    "condition": "as_is",
+    "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+    "data_origin": "REAL",
+    "dataset_checksums": {
+      "features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+      "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+      "predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+      "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+    },
+    "dataset_ids": [
+      "GLPA_HUMAN_Elazar_2016"
+    ],
+    "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+    "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+    "objective": "maximize",
+    "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+    "protein_id": "GLPA_HUMAN_Elazar_2016",
+    "seed": 20261156,
+    "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+    "split": "test",
+    "strategy": "random",
+    "target": "function",
+    "variance_inflation": 1.2607816494733861,
+    "working_tree_dirty": false
+  },
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+    "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "GLPA_HUMAN_Elazar_2016"
+  ],
+  "episode": {
+    "assay_id": "GLPA_HUMAN_Elazar_2016",
+    "condition": "as_is",
+    "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+    "data_origin": "REAL",
+    "dataset_checksums": {
+      "features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+      "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+      "predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+      "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+    },
+    "dataset_ids": [
+      "GLPA_HUMAN_Elazar_2016"
+    ],
+    "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+    "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+    "metrics": {
+      "EF@B": 0.6944444444444444,
+      "best_found_percentile": 0.9918367346938776,
+      "direction_correct_final": true,
+      "discovery_curve_auc": 0.06481481481481481,
+      "hits_in_top_q": 5,
+      "interval_coverage_final": 0.9479768786127167,
+      "n_queried": 72,
+      "q": 0.1
+    },
+    "objective": "maximize",
+    "pool": {
+      "n_intersection": 245,
+      "n_labeled_without_score": 0,
+      "n_oracle_labeled": 245,
+      "n_scored": 2850,
+      "n_scored_without_label": 2605,
+      "top_q_count": 25
+    },
+    "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+    "rounds": [
+      {
+        "adapter_oracle_spearman_unqueried": 0.44771424126167353,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "G"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "F"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            107,
+            "I",
+            "P"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            101,
+            "A",
+            "T"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "C"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "K"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "L"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "H"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            103,
+            "V",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            107,
+            "I",
+            "A"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "Y"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            107,
+            "I",
+            "Y"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 12,
+        "direction_ci": [
+          -0.9459079473240611,
+          -0.30682933283077785
+        ],
+        "direction_correct": true,
+        "direction_rho": -0.7803271904175008,
+        "direction_state": "resolved_negative",
+        "hits_in_top_q": 1,
+        "interval_coverage_unqueried": 0.8240343347639485,
+        "round": 1
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.3143150966680378,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            95,
+            "I",
+            "Y"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "S"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "Q"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            106,
+            "T",
+            "I"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            94,
+            "L",
+            "Q"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            94,
+            "L",
+            "P"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "R"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            94,
+            "L",
+            "D"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "D"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            104,
+            "I",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "V"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 24,
+        "direction_ci": [
+          -0.5253440113671246,
+          0.3610471962370329
+        ],
+        "direction_correct": null,
+        "direction_rho": -0.08075138695679723,
+        "direction_state": "ambiguous",
+        "hits_in_top_q": 2,
+        "interval_coverage_unqueried": 0.8959276018099548,
+        "round": 2
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.5763092170986908,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "M"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "S"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            103,
+            "V",
+            "I"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            106,
+            "T",
+            "K"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            98,
+            "G",
+            "A"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "P"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            103,
+            "V",
+            "S"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "G"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            98,
+            "G",
+            "P"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "Y"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 36,
+        "direction_ci": [
+          -0.5323334535533307,
+          0.1749740074665784
+        ],
+        "direction_correct": null,
+        "direction_rho": -0.2012519438714015,
+        "direction_state": "ambiguous",
+        "hits_in_top_q": 3,
+        "interval_coverage_unqueried": 0.8899521531100478,
+        "round": 3
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.6013878555575438,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "S"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "N"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "V"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "E"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "A"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "Y"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            106,
+            "T",
+            "E"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "M"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "I"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "V"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            101,
+            "A",
+            "H"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "Y"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 48,
+        "direction_ci": [
+          -0.509275503698943,
+          0.08328556164973452
+        ],
+        "direction_correct": null,
+        "direction_rho": -0.2187970683695349,
+        "direction_state": "ambiguous",
+        "hits_in_top_q": 3,
+        "interval_coverage_unqueried": 0.9695431472081218,
+        "round": 4
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.6168871536332968,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            107,
+            "I",
+            "L"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            95,
+            "I",
+            "P"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "F"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "F"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "D"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "C"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            94,
+            "L",
+            "W"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "H"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "H"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            100,
+            "M",
+            "T"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            107,
+            "I",
+            "R"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "P"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 60,
+        "direction_ci": [
+          -0.5421970490168805,
+          -0.017149326976164937
+        ],
+        "direction_correct": true,
+        "direction_rho": -0.3005026078537808,
+        "direction_state": "resolved_negative",
+        "hits_in_top_q": 5,
+        "interval_coverage_unqueried": 0.9621621621621622,
+        "round": 5
+      },
+      {
+        "adapter_oracle_spearman_unqueried": 0.6578331347835964,
+        "batch_keys": [
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            99,
+            "V",
+            "N"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            104,
+            "I",
+            "G"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            103,
+            "V",
+            "F"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            108,
+            "L",
+            "V"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "S"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            97,
+            "F",
+            "G"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            98,
+            "G",
+            "N"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            96,
+            "I",
+            "R"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "V"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            103,
+            "V",
+            "Y"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            105,
+            "G",
+            "K"
+          ],
+          [
+            "GLPA_HUMAN_Elazar_2016",
+            102,
+            "G",
+            "E"
+          ]
+        ],
+        "best_value_percentile": 0.9918367346938776,
+        "cumulative_queries": 72,
+        "direction_ci": [
+          -0.5431963826295808,
+          -0.09413544717065282
+        ],
+        "direction_correct": true,
+        "direction_rho": -0.3317880950308564,
+        "direction_state": "resolved_negative",
+        "hits_in_top_q": 5,
+        "interval_coverage_unqueried": 0.9479768786127167,
+        "round": 6
+      }
+    ],
+    "seed": 20261156,
+    "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+    "split": "test",
+    "strategy": "random",
+    "target": "function",
+    "true_direction_sign": -1,
+    "variance_inflation": 1.2607816494733861,
+    "working_tree_dirty": false
+  }
+}
