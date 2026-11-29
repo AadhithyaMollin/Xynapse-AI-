@@ -1,0 +1,165 @@
+{
+  "network_reachable": true,
+  "probe_timeout_seconds": 20,
+  "probes": [
+    {
+      "attempt": 1,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://proteingym.org/download",
+      "curl_output": "http=200 time_total=0.767979",
+      "elapsed_seconds": 0.7774907909915783,
+      "exit_code": 0,
+      "host": "proteingym",
+      "stderr": "",
+      "url": "https://proteingym.org/download"
+    },
+    {
+      "attempt": 2,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://proteingym.org/download",
+      "curl_output": "http=200 time_total=0.161897",
+      "elapsed_seconds": 0.1835022500017658,
+      "exit_code": 0,
+      "host": "proteingym",
+      "stderr": "",
+      "url": "https://proteingym.org/download"
+    },
+    {
+      "attempt": 3,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://proteingym.org/download",
+      "curl_output": "http=200 time_total=0.165016",
+      "elapsed_seconds": 0.18637883302289993,
+      "exit_code": 0,
+      "host": "proteingym",
+      "stderr": "",
+      "url": "https://proteingym.org/download"
+    },
+    {
+      "attempt": 1,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv",
+      "curl_output": "http=200 time_total=1.028562",
+      "elapsed_seconds": 1.0509012499824166,
+      "exit_code": 0,
+      "host": "marks_hms",
+      "stderr": "",
+      "url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv"
+    },
+    {
+      "attempt": 2,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv",
+      "curl_output": "http=200 time_total=0.897639",
+      "elapsed_seconds": 0.9207342499867082,
+      "exit_code": 0,
+      "host": "marks_hms",
+      "stderr": "",
+      "url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv"
+    },
+    {
+      "attempt": 3,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv",
+      "curl_output": "http=200 time_total=0.897726",
+      "elapsed_seconds": 0.9208150830236264,
+      "exit_code": 0,
+      "host": "marks_hms",
+      "stderr": "",
+      "url": "https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv"
+    },
+    {
+      "attempt": 1,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://zenodo.org/api/records/7992926",
+      "curl_output": "http=200 time_total=0.753308",
+      "elapsed_seconds": 0.7753890419844538,
+      "exit_code": 0,
+      "host": "zenodo",
+      "stderr": "",
+      "url": "https://zenodo.org/api/records/7992926"
+    },
+    {
+      "attempt": 2,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://zenodo.org/api/records/7992926",
+      "curl_output": "http=200 time_total=0.548001",
+      "elapsed_seconds": 0.5705243340344168,
+      "exit_code": 0,
+      "host": "zenodo",
+      "stderr": "",
+      "url": "https://zenodo.org/api/records/7992926"
+    },
+    {
+      "attempt": 3,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://zenodo.org/api/records/7992926",
+      "curl_output": "http=200 time_total=0.575903",
+      "elapsed_seconds": 0.5980293330503628,
+      "exit_code": 0,
+      "host": "zenodo",
+      "stderr": "",
+      "url": "https://zenodo.org/api/records/7992926"
+    },
+    {
+      "attempt": 1,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full",
+      "curl_output": "http=200 time_total=2.744369",
+      "elapsed_seconds": 2.7658947089803405,
+      "exit_code": 0,
+      "host": "biorxiv",
+      "stderr": "",
+      "url": "https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full"
+    },
+    {
+      "attempt": 2,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full",
+      "curl_output": "http=200 time_total=2.846371",
+      "elapsed_seconds": 2.8685175830032676,
+      "exit_code": 0,
+      "host": "biorxiv",
+      "stderr": "",
+      "url": "https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full"
+    },
+    {
+      "attempt": 3,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full",
+      "curl_output": "http=200 time_total=2.836040",
+      "elapsed_seconds": 2.858324041997548,
+      "exit_code": 0,
+      "host": "biorxiv",
+      "stderr": "",
+      "url": "https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full"
+    },
+    {
+      "attempt": 1,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://huggingface.co",
+      "curl_output": "http=200 time_total=0.066313",
+      "elapsed_seconds": 0.08756158303003758,
+      "exit_code": 0,
+      "host": "huggingface",
+      "stderr": "",
+      "url": "https://huggingface.co"
+    },
+    {
+      "attempt": 2,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://huggingface.co",
+      "curl_output": "http=200 time_total=0.031585",
+      "elapsed_seconds": 0.053081708028912544,
+      "exit_code": 0,
+      "host": "huggingface",
+      "stderr": "",
+      "url": "https://huggingface.co"
+    },
+    {
+      "attempt": 3,
+      "command": "curl -sS -I --max-time 20 -o /dev/null -w http=%{http_code} time_total=%{time_total}\n https://huggingface.co",
+      "curl_output": "http=200 time_total=0.029909",
+      "elapsed_seconds": 0.04696066601900384,
+      "exit_code": 0,
+      "host": "huggingface",
+      "stderr": "",
+      "url": "https://huggingface.co"
+    }
+  ],
+  "proxy_variables": {
+    "HTTPS_PROXY": "UNSET",
+    "HTTP_PROXY": "UNSET",
+    "NO_PROXY": "UNSET",
+    "http_proxy": "UNSET",
+    "https_proxy": "UNSET",
+    "no_proxy": "UNSET"
+  },
+  "recorded_at_utc": "2026-11-29T05:30:52.428971+00:00"
+}

@@ -37,4 +37,8 @@ No `data/processed/` directory or local training/assay tables exist. The followi
 
 This map is based on the checked-in `README.md`, config, source schema/feature/mutation modules, app tab declarations, data/model cards, model JSON metadata, package/test/script/config directory listings, and the pyarrow schema inspection recorded in ignored `logs/loop_phase0_*` outputs. The demo parquet was inspected only for schema and never used for a benchmark.
 
+## R0 resume update — supplied real data
+
+The Phase 0 map above described the checkout before the user supplied the external data root. The verified local data is now at `/Users/parthsrivastava/Developer/xynapse-ai/data/processed/`; it is outside this Git checkout. Its actual Parquet columns, dtypes, row counts, file hashes, assay overlaps, and held-out feature/label intersections are recorded in `DATA_INVENTORY.json` and rendered in `DATA_INVENTORY.md`. The case-study predictions cover P04637 and P60484. Held-out labels and features are available, but frozen predictions for those proteins are not present in the supplied `predictions.parquet` yet.
+
 Predictions are computational hypotheses, not experimental findings.

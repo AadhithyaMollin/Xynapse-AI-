@@ -1,6 +1,6 @@
 # Lab Loop specification
 
-Status: frozen for implementation. The candidate and observation field names below use the checked-in project mutation key (`protein_id`, `position`, `wt`, `mut`), Tier-1 feature names from `models/esm2_t12_35M/{stability_tier1,function_tier1}.json`, and frozen prediction names `ddg_pred` / `p_impact`. The corresponding real feature and prediction parquet files are absent in this environment; schema validation must remain explicit.
+Status: frozen for implementation and amended for the real-data-only resume. The candidate and observation field names below use the checked-in project mutation key (`protein_id`, `position`, `wt`, `mut`), Tier-1 feature names from `models/esm2_t12_35M/{stability_tier1,function_tier1}.json`, and frozen prediction names `ddg_pred` / `p_impact`. The supplied real inventory is recorded in `DATA_INVENTORY.json`; model and table provenance must be verified before product loading.
 
 ## Objects and sign semantics
 
@@ -28,11 +28,11 @@ Cold start is direction agnostic: deterministic farthest-point selection in stan
 
 Baseline strategies share the same interface: `random`, `zeroshot_oracle_sign`, `zeroshot_naive_sign`, `adaptive_greedy`, `max_variance`, `adaptive_ucb`, and `adaptive_full`. `zeroshot_oracle_sign` uses the full oracle correlation sign and is deliberately favorable to that baseline; this is disclosed in reports.
 
-## Sealed oracle and simulator
+## Sealed oracle and real-data simulation
 
-`SealedOracle` stores labels privately and exposes only `pool_keys` and `query(keys)`. Strategies receive the candidate features and only the queried history. Simulation pools are the intersection of scored variants and oracle-labeled variants; top-q is calculated within that intersection. Each episode records cumulative queries, top-q hits, best-found pool percentile, adapter/oracle Spearman on unqueried candidates, empirical central-interval coverage, direction state, and direction correctness against the synthetic/known sign.
+`SealedOracle` stores labels privately and exposes only `pool_keys` and `query(keys)`. Strategies receive the candidate features and only the queried history. Real simulation pools are the intersection of scored variants and oracle-labeled variants; top-q is calculated within that intersection. Each episode records cumulative queries, top-q hits, best-found pool percentile, adapter/oracle Spearman on unqueried candidates, empirical central-interval coverage, direction state, and direction correctness against the full-assay relation sign. The latter is evaluator-only and is never exposed to strategies except the deliberately favorable oracle-sign baseline.
 
-Run `as_is` and `sign_flipped` conditions; in the latter negate assay values and reverse the objective accordingly. The synthetic generator has a noisy anchor relation, residual effects, hot-position effects, heteroscedastic noise, and an inverted-assay option. Synthetic artifacts carry `data_origin: "SYNTHETIC"` and visible `SYNTHETIC — NOT REAL DATA` labeling. Real artifacts carry `data_origin: "REAL"`, source identifiers, and verified checksums. Synthetic data never support a headline claim.
+Run `as_is` and `sign_flipped` conditions; in the latter negate assay values and reverse the objective accordingly. Product runs accept only verified real candidate pools and real assay labels. Every report artifact carries `data_origin: "REAL"`, dataset identifiers, and verified checksums. Planted synthetic fixtures are confined to `tests/loop/` for unit tests; there is no synthetic product mode, user-facing synthetic banner, benchmark artifact, or headline claim.
 
 ## Registered metrics
 

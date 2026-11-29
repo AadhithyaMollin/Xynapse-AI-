@@ -44,4 +44,23 @@
 - Primary EF uses a top set of `ceil(q * intersection_size)` candidates, stable-key ties, and the registered denominator `q`; the pool intersection is computed before the top set. Across-assay comparisons are descriptive below the preregistered assay-count threshold; Wilcoxon is limited to primary EF when eligible.
 - Benchmark JSON omits timestamps and records the config hash, source-tree hash, git SHA, and source-dirty flag. Repeated runs with the same committed source/config/seeds are expected to be byte-identical.
 
+## R0 real-data resume
+
+- **Gate outcome:** Pass at demo-grade because the supplied PTEN scored pool and its recorded real assay labels have exact key overlap and the frozen membership evidence is readable. Do not call the present inventory claim-grade: held-out features and labels intersect, but their frozen-model predictions are not in the supplied predictions table yet.
+- **Case-study assay handling:** retain every assay listed in `reports/tables/case_study_assays.csv` as a separate dataset; do not select or discard assays based on observed performance. Use PTEN as the demo gate path because its recorded assay keys match the scored pool without a WT-key conflict.
+- **Observed TP53 mismatch:** do not coerce the nineteen R72 label keys in the three full Giacomelli assays to the pool WT. Preserve these as validation errors/unmatched rows; the Kotler assay keys match.
+- **Column discrepancy:** when the case-study reference's raw mutant-column value differs from the actual archive CSV schema, parse only the inspected archive field `mutant` and report the mismatch. Trusting the reference field without checking the file was rejected.
+- **Provenance:** because no `pipeline_summary.json` accompanied the supplied processed tables, real pool loading must require an equivalent verifiable provenance record bound to the exact pool hash and frozen model manifest. Missing provenance must fail loudly.
+- **Data safety:** use the externally supplied data root read-only; keep both it and the untracked workspace `processed/` data out of Git staging. Do not remove the prior synthetic reports until the real-data gate is documented as passed.
+
+## Real-data-only resume decisions
+
+- **R0 gate:** The supplied, checksum-verified PTEN scored pools and assay labels satisfy demo-grade real-data availability. This supersedes the Phase 0 Tier-C assessment, which was based on the checkout state before the external processed data directory was supplied. Held-out real labels and features are present, but held-out frozen predictions remain missing; therefore the inventory is not claim-grade yet.
+- **Synthetic path removal:** Synthetic generator code is test-only under `tests/loop/`. The product benchmark accepts only verified real pools and labels, and requires a commit containing `docs/loop/PREREG.md` before it can evaluate an assay. Generated synthetic reports were removed after the real-data gate passed; no synthetic output is retained in `reports/` or user-facing material.
+- **Untracked processed mirror:** The root-level `processed/` directory is a byte-identical duplicate of the supplied processed inputs. Preserve the data in place and exclude only that local path using `.git/info/exclude`; do not add it to the repository or modify the files.
+- **Assay label extraction:** For ProteinGym case-study entries, use only the archive member, mutant field, and assay checksum recorded in `DATA_INVENTORY.json`; hash-check both archive and decompressed member before parsing `DMS_score`. For the processed held-out tables, select the configured protein and assay/source key and use `score_norm` for function or `ddg` for stability. Do not infer or coerce mismatched mutation keys.
+- **Preregistration enforcement:** The runner requires a machine-readable JSON block in `PREREG.md`, a matching protein/target/assay/split/objective assignment, and the split commit SHA recorded in the current committed document. The plan and its SHA must be committed in separate steps because a commit cannot contain its own final SHA; any assignment drift between those commits blocks evaluation.
+
+The Phase 0 Tier-C and Phase 6 synthetic-runner decisions above are retained as historical records and superseded by this real-data-only resume.
+
 Predictions are computational hypotheses, not experimental findings.

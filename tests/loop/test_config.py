@@ -23,7 +23,7 @@ def test_default_config_loads_with_expected_contract() -> None:
     assert config["batch_size"] == 12
     assert config["dev_grid"]["max_per_position"] == [1, 2, 3]
     assert config["default_prior"] == {"tau_A": 0.01, "tau_R": 10.0, "sigma2": 1.0}
-    assert config["synthetic"]["sequence_length"] == 20
+    assert "synthetic" not in config
 
 
 def test_unknown_top_level_and_nested_keys_are_rejected() -> None:
@@ -38,8 +38,8 @@ def test_unknown_top_level_and_nested_keys_are_rejected() -> None:
         validate_config(config)
 
     config = _default()
-    config["synthetic"]["extra"] = 1.0
-    with pytest.raises(ConfigError, match="synthetic.*unknown keys.*extra"):
+    config["synthetic"] = {}
+    with pytest.raises(ConfigError, match="unknown keys.*synthetic"):
         validate_config(config)
 
 
@@ -90,15 +90,10 @@ def test_dev_grid_lists_are_nonempty_and_range_checked() -> None:
         validate_config(config)
 
 
-def test_synthetic_config_rejects_invalid_sequence_and_scales() -> None:
+def test_config_rejects_test_fixture_generation_settings() -> None:
     config = _default()
-    config["synthetic"]["sequence_length"] = 1
-    with pytest.raises(ConfigError, match="synthetic.sequence_length must be an integer"):
-        validate_config(config)
-
-    config = _default()
-    config["synthetic"]["residual_sparsity_quantile"] = 1.0
-    with pytest.raises(ConfigError, match=re.escape("synthetic.residual_sparsity_quantile must be in [0, 1)")):
+    config["synthetic"] = {"sequence_length": 1}
+    with pytest.raises(ConfigError, match="unknown keys.*synthetic"):
         validate_config(config)
 
 

@@ -1,6 +1,8 @@
 """Strict Parquet/CSV IO for candidate pools and assay observations."""
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -27,6 +29,92 @@ class CandidateLoadError(LoopInputError):
 
 class ObservationLoadError(LoopInputError):
     """An observation file cannot be read or does not declare required columns."""
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+    except OSError as exc:
+        raise CandidateLoadError(f"{path}: could not hash provenance input: {exc}") from exc
+    return digest.hexdigest()
+
+
+def _read_provenance_record(path: Path) -> dict[str, Any]:
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CandidateLoadError(f"{path}: could not read valid provenance JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise CandidateLoadError(f"{path}: provenance must be a JSON object")
+    return payload
+
+
+def _validate_provenance(
+    prediction_path: Path,
+    feature_path: Path,
+    provenance_path: Path | None,
+) -> None:
+    project_root = Path(__file__).resolve().parents[3]
+    if provenance_path is None:
+        adjacent_summary = prediction_path.parent / "pipeline_summary.json"
+        provenance_path = adjacent_summary if adjacent_summary.is_file() else project_root / "docs/loop/DATA_INVENTORY.json"
+    if not provenance_path.is_file():
+        raise CandidateLoadError(
+            f"{provenance_path}: missing provenance record; provide pipeline_summary.json with predictions_sha256, "
+            "features_sha256, and model_artifact_manifest_sha256"
+        )
+    payload = _read_provenance_record(provenance_path)
+    if "processed_files" in payload:
+        files = payload.get("processed_files")
+        if not isinstance(files, dict):
+            raise CandidateLoadError(f"{provenance_path}: provenance field 'processed_files' must be an object")
+        prediction_entry = files.get("predictions.parquet")
+        feature_entry = files.get("features_tier1.parquet")
+        model_entry = payload.get("model_bundle")
+        if not isinstance(prediction_entry, dict):
+            raise CandidateLoadError(f"{provenance_path}: missing provenance field 'processed_files.predictions.parquet'")
+        if not isinstance(feature_entry, dict):
+            raise CandidateLoadError(f"{provenance_path}: missing provenance field 'processed_files.features_tier1.parquet'")
+        if not isinstance(model_entry, dict):
+            raise CandidateLoadError(f"{provenance_path}: missing provenance field 'model_bundle'")
+        expected_prediction_hash = prediction_entry.get("sha256")
+        expected_feature_hash = feature_entry.get("sha256")
+        expected_manifest_hash = model_entry.get("manifest_sha256")
+    else:
+        expected_prediction_hash = payload.get("predictions_sha256")
+        expected_feature_hash = payload.get("features_sha256")
+        expected_manifest_hash = payload.get("model_artifact_manifest_sha256")
+    for field, value in (
+        ("predictions_sha256", expected_prediction_hash),
+        ("features_sha256", expected_feature_hash),
+        ("model_artifact_manifest_sha256", expected_manifest_hash),
+    ):
+        if not isinstance(value, str) or not value:
+            raise CandidateLoadError(f"{provenance_path}: missing provenance field '{field}'")
+    observed_prediction_hash = _sha256(prediction_path)
+    if observed_prediction_hash != expected_prediction_hash:
+        raise CandidateLoadError(
+            f"{prediction_path}: provenance predictions_sha256 mismatch; expected {expected_prediction_hash}, "
+            f"observed {observed_prediction_hash} from {provenance_path}"
+        )
+    observed_feature_hash = _sha256(feature_path)
+    if observed_feature_hash != expected_feature_hash:
+        raise CandidateLoadError(
+            f"{feature_path}: provenance features_sha256 mismatch; expected {expected_feature_hash}, "
+            f"observed {observed_feature_hash} from {provenance_path}"
+        )
+    manifest_path = project_root / "reports/model_artifact_bundle.json"
+    if not manifest_path.is_file():
+        raise CandidateLoadError(f"{manifest_path}: frozen model-artifact manifest required by provenance is missing")
+    observed_manifest_hash = _sha256(manifest_path)
+    if observed_manifest_hash != expected_manifest_hash:
+        raise CandidateLoadError(
+            f"{manifest_path}: provenance model_artifact_manifest_sha256 mismatch; expected "
+            f"{expected_manifest_hash}, observed {observed_manifest_hash} from {provenance_path}"
+        )
 
 
 ERROR_REPORT_COLUMNS = (
@@ -150,11 +238,18 @@ def _resolve_paths(path: str | Path) -> tuple[Path, Path]:
     return source, source.parent / "features_tier1.parquet"
 
 
-def load_candidates(path: str | Path, protein_id: str, target: str) -> pd.DataFrame:
-    """Load and validate one complete protein pool from a pipeline output folder.
+def load_candidates(
+    path: str | Path,
+    protein_id: str,
+    target: str,
+    *,
+    provenance_path: str | Path | None = None,
+) -> pd.DataFrame:
+    """Load one complete, provenance-verified frozen-model pool.
 
-    ``path`` may be the output directory, its ``predictions.parquet``, or its
-    ``features_tier1.parquet``. The adjacent counterpart must exist.
+    ``path`` may be the output directory or either adjacent Parquet file. A
+    pipeline summary must bind both table hashes and the frozen model-artifact
+    manifest; when absent, the verified repository inventory is checked.
     """
     if not isinstance(protein_id, str) or not protein_id.strip():
         raise CandidateLoadError("protein_id must be a non-empty string")
@@ -176,6 +271,11 @@ def load_candidates(path: str | Path, protein_id: str, target: str) -> pd.DataFr
 
     _missing_columns(predictions, PREDICTION_REQUIRED_COLUMNS, prediction_path)
     _missing_columns(features, FEATURE_REQUIRED_COLUMNS, feature_path)
+    _validate_provenance(
+        prediction_path,
+        feature_path,
+        Path(provenance_path) if provenance_path is not None else None,
+    )
     predictions = _protein_rows(predictions, protein_id, prediction_path)
     features = _protein_rows(features, protein_id, feature_path)
     predictions = _validate_key_rows(predictions, prediction_path, complete=True)

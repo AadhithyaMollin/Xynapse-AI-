@@ -1,4 +1,4 @@
-"""Sealed synthetic episode simulation with strategy/evaluator separation."""
+"""Sealed assay simulation with strategy/evaluator separation."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -11,7 +11,7 @@ from scipy.stats import spearmanr
 
 from .acquire import propose_strategy
 from .calibration import empirical_coverage, prediction_interval
-from .columns import MUTATION_KEY_COLUMNS
+from .columns import MUTATION_KEY_COLUMNS, OBJECTIVES
 from .config import ConfigError
 from .direction import infer_direction
 from .metrics import (
@@ -23,7 +23,6 @@ from .metrics import (
 from .model import GroupedBayesianLinear, ModelFitError
 from .oracle import OracleError, SealedOracle
 from .schema import LoopInputError, MutationKey
-from .synthetic import SyntheticAssay
 
 
 class SimulationError(LoopInputError):
@@ -137,38 +136,44 @@ def _oracle_relation_sign(anchor: np.ndarray, values: np.ndarray) -> int:
 
 
 def simulate_episode(
-    assay: SyntheticAssay,
+    assay: Any,
     strategy: str,
     config: Mapping[str, Any],
     *,
     seed: int,
     condition: str = "as_is",
+    objective: str = "maximize",
     oracle: Any | None = None,
     evaluation_labels: Mapping[tuple[str, int, str, str], float] | None = None,
 ) -> dict[str, Any]:
-    """Run one sealed episode; full truth is consumed only by evaluator metrics.
+    """Run a sealed episode; full oracle values are reserved for evaluator metrics.
 
-    A custom ``oracle`` may be injected for sealing/causality tests. Strategies
-    receive only pool features, the fitted queried-history adapter, and queried
-    key/value history is never passed directly to them.
+    The caller supplies a real assay object in product workflows. Test fixtures may
+    call the same deterministic core directly, but no product entry point generates
+    or loads fixture data. Strategy calls receive only features and queried history.
     """
     if condition not in {"as_is", "sign_flipped"}:
         raise SimulationError(f"condition must be 'as_is' or 'sign_flipped', got {condition!r}")
     if type(seed) is not int or seed < 0:
         raise SimulationError(f"seed must be a non-negative integer, got {seed!r}")
-    if assay.data_origin != "SYNTHETIC":
-        raise SimulationError(f"simulator accepts only SYNTHETIC assays, got {assay.data_origin!r}")
+    if objective not in OBJECTIVES:
+        raise SimulationError(f"objective must be one of {sorted(OBJECTIVES)}, got {objective!r}")
+    data_origin = getattr(assay, "data_origin", None)
+    if not isinstance(data_origin, str) or not data_origin:
+        raise SimulationError("assay data_origin must be a non-empty provenance label")
+    dataset_ids = tuple(sorted(set(getattr(assay, "dataset_ids", ()))))
+    dataset_checksums = dict(getattr(assay, "dataset_checksums", {}))
+    if data_origin == "REAL" and (not dataset_ids or not dataset_checksums):
+        raise SimulationError("real assay provenance requires dataset_ids and dataset_checksums")
     base_truth = {_normalize_key(key): float(value) for key, value in assay.labels.items()}
     if any(not math.isfinite(value) for value in base_truth.values()):
         raise SimulationError("assay labels contain a non-finite value")
+    base_objective = objective
     if condition == "sign_flipped":
         transformed_truth = {key: -value for key, value in base_truth.items()}
-        objective = "minimize"
-        true_sign = -assay.true_direction_sign
+        objective = "minimize" if base_objective == "maximize" else "maximize"
     else:
         transformed_truth = base_truth
-        objective = "maximize"
-        true_sign = assay.true_direction_sign
     score_truth = (
         {_normalize_key(key): float(value) for key, value in evaluation_labels.items()}
         if evaluation_labels is not None else transformed_truth
@@ -192,9 +197,6 @@ def simulate_episode(
         raise SimulationError(f"evaluation labels are missing intersected key {exc.args[0]}") from exc
     if not np.isfinite(truth).all():
         raise SimulationError("evaluation truth contains a non-finite value")
-    if condition == "sign_flipped" and evaluation_labels is not None:
-        objective = "minimize"
-        true_sign = -assay.true_direction_sign
     top_keys = top_q_keys(keys, truth, float(config["top_q"]), objective)
     anchor = np.asarray(assay.anchor_values, dtype=np.float64)
     assay_key_to_anchor = {
@@ -205,9 +207,8 @@ def simulate_episode(
         )
     }
     anchor_values = np.asarray([assay_key_to_anchor[key] for key in keys], dtype=np.float64)
-    if condition == "sign_flipped":
-        true_sign = -assay.true_direction_sign
-    oracle_sign = _oracle_relation_sign(anchor_values, truth)
+    true_sign = _oracle_relation_sign(anchor_values, truth)
+    oracle_sign = true_sign
 
     history: list[tuple[tuple[str, int, str, str], float]] = []
     queried_keys: list[tuple[str, int, str, str]] = []
@@ -309,9 +310,9 @@ def simulate_episode(
         total_budget=round_records[-1]["cumulative_queries"],
     ) if len(round_records) > 1 else 0.0
     return {
-        "data_origin": "SYNTHETIC",
-        "banner": "SYNTHETIC — NOT REAL DATA",
-        "dataset_id": "synthetic_generator_v1",
+        "data_origin": data_origin,
+        "dataset_ids": list(dataset_ids),
+        "dataset_checksums": dataset_checksums,
         "assay_id": assay.assay_id,
         "target": assay.target,
         "condition": condition,

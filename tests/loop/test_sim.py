@@ -13,7 +13,7 @@ from xynapse.loop.config import load_config
 from xynapse.loop.metrics import bootstrap_mean_interval, top_q_keys
 from xynapse.loop.oracle import SealedOracle
 from xynapse.loop.sim import intersect_scored_pool, simulate_episode
-from xynapse.loop.synthetic import make_synthetic_assay
+from .synthetic import make_synthetic_assay
 
 
 def _config(*, rounds: int = 2, batch_size: int = 4, bootstrap_B: int = 80) -> dict:
@@ -75,7 +75,7 @@ def test_sealing_guard_oracle_is_never_passed_to_strategy(monkeypatch: pytest.Mo
         assay, "adaptive_full", _config(), seed=6, oracle=PoisonedOracle(truth), evaluation_labels=truth,
     )
     assert result["data_origin"] == "SYNTHETIC"
-    assert result["banner"] == "SYNTHETIC — NOT REAL DATA"
+    assert "banner" not in result
     assert result["metrics"]["n_queried"] == 8
 
 
@@ -157,10 +157,8 @@ def test_sign_flip_symmetry_and_naive_zero_shot_degradation() -> None:
 
 
 def test_strong_inverted_signal_resolves_direction_after_eight_or_more_labels() -> None:
-    synthetic_config = dict(load_config()["synthetic"])
-    synthetic_config["anchor_effect_scale"] = 2.5
     assay = make_synthetic_assay(58, sequence_length=10, assay_id="SYNTH-INVERTED", inverted=True,
-                                 config=synthetic_config)
+                                 config={"anchor_effect_scale": 2.5})
     result = simulate_episode(assay, "adaptive_full", _config(rounds=3, batch_size=4, bootstrap_B=250), seed=11)
     final = result["rounds"][-1]
     assert final["cumulative_queries"] >= 8
@@ -185,13 +183,12 @@ def test_negative_control_adaptive_ef_bootstrap_interval_contains_one() -> None:
 
 def test_strong_planted_signal_beats_random_across_fixed_seeds() -> None:
     config = _config(rounds=3, batch_size=4, bootstrap_B=30)
-    synthetic_config = dict(load_config()["synthetic"])
-    synthetic_config["anchor_effect_scale"] = 2.5
+    fixture_settings = {"anchor_effect_scale": 2.5}
     adaptive = []
     random = []
     for seed in range(8):
         assay = make_synthetic_assay(seed + 80, sequence_length=8, assay_id=f"SYNTH-STRONG-{seed}",
-                                     config=synthetic_config)
+                                     config=fixture_settings)
         adaptive.append(simulate_episode(assay, "adaptive_full", config, seed=seed)["metrics"]["EF@B"])
         random.append(simulate_episode(assay, "random", config, seed=seed)["metrics"]["EF@B"])
     assert float(np.mean(adaptive)) > float(np.mean(random)) + 0.25

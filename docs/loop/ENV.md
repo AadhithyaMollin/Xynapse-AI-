@@ -14,3 +14,31 @@ Measurements were run in this checkout; values describe this machine/session onl
 Ignored command logs are under `logs/loop_phase0_*.log` and are not to be committed.
 
 Predictions are computational hypotheses, not experimental findings.
+
+## R0 resume update — verified supplied real data
+
+- Supplied processed tables were found at /Users/parthsrivastava/Developer/xynapse-ai/data/processed; the earlier Phase 0 statement that no local processed data existed described the state at that earlier inspection and is no longer current.
+- The verified pool, label, assay, schema, and checksum inventory is in docs/loop/DATA_INVENTORY.md and DATA_INVENTORY.json.
+- The ESM-2 cache contains a snapshot for facebook/esm2_t12_35M_UR50D with model.safetensors; the cached weights are external to the repository.
+- Network proxy environment variables were recorded as presence only (values were not exposed): HTTPS_PROXY=UNSET, HTTP_PROXY=UNSET, NO_PROXY=UNSET, http_proxy=UNSET, https_proxy=UNSET, no_proxy=UNSET.
+- Network probe commands used curl -sS -I --max-time 20 with output redirected and curl timing enabled. Every probe returned exit code, HTTP status, and elapsed time below.
+
+| Host | Attempt | Command URL | Exit code | HTTP result | Curl seconds | Process seconds |
+|---|---:|---|---:|---|---:|---:|
+| proteingym | 1 | https://proteingym.org/download | 0 | 200 | 0.767979 | 0.777 |
+| proteingym | 2 | https://proteingym.org/download | 0 | 200 | 0.161897 | 0.184 |
+| proteingym | 3 | https://proteingym.org/download | 0 | 200 | 0.165016 | 0.186 |
+| marks_hms | 1 | https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv | 0 | 200 | 1.028562 | 1.051 |
+| marks_hms | 2 | https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv | 0 | 200 | 0.897639 | 0.921 |
+| marks_hms | 3 | https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv | 0 | 200 | 0.897726 | 0.921 |
+| zenodo | 1 | https://zenodo.org/api/records/7992926 | 0 | 200 | 0.753308 | 0.775 |
+| zenodo | 2 | https://zenodo.org/api/records/7992926 | 0 | 200 | 0.548001 | 0.571 |
+| zenodo | 3 | https://zenodo.org/api/records/7992926 | 0 | 200 | 0.575903 | 0.598 |
+| biorxiv | 1 | https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full | 0 | 200 | 2.744369 | 2.766 |
+| biorxiv | 2 | https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full | 0 | 200 | 2.846371 | 2.869 |
+| biorxiv | 3 | https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full | 0 | 200 | 2.836040 | 2.858 |
+| huggingface | 1 | https://huggingface.co | 0 | 200 | 0.066313 | 0.088 |
+| huggingface | 2 | https://huggingface.co | 0 | 200 | 0.031585 | 0.053 |
+| huggingface | 3 | https://huggingface.co | 0 | 200 | 0.029909 | 0.047 |
+
+The recorded source hosts and Hugging Face hub were reachable during these probes. No labels or weights were downloaded during R0.

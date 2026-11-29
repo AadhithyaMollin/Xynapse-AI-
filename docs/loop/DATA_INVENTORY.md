@@ -1,0 +1,94 @@
+# Verified real-data inventory (R0)
+
+Gate status: PASS_DEMO_GRADE — one complete real PTEN assay pool and labels are verified. Claim-grade held-out predictions remain to be materialized.
+
+User-supplied data root: /Users/parthsrivastava/Developer/xynapse-ai/data
+The raw research files stay in the supplied data root and are not copied into this repository. All paths, hashes, row counts, overlaps, and schema details below are rendered from DATA_INVENTORY.json.
+
+## Supplied processed directory listing
+
+.DS_Store, .gitkeep, external_clinvar.parquet, features_tier1.parquet, labels_ddg.parquet, labels_function.parquet, mut_esm.parquet, mut_features.parquet, pos_evolution.parquet, pos_function.parquet, pos_structure .parquet, pos_structure.parquet, predictions.parquet, proteins.parquet, train_ddg.parquet, train_function.parquet
+
+## Processed table inventory
+
+| File | SHA-256 | Rows | Protein rows | Source |
+|---|---|---:|---|---|
+| features_tier1.parquet | 35304ff669593fde16983dcc62cec11e86bfaa844346f1f366184c945f7b3fb2 | 216258 | 1GB4.pdb_A27K: 1083, 1H8K.pdb_R44S: 1064, 1LP1.pdb: 1045, 1QCV.pdb: 988, 1W4E.pdb: 836, 2B88.pdb_pross4: 1026, 2EXD.pdb_V23S: 1102, 2EXD.pdb_V54A: 1102, 2K57.pdb: 988, 2KVV.pdb: 1159, 2KZJ.pdb: 950, 2LUM.pdb: 1064, 2M5A.pdb: 1102, 2M5A.pdb_pross9: 1102, 2MI6.pdb: 1045, 2MKX.pdb: 893, 2MLB.pdb_I5K: 1368, 2MXD.pdb: 1007, 2N35.pdb_V39D: 912, 2PDD.pdb: 817, 2PFU.pdb: 1368, 2PTL.pdb_L38S: 1178, 2ZW1.pdb_Y34A: 1083, 3ZGK.pdb: 1311, 4HCK.pdb: 1121, 5KPH.pdb: 1311, 5VWE.pdb: 1026, A0A1I9GEU1_NEIME_Kennouche_2019: 3059, ADRB2_HUMAN_Jones_2020: 7847, AICDA_HUMAN_Gajula_2014_3cycles: 3762, B2L11_HUMAN_Dutta_2010_binding-Mcl-1: 3762, CALM1_HUMAN_Weile_2017: 2831, CASP3_HUMAN_Roychowdhury_2020: 4902, CCDB_ECOLI_Tripathi_2016: 1919, DYR_ECOLI_Nguyen_2023: 3021, EA|run1_0153_0005.pdb: 893, EA|run3_0525_0006.pdb: 893, EA|run3_1140_0005.pdb: 893, EEHEE_rd2_0770.pdb: 779, EEHEE_rd3_0809.pdb: 817, EHEE_rd2_0251.pdb: 760, EHEE_rd4_0840.pdb: 760, F7YBW8_MESOW_Ding_2023: 1767, GCN4_YEAST_Staller_2018: 5339, GG|run3_0687_0004.pdb: 893, GLPA_HUMAN_Elazar_2016: 2850, HEEH_KT_rd6_0015.pdb: 817, HEEH_KT_rd6_0403.pdb: 817, HEEH_KT_rd6_0595.pdb: 817, HEEH_KT_rd6_1930.pdb: 817, HEEH_KT_rd6_2371.pdb: 817, HEEH_KT_rd6_2853.pdb: 817, HEEH_KT_rd6_3636.pdb: 817, HEEH_rd3_0055.pdb: 817, HHH_rd1_0244.pdb: 817, HHH_rd2_0090.pdb: 817, HHH_rd4_0017.pdb: 817, HHH_rd4_0019.pdb: 817, HHH_rd4_0122.pdb: 817, IF1_ECOLI_Kelsic_2016: 1368, KCNJ2_MOUSE_Coyote-Maestas_2022_function: 8132, KKA2_KLEPN_Melnikov_2014: 5016, LYAM1_HUMAN_Elazar_2016: 7068, MET_HUMAN_Estevam_2023: 5453, MK01_HUMAN_Brenan_2016: 6840, NUD15_HUMAN_Suiter_2020: 3116, OTC_HUMAN_Lo_2023: 6726, P04637: 7467, P60484: 7657, P84126_THETH_Chan_2017: 4826, PAI1_HUMAN_Huttinger_2021: 7638, PHOT_CHLRE_Chen_2023: 2242, PRKN_HUMAN_Clausen_2023: 8835, Q6WV12_9MAXI_Somermeyer_2022: 4218, RASK_HUMAN_Weng_2022_binding-DARPin_K55: 3572, REV_HV1H2_Fernandes_2016: 2204, RPC1_LAMBD_Li_2019_high-expression: 4503, SERC_HUMAN_Xie_2023: 7030, TADBP_HUMAN_Bolognesi_2019: 7866, TRPC_THEMA_Chan_2017: 4788, XX|run6_1081_0004.pdb: 893, XX|run7_0974_0003.pdb: 893, r11_541_TrROS_Hall.pdb: 931, r11_80_TrROS_Hall.pdb: 931, r15_464_TrROS_Hall.pdb: 1140, r3_211_TrROS_Hall.pdb: 969, r6_859_TrROS_Hall.pdb: 1064, r6_869_TrROS_Hall.pdb: 1064, r9_340_TrROS_Hall.pdb: 1311, v2_2KIS.pdb: 1083, v2_2LLW.pdb: 988, v2_6CQ7.pdb: 1007 | Local Tier-1 feature output; feature digest matches the frozen model metadata. |
+| labels_ddg.parquet | 19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f | 52801 | 1GB4.pdb_A27K: 1069, 1H8K.pdb_R44S: 1010, 1LP1.pdb: 1038, 1QCV.pdb: 795, 1W4E.pdb: 784, 2B88.pdb_pross4: 963, 2EXD.pdb_V23S: 1083, 2EXD.pdb_V54A: 1076, 2K57.pdb: 631, 2KVV.pdb: 1027, 2KZJ.pdb: 926, 2LUM.pdb: 948, 2M5A.pdb: 1041, 2M5A.pdb_pross9: 1032, 2MI6.pdb: 1019, 2MKX.pdb: 434, 2MLB.pdb_I5K: 1325, 2MXD.pdb: 989, 2N35.pdb_V39D: 644, 2PDD.pdb: 709, 2PFU.pdb: 1179, 2PTL.pdb_L38S: 1169, 2ZW1.pdb_Y34A: 1052, 3ZGK.pdb: 1304, 4HCK.pdb: 1038, 5KPH.pdb: 1274, 5VWE.pdb: 980, EA|run1_0153_0005.pdb: 878, EA|run3_0525_0006.pdb: 857, EA|run3_1140_0005.pdb: 888, EEHEE_rd2_0770.pdb: 745, EEHEE_rd3_0809.pdb: 686, EHEE_rd2_0251.pdb: 684, EHEE_rd4_0840.pdb: 681, GG|run3_0687_0004.pdb: 882, HEEH_KT_rd6_0015.pdb: 749, HEEH_KT_rd6_0403.pdb: 778, HEEH_KT_rd6_0595.pdb: 753, HEEH_KT_rd6_1930.pdb: 789, HEEH_KT_rd6_2371.pdb: 782, HEEH_KT_rd6_2853.pdb: 769, HEEH_KT_rd6_3636.pdb: 786, HEEH_rd3_0055.pdb: 792, HHH_rd1_0244.pdb: 760, HHH_rd2_0090.pdb: 772, HHH_rd4_0017.pdb: 307, HHH_rd4_0019.pdb: 162, HHH_rd4_0122.pdb: 283, XX|run6_1081_0004.pdb: 873, XX|run7_0974_0003.pdb: 842, r11_541_TrROS_Hall.pdb: 929, r11_80_TrROS_Hall.pdb: 922, r15_464_TrROS_Hall.pdb: 1131, r3_211_TrROS_Hall.pdb: 935, r6_859_TrROS_Hall.pdb: 1051, r6_869_TrROS_Hall.pdb: 1039, r9_340_TrROS_Hall.pdb: 1304, v2_2KIS.pdb: 1083, v2_2LLW.pdb: 961, v2_6CQ7.pdb: 409 | Local processed Mega-scale labels; source URL and raw checksums are recorded in docs/data_cards/megascale.md. |
+| labels_function.parquet | c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b | 76777 | A0A1I9GEU1_NEIME_Kennouche_2019: 922, ADRB2_HUMAN_Jones_2020: 7800, AICDA_HUMAN_Gajula_2014_3cycles: 209, B2L11_HUMAN_Dutta_2010_binding-Mcl-1: 170, CALM1_HUMAN_Weile_2017: 1813, CASP3_HUMAN_Roychowdhury_2020: 1567, CCDB_ECOLI_Tripathi_2016: 1663, DYR_ECOLI_Nguyen_2023: 2916, F7YBW8_MESOW_Ding_2023: 80, GCN4_YEAST_Staller_2018: 33, GLPA_HUMAN_Elazar_2016: 245, IF1_ECOLI_Kelsic_2016: 1367, KCNJ2_MOUSE_Coyote-Maestas_2022_function: 6963, KKA2_KLEPN_Melnikov_2014: 4960, LYAM1_HUMAN_Elazar_2016: 359, MET_HUMAN_Estevam_2023: 5393, MK01_HUMAN_Brenan_2016: 6809, NUD15_HUMAN_Suiter_2020: 2844, OTC_HUMAN_Lo_2023: 1570, P84126_THETH_Chan_2017: 1519, PAI1_HUMAN_Huttinger_2021: 5345, PHOT_CHLRE_Chen_2023: 2122, PRKN_HUMAN_Clausen_2023: 8756, Q6WV12_9MAXI_Somermeyer_2022: 1141, RASK_HUMAN_Weng_2022_binding-DARPin_K55: 3084, REV_HV1H2_Fernandes_2016: 2147, RPC1_LAMBD_Li_2019_high-expression: 351, SERC_HUMAN_Xie_2023: 1914, TADBP_HUMAN_Bolognesi_2019: 1196, TRPC_THEMA_Chan_2017: 1519 | Local processed ProteinGym labels; source URL and raw checksums are recorded in docs/data_cards/proteingym.md. |
+| predictions.parquet | 2968d132a23633d7f90c6a8c075d820893e6aa864782129e77c98a93136b6598 | 15124 | P04637: 7467, P60484: 7657 | Local frozen-model prediction output; summary is reports/tables/phase_09_prediction_summary.json. |
+| proteins.parquet | d76d5fe18d6a6ca2d27abfbefb16fe9fd13516461d6aeff1225002526b431bf9 | 2 | P04637: 1, P60484: 1 | Local case-study sequence metadata. |
+
+## Observed schemas and dtypes
+
+### predictions.parquet
+
+confidence: object, ddg_confidence: object, ddg_pred: float64, esm_model: object, evidence_text: object, mechanism_flags: object, mut: object, p_impact: float64, position: int64, protein_id: object, rank_class: object, tier: object, wt: object
+
+### features_tier1.parquet
+
+blosum62: float64, d_charge: int64, d_hydropathy: float64, d_volume: float64, esm_llr: float64, esm_mut_logp: float64, esm_pos_mean_llr: float64, esm_pos_min_llr: float64, esm_wt_logp: float64, mut: object, position: int64, protein_id: object, rel_position: float64, wt: object
+
+### labels_function.parquet
+
+assay_id: object, cluster_id: object, label: int64, mut: object, phenotype: object, position: int64, protein_id: object, score_norm: float64, score_raw: float64, source: object, split_id: object, wt: object
+
+### labels_ddg.parquet
+
+cluster_id: object, ddg: float64, deltaG_95CI: float64, domain_name: object, mut: object, n_obs: int64, position: int64, protein_id: object, source: object, split_id: object, wt: object
+
+### proteins.parquet
+
+length: int64, mean_plddt: float64, protein_id: object, protein_name: object, sequence: object, structure_source: object, uniprot_id: object
+
+## Recorded PTEN/TP53 case-study assays
+
+Assay files are members of the checksum-verified ProteinGym archive. Each member checksum below is over the uncompressed CSV bytes; archive-level provenance is also listed.
+
+| Protein | Target | Assay ID | Archive member SHA-256 | Rows | Scored rows | Label keys in pool | Label keys unmatched | Labeled-key coverage | Pool coverage |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|
+| P04637 | function | P53_HUMAN_Giacomelli_2018_Null_Etoposide | 4c7a24d5f9bf80f8e10afa9b0edb23f1301c497d1d2d096307f813a8ca7d3e0d | 7467 | 7467 | 7448 | 19 | 0.997455 | 0.997455 |
+| P04637 | function | P53_HUMAN_Giacomelli_2018_Null_Nutlin | cb68559e515c44aa3ba42a56085c011c739d41b83e1fd815c0a8b4d2cd0a0f29 | 7467 | 7467 | 7448 | 19 | 0.997455 | 0.997455 |
+| P04637 | function | P53_HUMAN_Giacomelli_2018_WT_Nutlin | 5a91fd89e27be9b564168568b52f3daac06fabdbad9c8f86dc7a0d21c9c5ae67 | 7467 | 7467 | 7448 | 19 | 0.997455 | 0.997455 |
+| P04637 | function | P53_HUMAN_Kotler_2018 | 0e6fd5232d1a6893fb310fea7d433b11dc6d1be708bc430b00075e27e9ecf886 | 1048 | 7467 | 1048 | 0 | 1.000000 | 0.140351 |
+| P60484 | stability | PTEN_HUMAN_Matreyek_2021 | 1c52aba95950c6d3b1ac8320df4cb99a79ae97353bd43e24c87ef78dbb02e636 | 5083 | 7657 | 5083 | 0 | 1.000000 | 0.663837 |
+| P60484 | function | PTEN_HUMAN_Mighell_2018 | d532bed24c80449936dd61cf303225d78e6e9963a58165c1c36dff92c89557e1 | 7260 | 7657 | 7260 | 0 | 1.000000 | 0.948152 |
+
+All PTEN assay keys are represented in the P60484 scored pool. Three full Giacomelli TP53 assays have a same-position wild-type mismatch for the 19 R72 substitution keys; the Kotler TP53 assay keys match. These rows are not silently coerced. The archive CSV uses the verified mutant column mutant; the reference metadata field says Allele.
+
+## Held-out labels and Tier-1 feature intersections
+
+The feature rows and held-out label keys below are local real data. The current predictions.parquet has no held-out protein rows, so these intersections are not yet a claim-grade scored pool. Frozen-model inference can materialize predictions from these features without retraining.
+
+| Target | Protein ID | Label table | Label rows | Feature rows | Label keys in intersection | Label-key coverage | Cluster IDs |
+|---|---|---|---:|---:|---:|---:|---|
+| function | GLPA_HUMAN_Elazar_2016 | labels_function.parquet | 245 | 2850 | 245 | 1.000000 | GLPA_HUMAN_Elazar_2016 |
+| function | IF1_ECOLI_Kelsic_2016 | labels_function.parquet | 1367 | 1368 | 1367 | 1.000000 | IF1_ECOLI_Kelsic_2016 |
+| function | LYAM1_HUMAN_Elazar_2016 | labels_function.parquet | 359 | 7068 | 359 | 1.000000 | LYAM1_HUMAN_Elazar_2016 |
+| function | NUD15_HUMAN_Suiter_2020 | labels_function.parquet | 2844 | 3116 | 2844 | 1.000000 | NUD15_HUMAN_Suiter_2020 |
+| stability | 1H8K.pdb_R44S | labels_ddg.parquet | 1010 | 1064 | 1010 | 1.000000 | 1H8K.pdb_R44S |
+| stability | 2KVV.pdb | labels_ddg.parquet | 1027 | 1159 | 1027 | 1.000000 | 2KVV.pdb |
+| stability | 2MXD.pdb | labels_ddg.parquet | 989 | 1007 | 989 | 1.000000 | 2MXD.pdb |
+| stability | EEHEE_rd2_0770.pdb | labels_ddg.parquet | 745 | 779 | 745 | 1.000000 | EEHEE_rd2_0770.pdb |
+| stability | HHH_rd2_0090.pdb | labels_ddg.parquet | 772 | 817 | 772 | 1.000000 | HHH_rd2_0090.pdb |
+| stability | XX|run7_0974_0003.pdb | labels_ddg.parquet | 842 | 893 | 842 | 1.000000 | XX|run7_0974_0003.pdb |
+| stability | r11_80_TrROS_Hall.pdb | labels_ddg.parquet | 922 | 931 | 922 | 1.000000 | r11_80_TrROS_Hall.pdb |
+| stability | v2_2KIS.pdb | labels_ddg.parquet | 1083 | 1083 | 1083 | 1.000000 | v2_2KIS.pdb |
+
+## Source and frozen-model checksums
+
+| Local source file | SHA-256 | Recorded source URL |
+|---|---|---|
+| /Users/parthsrivastava/Developer/xynapse-ai/data/raw/proteingym/DMS_ProteinGym_substitutions.zip | 3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921 | https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_ProteinGym_substitutions.zip |
+| /Users/parthsrivastava/Developer/xynapse-ai/data/raw/proteingym/DMS_substitutions.csv | a8f498011532a74aa9fe556a50555a75e928c5837d19c06a87592ae04049b308 | https://marks.hms.harvard.edu/proteingym/ProteinGym_v1.3/DMS_substitutions.csv |
+| /Users/parthsrivastava/Developer/xynapse-ai/data/raw/tsuboyama/Single_DMS_list.csv | 8254a5a3ffbacdaac47660ca7a7e24ce155f92b2274a616c00803dab8cb25079 | https://zenodo.org/api/records/7992926/files/Processed_K50_dG_datasets.zip/content |
+| /Users/parthsrivastava/Developer/xynapse-ai/data/raw/tsuboyama/Tsuboyama2023_Dataset1_20230416.csv | 701647b9cc330c2cb5cbd5c1f003e39147cffdf2c330af7c278b1c97d73e0c8a | https://zenodo.org/api/records/7992926/files/Processed_K50_dG_datasets.zip/content |
+| /Users/parthsrivastava/Developer/xynapse-ai/data/raw/tsuboyama/biorxiv_v1.full.html | 7f230b4f7feec3732a241663a6958820839ad443fa44b8b010be5e42c62b5813 | https://www.biorxiv.org/content/10.1101/2022.12.06.519132v1.full |
+
+ProteinGym assay archive SHA-256: 3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921
+Model artifact manifest SHA-256: 1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5
+Frozen model bundle archive SHA-256: 611ab92e2d4569155f4cf8625017674368b5d9f898a800ddaaa13835ae4239c0
+
+No pipeline_summary.json accompanied the supplied processed tables. Provenance validation for the adapter must bind the verified pool file digest to the frozen model manifest and record an equivalent provenance artifact before product loading.
+
+Predictions are computational hypotheses, not experimental findings.

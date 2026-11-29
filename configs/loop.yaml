@@ -19,25 +19,3 @@ default_prior:
   tau_A: 1.0e-2
   tau_R: 1.0e+1
   sigma2: 1.0
-synthetic:
-  sequence_length: 20
-  quick_assays: 2
-  full_assays: 6
-  assay_seed_stride: 10007
-  hot_position_fraction: 0.10
-  hot_position_amplitude: 0.85
-  position_effect_scale: 0.18
-  position_latent_scale: 0.45
-  ddg_noise_scale: 0.25
-  probability_logit_noise_scale: 0.30
-  esm_llr_noise_scale: 0.40
-  esm_wt_logp_mean: -2.0
-  esm_wt_logp_scale: 0.65
-  feature_noise_scale: 0.25
-  position_feature_noise_scale: 0.20
-  position_min_scale: 0.35
-  residual_sparsity_quantile: 0.65
-  residual_effect_scale: 0.42
-  anchor_effect_scale: 0.95
-  heteroscedastic_noise_floor: 0.28
-  heteroscedastic_noise_scale: 0.18

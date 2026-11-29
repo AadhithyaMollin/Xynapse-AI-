@@ -1,9 +1,13 @@
-# Lab Loop environment tier
+# Lab Loop environment tier — real-data resume
 
-**Selected tier: C — synthetic-only implementation and benchmark; real-data run pending.**
+## R0 decision
 
-Verified basis: no `data/` or `data/processed/` directory is present, so there is no local scored-feature/prediction pool intersectable with oracle assay labels. The tracked `demo_data/predictions.parquet` is explicitly marked `DEMO - NOT REAL` and is prohibited as a benchmark input. A documented ProteinGym page HEAD request timed out, so this environment did not verify a fetch route for the exact source labels. ESM-2 35M weights are present in the local Hugging Face cache, but cached weights alone do not provide verified real assay labels or feature pools.
+**PASS — demo-grade.** The supplied processed tables include real frozen-model predictions and Tier-1 features for the PTEN and TP53 case-study proteins. Real labels for the recorded case-study assays are present in the local ProteinGym archive, whose SHA-256 matches the data-card checksum. PTEN's two assay label sets match the scored pool exactly. Membership and split evidence are readable.
 
-Accordingly, any loop simulator/report/UI produced here must carry `data_origin: "SYNTHETIC"` and visible synthetic labeling. No synthetic result may be presented as a headline real-data claim. A future real run must follow only the data-card source URLs/checksums, build pools from pipeline-scored variants intersected with labels, preregister dev/test assignments before looking at test labels, and preserve the demo exclusion.
+**Claim-grade is not established yet.** Held-out assay labels and Tier-1 features are present with exact label-feature key intersections, but the supplied prediction table has case-study proteins only. Materialize the held-out outputs with the frozen inference models before evaluating; do not tune or alter the frozen models. Cross-assay statistical claims remain descriptive unless the preregistered held-out assay minimum is met.
+
+The user-supplied processed path is `/Users/parthsrivastava/Developer/xynapse-ai/data/processed/`. The raw source archives remain outside this repository. No raw data or model weights are to be staged or committed. The ESM-2 35M weight snapshot is cached locally, and the source hosts and Hugging Face hub returned successful repeated HEAD probes; exact records are in `ENV.md` and `NETWORK_PROBES.json`.
+
+The previous Phase 0 Tier C note described a different checkout state, before the user supplied this real data root. Synthetic-only output is not an acceptable outcome under the resume contract. Synthetic fixtures must be isolated to tests and must not produce product, report, or headline outputs.
 
 Predictions are computational hypotheses, not experimental findings.

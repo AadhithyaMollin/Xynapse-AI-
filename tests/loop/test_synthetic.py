@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from scipy.stats import spearmanr
 
-from xynapse.loop.synthetic import SyntheticDataError, make_synthetic_assay
+from .synthetic import SyntheticDataError, make_synthetic_assay
 
 
 def test_synthetic_generator_is_deterministic_and_complete() -> None:

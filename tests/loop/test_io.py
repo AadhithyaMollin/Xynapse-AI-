@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import hashlib
+import json
 
 import numpy as np
 import pandas as pd
@@ -9,6 +11,12 @@ import pytest
 from xynapse.loop.columns import MUTATION_KEY_COLUMNS, TIER1_FEATURE_COLUMNS
 from xynapse.loop.io import CandidateLoadError, ObservationLoadError, load_candidates, load_observations
 from xynapse.loop.schema import CANONICAL_AA
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def _pool_frames(protein_id: str = "PTEST") -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -35,8 +43,17 @@ def _write_pool(directory: Path, *, prediction_change=None, feature_change=None)
         prediction_change(predictions)
     if feature_change is not None:
         feature_change(features)
-    predictions.to_parquet(directory / "predictions.parquet", index=False)
-    features.to_parquet(directory / "features_tier1.parquet", index=False)
+    prediction_path = directory / "predictions.parquet"
+    feature_path = directory / "features_tier1.parquet"
+    predictions.to_parquet(prediction_path, index=False)
+    features.to_parquet(feature_path, index=False)
+    manifest_path = ROOT / "reports" / "model_artifact_bundle.json"
+    provenance = {
+        "predictions_sha256": _sha256(prediction_path),
+        "features_sha256": _sha256(feature_path),
+        "model_artifact_manifest_sha256": _sha256(manifest_path),
+    }
+    (directory / "pipeline_summary.json").write_text(json.dumps(provenance), encoding="utf-8")
     return directory, features
 
 

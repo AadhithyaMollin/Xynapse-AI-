@@ -28,20 +28,9 @@ _TOP_KEYS = {
     "n_seeds_quick",
     "dev_grid",
     "default_prior",
-    "synthetic",
 }
 _GRID_KEYS = {"ucb_beta", "explore_frac", "max_per_position"}
 _PRIOR_KEYS = {"tau_A", "tau_R", "sigma2"}
-_SYNTHETIC_KEYS = {
-    "sequence_length", "quick_assays", "full_assays", "assay_seed_stride", "hot_position_fraction",
-    "hot_position_amplitude", "position_effect_scale", "position_latent_scale",
-    "ddg_noise_scale", "probability_logit_noise_scale", "esm_llr_noise_scale",
-    "esm_wt_logp_mean", "esm_wt_logp_scale", "feature_noise_scale",
-    "position_feature_noise_scale", "position_min_scale", "residual_sparsity_quantile",
-    "residual_effect_scale", "anchor_effect_scale", "heteroscedastic_noise_floor",
-    "heteroscedastic_noise_scale",
-}
-
 
 def _fail(source: str, message: str) -> None:
     raise ConfigError(f"{source}: {message}")
@@ -126,23 +115,7 @@ def validate_config(raw: object, *, source: str = "<mapping>") -> dict[str, Any]
     if float(prior["tau_A"]) >= float(prior["tau_R"]):
         _fail(source, "default_prior.tau_A must be smaller than default_prior.tau_R")
 
-    synthetic = config["synthetic"]
-    if not isinstance(synthetic, dict):
-        _fail(source, "synthetic must be a mapping")
-    _keys(synthetic, _SYNTHETIC_KEYS, _SYNTHETIC_KEYS, f"{source}.synthetic")
-    for key in ("sequence_length", "quick_assays", "full_assays", "assay_seed_stride"):
-        minimum = 2 if key == "sequence_length" else 1
-        if type(synthetic[key]) is not int or synthetic[key] < minimum:
-            _fail(source, f"synthetic.{key} must be an integer of at least {minimum}, got {synthetic[key]!r}")
-    for key in sorted(_SYNTHETIC_KEYS - {"sequence_length", "quick_assays", "full_assays"}):
-        value = _number(synthetic[key], f"synthetic.{key}", source)
-        if key == "esm_wt_logp_mean":
-            continue
-        if key in {"hot_position_fraction", "residual_sparsity_quantile"}:
-            if not 0.0 <= value < 1.0:
-                _fail(source, f"synthetic.{key} must be in [0, 1), got {value}")
-        elif value < 0.0:
-            _fail(source, f"synthetic.{key} must be non-negative, got {value}")
+
     return config
 
 

@@ -1,4 +1,4 @@
-"""Deterministic synthetic assay generator for tests and Tier-C demonstrations."""
+"""Deterministic synthetic assay fixture generator used only by loop tests."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,10 +8,30 @@ from typing import Any, Mapping
 import numpy as np
 import pandas as pd
 
-from .columns import MUTATION_KEY_COLUMNS, TARGETS
-from .config import load_config
-from .features import FeatureTransformer
-from .schema import CANONICAL_AA, LoopInputError
+from xynapse.loop.columns import MUTATION_KEY_COLUMNS, TARGETS
+from xynapse.loop.features import FeatureTransformer
+from xynapse.loop.schema import CANONICAL_AA, LoopInputError
+
+_DEFAULT_SETTINGS = {
+    "sequence_length": 20,
+    "hot_position_fraction": 0.10,
+    "hot_position_amplitude": 0.85,
+    "position_effect_scale": 0.18,
+    "position_latent_scale": 0.45,
+    "ddg_noise_scale": 0.25,
+    "probability_logit_noise_scale": 0.30,
+    "esm_llr_noise_scale": 0.40,
+    "esm_wt_logp_mean": -2.0,
+    "esm_wt_logp_scale": 0.65,
+    "feature_noise_scale": 0.25,
+    "position_feature_noise_scale": 0.20,
+    "position_min_scale": 0.35,
+    "residual_sparsity_quantile": 0.65,
+    "residual_effect_scale": 0.42,
+    "anchor_effect_scale": 0.95,
+    "heteroscedastic_noise_floor": 0.28,
+    "heteroscedastic_noise_scale": 0.18,
+}
 
 
 class SyntheticDataError(LoopInputError):
@@ -47,19 +67,16 @@ def make_synthetic_assay(
 ) -> SyntheticAssay:
     """Generate a labeled synthetic pool with anchor, residual, position, and noise effects.
 
-    This data is for tests and Tier-C demonstrations only. Feature values are
-    synthetic proxies; they are not frozen-model outputs or biological labels.
+    Feature values are deliberately planted test fixtures; they are not frozen-model
+    outputs or biological labels. This module is imported only from tests.
     """
     if type(seed) is not int or seed < 0:
         raise SyntheticDataError(f"seed must be a non-negative integer, got {seed!r}")
-    if config is None:
-        settings = load_config()["synthetic"]
-    elif "synthetic" in config:
-        settings = config["synthetic"]
-    else:
-        settings = config
-    if not isinstance(settings, Mapping):
-        raise SyntheticDataError("synthetic config must be a mapping")
+    if config is not None and not isinstance(config, Mapping):
+        raise SyntheticDataError("test fixture settings must be a mapping")
+    settings = dict(_DEFAULT_SETTINGS)
+    if config is not None:
+        settings.update(config)
     if sequence_length is None:
         sequence_length = settings["sequence_length"]
     if type(sequence_length) is not int or sequence_length < 2:
