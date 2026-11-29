@@ -83,6 +83,31 @@ def empirical_coverage(values: Any, lower: Any, upper: Any) -> float:
     return float(np.mean((observed >= lower_bounds) & (observed <= upper_bounds))) if observed.size else math.nan
 
 
+def estimate_variance_inflation_from_standardized_residuals(
+    standardized_absolute_residuals: Any,
+    *,
+    nominal: float = 0.80,
+) -> float:
+    """Fit the nominal scale from absolute standardized dev residuals.
+
+    This is the deterministic reduction used when dev-only residuals are
+    checkpointed by assay block. Callers remain responsible for ensuring that
+    the source episodes are from the dev split.
+    """
+    probability = _probability(nominal, "nominal")
+    residuals = _finite_vector(standardized_absolute_residuals, "standardized_absolute_residuals")
+    if residuals.size == 0:
+        raise CalibrationError("standardized_absolute_residuals contains no dev predictions")
+    if np.any(residuals < 0.0):
+        row = int(np.flatnonzero(residuals < 0.0)[0])
+        raise CalibrationError(f"standardized_absolute_residuals must be non-negative at row {row}")
+    z_value = float(norm.ppf((1.0 + probability) / 2.0))
+    inflation = float(np.quantile(residuals, probability) / z_value)
+    if not math.isfinite(inflation) or inflation <= 0.0:
+        raise CalibrationError(f"estimated variance_inflation is not finite and positive: {inflation!r}")
+    return inflation
+
+
 def estimate_variance_inflation(
     episode_records: pd.DataFrame,
     *,
@@ -122,9 +147,8 @@ def estimate_variance_inflation(
     if np.any(variances <= 0.0):
         row = int(np.flatnonzero(variances <= 0.0)[0])
         raise CalibrationError(f"episode_records.total_variance must be positive at row {row}")
-    z_value = float(norm.ppf((1.0 + probability) / 2.0))
     standardized_absolute_residual = np.abs(values - means) / np.sqrt(variances)
-    inflation = float(np.quantile(standardized_absolute_residual, probability) / z_value)
-    if not math.isfinite(inflation) or inflation <= 0.0:
-        raise CalibrationError(f"estimated variance_inflation is not finite and positive: {inflation!r}")
-    return inflation
+    return estimate_variance_inflation_from_standardized_residuals(
+        standardized_absolute_residual,
+        nominal=probability,
+    )

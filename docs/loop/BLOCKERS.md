@@ -52,4 +52,11 @@
 - **Change:** Evaluate posterior and determinant systems in the smaller dual space when labels are fewer than features, use the primal form for tall designs, and bound evidence-fit precisions/noise away from numerically extreme lower values. Keep bounded Cholesky escalation and its warning behavior intact.
 - **Result:** Fixed-hyperparameter posterior tests and the synthetic episode suite pass; the quick benchmark rerun completes with no Cholesky stabilization warnings and byte-identical aggregated JSON across repeated runs.
 
+## Phase 7 dev-grid runtime
+
+- **Symptom:** The full serial dev-grid attempt exceeded practical wall time without writing a complete tuning artifact or parameter freeze. The output code wrote artifacts only after all grid and calibration evaluations completed.
+- **Hypothesis:** Each `(setting, assay, seed)` episode performs repeated evidence-optimized Bayesian fits over all rounds. The measured single-episode runtime made the total serial full grid too expensive to wait for without durable progress.
+- **Change:** Replace serial execution with independent process-pool blocks, reserve two logical CPUs, cap numerical-library threads at one per worker, and atomically checkpoint each setting/assay and calibration/assay block. Resume validates the exact preregistered seeds, config hash, dataset IDs, data checksums, and selected calibration setting before reusing a checkpoint. A small fixture and real-dev subset passed byte-for-byte serial/parallel parity before the full run.
+- **Result:** The full parallel run has not yet been restarted. No partial report or freeze artifact was present when this change was made; the earlier worker was terminated before implementation. The next action is the full preregistered dev run, which will resume from valid block checkpoints if interrupted.
+
 Predictions are computational hypotheses, not experimental findings.

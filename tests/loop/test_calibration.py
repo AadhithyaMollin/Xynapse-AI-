@@ -9,6 +9,7 @@ from xynapse.loop.calibration import (
     CalibrationError,
     empirical_coverage,
     estimate_variance_inflation,
+    estimate_variance_inflation_from_standardized_residuals,
     prediction_interval,
 )
 
@@ -35,6 +36,9 @@ def test_dev_only_variance_inflation_recovers_a_planted_scale() -> None:
         "total_variance": np.ones(values.size),
     })
     estimated = estimate_variance_inflation(records, nominal=0.80)
+    standardized = np.abs(values)
+    checkpoint_estimated = estimate_variance_inflation_from_standardized_residuals(standardized, nominal=0.80)
+    assert checkpoint_estimated == estimated
     assert estimated == pytest.approx(planted, abs=0.025)
 
 
@@ -55,6 +59,10 @@ def test_interval_bounds_and_coverage_match_naive_calculation() -> None:
 
 
 def test_inflation_rejects_non_dev_or_missing_episode_records() -> None:
+    with pytest.raises(CalibrationError, match="no dev predictions"):
+        estimate_variance_inflation_from_standardized_residuals([])
+    with pytest.raises(CalibrationError, match="must be non-negative"):
+        estimate_variance_inflation_from_standardized_residuals([1.0, -0.1])
     with pytest.raises(CalibrationError, match="missing required columns"):
         estimate_variance_inflation(pd.DataFrame({"value": [1.0]}))
     records = pd.DataFrame({

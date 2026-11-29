@@ -6,7 +6,14 @@ from pathlib import Path
 import pytest
 
 from scripts import run_loop_benchmark as benchmark
-from scripts.loop_tune_dev import DevTuningError, _select_parameters
+from scripts.loop_tune_dev import (
+    DevTuningError,
+    _grid,
+    _select_parameters,
+    serial_parallel_block_bytes,
+)
+from xynapse.loop.config import load_config
+from .synthetic import make_synthetic_assay
 
 
 def test_dev_tuning_uses_per_assay_score_and_registered_default_ties() -> None:
@@ -34,6 +41,25 @@ def test_dev_tuning_uses_per_assay_score_and_registered_default_ties() -> None:
 def test_dev_tuning_rejects_empty_grid_results() -> None:
     with pytest.raises(DevTuningError, match="no dev-grid evaluations"):
         _select_parameters([], {"ucb_beta": 1.0, "explore_frac": 0.25, "max_per_position": 2})
+
+
+def test_serial_and_parallel_dev_blocks_are_byte_identical() -> None:
+    config = load_config()
+    assay = make_synthetic_assay(20261129, sequence_length=20, assay_id="SERIAL-PARALLEL-PROOF")
+    assignment = {
+        "protein_id": assay.assay_id,
+        "target": assay.target,
+        "assay_id": assay.assay_id,
+        "split": "dev",
+        "objective": "maximize",
+    }
+    seeds = [int(config["seed_base"]), int(config["seed_base"] + 1)]
+    tasks = [
+        (assay, assignment, parameters, config, seeds, setting_index)
+        for setting_index, parameters in enumerate(_grid(config)[:2])
+    ]
+    serial, parallel = serial_parallel_block_bytes(tasks, workers=2)
+    assert serial == parallel
 
 
 def test_test_parameters_require_an_unchanged_committed_real_freeze(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
