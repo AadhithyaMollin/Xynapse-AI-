@@ -75,6 +75,8 @@ The feature rows and held-out label keys below are local real data. The current 
 | stability | r11_80_TrROS_Hall.pdb | labels_ddg.parquet | 922 | 931 | 922 | 1.000000 | r11_80_TrROS_Hall.pdb |
 | stability | v2_2KIS.pdb | labels_ddg.parquet | 1083 | 1083 | 1083 | 1.000000 | v2_2KIS.pdb |
 
+Exact held-out `assay_id`, label `source`, and train/test membership are recorded in `DATA_INVENTORY.json`. The frozen model JSONs contain training-cohort counts but not member IDs; the inventory derives member and cluster lists from the checksum-verified label tables' `split_id` field and checks the protein counts against the frozen metadata. The committed `configs/loop.yaml` records the separate deterministic dev/test split; `docs/loop/PREREG.md` freezes that assignment before any held-out evaluation.
+
 ## Source and frozen-model checksums
 
 | Local source file | SHA-256 | Recorded source URL |

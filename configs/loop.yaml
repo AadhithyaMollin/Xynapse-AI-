@@ -19,3 +19,96 @@ default_prior:
   tau_A: 1.0e-2
   tau_R: 1.0e+1
   sigma2: 1.0
+proteins:
+  benchmark:
+    - protein_id: NUD15_HUMAN_Suiter_2020
+      target: function
+      assay_id: NUD15_HUMAN_Suiter_2020
+      split: dev
+      objective: maximize
+    - protein_id: LYAM1_HUMAN_Elazar_2016
+      target: function
+      assay_id: LYAM1_HUMAN_Elazar_2016
+      split: dev
+      objective: maximize
+    - protein_id: IF1_ECOLI_Kelsic_2016
+      target: function
+      assay_id: IF1_ECOLI_Kelsic_2016
+      split: test
+      objective: maximize
+    - protein_id: GLPA_HUMAN_Elazar_2016
+      target: function
+      assay_id: GLPA_HUMAN_Elazar_2016
+      split: test
+      objective: maximize
+    - protein_id: v2_2KIS.pdb
+      target: stability
+      assay_id: v2_2KIS.pdb
+      split: dev
+      objective: maximize
+    - protein_id: 2KVV.pdb
+      target: stability
+      assay_id: 2KVV.pdb
+      split: dev
+      objective: maximize
+    - protein_id: EEHEE_rd2_0770.pdb
+      target: stability
+      assay_id: EEHEE_rd2_0770.pdb
+      split: dev
+      objective: maximize
+    - protein_id: 1H8K.pdb_R44S
+      target: stability
+      assay_id: 1H8K.pdb_R44S
+      split: dev
+      objective: maximize
+    - protein_id: HHH_rd2_0090.pdb
+      target: stability
+      assay_id: HHH_rd2_0090.pdb
+      split: test
+      objective: maximize
+    - protein_id: 2MXD.pdb
+      target: stability
+      assay_id: 2MXD.pdb
+      split: test
+      objective: maximize
+    - protein_id: XX|run7_0974_0003.pdb
+      target: stability
+      assay_id: XX|run7_0974_0003.pdb
+      split: test
+      objective: maximize
+    - protein_id: r11_80_TrROS_Hall.pdb
+      target: stability
+      assay_id: r11_80_TrROS_Hall.pdb
+      split: test
+      objective: maximize
+  case_studies:
+    - protein_id: P04637
+      target: function
+      assay_id: P53_HUMAN_Giacomelli_2018_Null_Etoposide
+      split: demo_only
+      objective: maximize
+    - protein_id: P04637
+      target: function
+      assay_id: P53_HUMAN_Giacomelli_2018_Null_Nutlin
+      split: demo_only
+      objective: maximize
+    - protein_id: P04637
+      target: function
+      assay_id: P53_HUMAN_Giacomelli_2018_WT_Nutlin
+      split: demo_only
+      objective: maximize
+    - protein_id: P04637
+      target: function
+      assay_id: P53_HUMAN_Kotler_2018
+      split: demo_only
+      objective: maximize
+    - protein_id: P60484
+      target: stability
+      assay_id: PTEN_HUMAN_Matreyek_2021
+      split: demo_only
+      objective: maximize
+    - protein_id: P60484
+      target: function
+      assay_id: PTEN_HUMAN_Mighell_2018
+      split: demo_only
+      objective: maximize

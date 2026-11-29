@@ -23,6 +23,8 @@ def test_default_config_loads_with_expected_contract() -> None:
     assert config["batch_size"] == 12
     assert config["dev_grid"]["max_per_position"] == [1, 2, 3]
     assert config["default_prior"] == {"tau_A": 0.01, "tau_R": 10.0, "sigma2": 1.0}
+    assert len(config["proteins"]["benchmark"]) == 12
+    assert len(config["proteins"]["case_studies"]) == 6
     assert "synthetic" not in config
 
 
@@ -87,6 +89,23 @@ def test_dev_grid_lists_are_nonempty_and_range_checked() -> None:
     config = _default()
     config["dev_grid"]["max_per_position"] = [0]
     with pytest.raises(ConfigError, match=re.escape("dev_grid.max_per_position[] must be a positive integer")):
+        validate_config(config)
+
+
+def test_protein_assignment_splits_and_duplicates_are_rejected() -> None:
+    config = _default()
+    config["proteins"]["benchmark"][0]["split"] = "demo_only"
+    with pytest.raises(ConfigError, match="split must be one of \\['dev', 'test'\\]"):
+        validate_config(config)
+
+    config = _default()
+    config["proteins"]["case_studies"][0]["split"] = "test"
+    with pytest.raises(ConfigError, match="split must be one of \\['demo_only'\\]"):
+        validate_config(config)
+
+    config = _default()
+    config["proteins"]["benchmark"].append(dict(config["proteins"]["benchmark"][0]))
+    with pytest.raises(ConfigError, match="duplicate protein/target/assay assignment"):
         validate_config(config)
 
 

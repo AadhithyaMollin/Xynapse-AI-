@@ -1,6 +1,209 @@
 {
   "data_origin": "REAL",
   "data_root": "/Users/parthsrivastava/Developer/xynapse-ai/data",
+  "frozen_cohorts": {
+    "function": {
+      "heldout_cluster_ids": [
+        "GLPA_HUMAN_Elazar_2016",
+        "IF1_ECOLI_Kelsic_2016",
+        "LYAM1_HUMAN_Elazar_2016",
+        "NUD15_HUMAN_Suiter_2020"
+      ],
+      "heldout_protein_ids": [
+        "GLPA_HUMAN_Elazar_2016",
+        "IF1_ECOLI_Kelsic_2016",
+        "LYAM1_HUMAN_Elazar_2016",
+        "NUD15_HUMAN_Suiter_2020"
+      ],
+      "heldout_value": "test",
+      "label_table": "labels_function.parquet",
+      "label_table_sha256": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+      "model_metadata_n_proteins": 26,
+      "model_metadata_path": "models/esm2_t12_35M/function_tier1.json",
+      "split_column": "split_id",
+      "training_cluster_ids": [
+        "A0A1I9GEU1_NEIME_Kennouche_2019",
+        "ADRB2_HUMAN_Jones_2020",
+        "AICDA_HUMAN_Gajula_2014_3cycles",
+        "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "CALM1_HUMAN_Weile_2017",
+        "CASP3_HUMAN_Roychowdhury_2020",
+        "CCDB_ECOLI_Tripathi_2016",
+        "DYR_ECOLI_Nguyen_2023",
+        "F7YBW8_MESOW_Ding_2023",
+        "GCN4_YEAST_Staller_2018",
+        "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+        "KKA2_KLEPN_Melnikov_2014",
+        "MET_HUMAN_Estevam_2023",
+        "MK01_HUMAN_Brenan_2016",
+        "OTC_HUMAN_Lo_2023",
+        "P84126_THETH_Chan_2017",
+        "PAI1_HUMAN_Huttinger_2021",
+        "PHOT_CHLRE_Chen_2023",
+        "PRKN_HUMAN_Clausen_2023",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+        "REV_HV1H2_Fernandes_2016",
+        "RPC1_LAMBD_Li_2019_high-expression",
+        "SERC_HUMAN_Xie_2023",
+        "TADBP_HUMAN_Bolognesi_2019"
+      ],
+      "training_protein_ids": [
+        "A0A1I9GEU1_NEIME_Kennouche_2019",
+        "ADRB2_HUMAN_Jones_2020",
+        "AICDA_HUMAN_Gajula_2014_3cycles",
+        "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+        "CALM1_HUMAN_Weile_2017",
+        "CASP3_HUMAN_Roychowdhury_2020",
+        "CCDB_ECOLI_Tripathi_2016",
+        "DYR_ECOLI_Nguyen_2023",
+        "F7YBW8_MESOW_Ding_2023",
+        "GCN4_YEAST_Staller_2018",
+        "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+        "KKA2_KLEPN_Melnikov_2014",
+        "MET_HUMAN_Estevam_2023",
+        "MK01_HUMAN_Brenan_2016",
+        "OTC_HUMAN_Lo_2023",
+        "P84126_THETH_Chan_2017",
+        "PAI1_HUMAN_Huttinger_2021",
+        "PHOT_CHLRE_Chen_2023",
+        "PRKN_HUMAN_Clausen_2023",
+        "Q6WV12_9MAXI_Somermeyer_2022",
+        "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+        "REV_HV1H2_Fernandes_2016",
+        "RPC1_LAMBD_Li_2019_high-expression",
+        "SERC_HUMAN_Xie_2023",
+        "TADBP_HUMAN_Bolognesi_2019",
+        "TRPC_THEMA_Chan_2017"
+      ],
+      "training_value": "train"
+    },
+    "stability": {
+      "heldout_cluster_ids": [
+        "1H8K.pdb_R44S",
+        "2KVV.pdb",
+        "2MXD.pdb",
+        "EEHEE_rd2_0770.pdb",
+        "HHH_rd2_0090.pdb",
+        "XX|run7_0974_0003.pdb",
+        "r11_80_TrROS_Hall.pdb",
+        "v2_2KIS.pdb"
+      ],
+      "heldout_protein_ids": [
+        "1H8K.pdb_R44S",
+        "2KVV.pdb",
+        "2MXD.pdb",
+        "EEHEE_rd2_0770.pdb",
+        "HHH_rd2_0090.pdb",
+        "XX|run7_0974_0003.pdb",
+        "r11_80_TrROS_Hall.pdb",
+        "v2_2KIS.pdb"
+      ],
+      "heldout_value": "test",
+      "label_table": "labels_ddg.parquet",
+      "label_table_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+      "model_metadata_n_proteins": 52,
+      "model_metadata_path": "models/esm2_t12_35M/stability_tier1.json",
+      "split_column": "split_id",
+      "training_cluster_ids": [
+        "1QCV.pdb",
+        "2EXD.pdb_V54A",
+        "2K57.pdb",
+        "2KZJ.pdb",
+        "2LUM.pdb",
+        "2MI6.pdb",
+        "2MKX.pdb",
+        "2MLB.pdb_I5K",
+        "2N35.pdb_V39D",
+        "2PDD.pdb",
+        "2PFU.pdb",
+        "2PTL.pdb_L38S",
+        "3ZGK.pdb",
+        "4HCK.pdb",
+        "5KPH.pdb",
+        "5VWE.pdb",
+        "EA|run3_0525_0006.pdb",
+        "EEHEE_rd3_0809.pdb",
+        "EHEE_rd2_0251.pdb",
+        "EHEE_rd4_0840.pdb",
+        "GG|run3_0687_0004.pdb",
+        "HEEH_KT_rd6_0015.pdb",
+        "HEEH_KT_rd6_0403.pdb",
+        "HEEH_KT_rd6_0595.pdb",
+        "HEEH_KT_rd6_1930.pdb",
+        "HEEH_KT_rd6_2371.pdb",
+        "HEEH_KT_rd6_2853.pdb",
+        "HEEH_KT_rd6_3636.pdb",
+        "HEEH_rd3_0055.pdb",
+        "HHH_rd1_0244.pdb",
+        "HHH_rd4_0019.pdb",
+        "XX|run6_1081_0004.pdb",
+        "r11_541_TrROS_Hall.pdb",
+        "r15_464_TrROS_Hall.pdb",
+        "r3_211_TrROS_Hall.pdb",
+        "r6_859_TrROS_Hall.pdb",
+        "r6_869_TrROS_Hall.pdb",
+        "r9_340_TrROS_Hall.pdb",
+        "v2_2LLW.pdb",
+        "v2_6CQ7.pdb"
+      ],
+      "training_protein_ids": [
+        "1GB4.pdb_A27K",
+        "1LP1.pdb",
+        "1QCV.pdb",
+        "1W4E.pdb",
+        "2B88.pdb_pross4",
+        "2EXD.pdb_V23S",
+        "2EXD.pdb_V54A",
+        "2K57.pdb",
+        "2KZJ.pdb",
+        "2LUM.pdb",
+        "2M5A.pdb",
+        "2M5A.pdb_pross9",
+        "2MI6.pdb",
+        "2MKX.pdb",
+        "2MLB.pdb_I5K",
+        "2N35.pdb_V39D",
+        "2PDD.pdb",
+        "2PFU.pdb",
+        "2PTL.pdb_L38S",
+        "2ZW1.pdb_Y34A",
+        "3ZGK.pdb",
+        "4HCK.pdb",
+        "5KPH.pdb",
+        "5VWE.pdb",
+        "EA|run1_0153_0005.pdb",
+        "EA|run3_0525_0006.pdb",
+        "EA|run3_1140_0005.pdb",
+        "EEHEE_rd3_0809.pdb",
+        "EHEE_rd2_0251.pdb",
+        "EHEE_rd4_0840.pdb",
+        "GG|run3_0687_0004.pdb",
+        "HEEH_KT_rd6_0015.pdb",
+        "HEEH_KT_rd6_0403.pdb",
+        "HEEH_KT_rd6_0595.pdb",
+        "HEEH_KT_rd6_1930.pdb",
+        "HEEH_KT_rd6_2371.pdb",
+        "HEEH_KT_rd6_2853.pdb",
+        "HEEH_KT_rd6_3636.pdb",
+        "HEEH_rd3_0055.pdb",
+        "HHH_rd1_0244.pdb",
+        "HHH_rd4_0017.pdb",
+        "HHH_rd4_0019.pdb",
+        "HHH_rd4_0122.pdb",
+        "XX|run6_1081_0004.pdb",
+        "r11_541_TrROS_Hall.pdb",
+        "r15_464_TrROS_Hall.pdb",
+        "r3_211_TrROS_Hall.pdb",
+        "r6_859_TrROS_Hall.pdb",
+        "r6_869_TrROS_Hall.pdb",
+        "r9_340_TrROS_Hall.pdb",
+        "v2_2LLW.pdb",
+        "v2_6CQ7.pdb"
+      ],
+      "training_value": "train"
+    }
+  },
   "gate_notes": [
     "PTEN P60484 pools and both recorded PTEN assays have exact mutation-key overlap.",
     "P04637 predictions and features are complete; three full Giacomelli assays have 19 source keys at R72 that do not match the scored-pool WT key; Kotler keys match.",
@@ -12,6 +215,7 @@
   "gate_status": "PASS_DEMO_GRADE",
   "heldout_feature_label_intersections": [
     {
+      "assay_id": "GLPA_HUMAN_Elazar_2016",
       "cluster_ids": [
         "GLPA_HUMAN_Elazar_2016"
       ],
@@ -19,11 +223,14 @@
       "label_file": "labels_function.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 245,
+      "label_key_sha256": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
       "label_rows": 245,
       "protein_id": "GLPA_HUMAN_Elazar_2016",
+      "split_id": "test",
       "target": "function"
     },
     {
+      "assay_id": "IF1_ECOLI_Kelsic_2016",
       "cluster_ids": [
         "IF1_ECOLI_Kelsic_2016"
       ],
@@ -31,11 +238,14 @@
       "label_file": "labels_function.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 1367,
+      "label_key_sha256": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
       "label_rows": 1367,
       "protein_id": "IF1_ECOLI_Kelsic_2016",
+      "split_id": "test",
       "target": "function"
     },
     {
+      "assay_id": "LYAM1_HUMAN_Elazar_2016",
       "cluster_ids": [
         "LYAM1_HUMAN_Elazar_2016"
       ],
@@ -43,11 +253,14 @@
       "label_file": "labels_function.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 359,
+      "label_key_sha256": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
       "label_rows": 359,
       "protein_id": "LYAM1_HUMAN_Elazar_2016",
+      "split_id": "test",
       "target": "function"
     },
     {
+      "assay_id": "NUD15_HUMAN_Suiter_2020",
       "cluster_ids": [
         "NUD15_HUMAN_Suiter_2020"
       ],
@@ -55,11 +268,14 @@
       "label_file": "labels_function.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 2844,
+      "label_key_sha256": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
       "label_rows": 2844,
       "protein_id": "NUD15_HUMAN_Suiter_2020",
+      "split_id": "test",
       "target": "function"
     },
     {
+      "assay_id": "1H8K.pdb_R44S",
       "cluster_ids": [
         "1H8K.pdb_R44S"
       ],
@@ -67,11 +283,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 1010,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 1010,
+      "label_source": "megascale",
       "protein_id": "1H8K.pdb_R44S",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "2KVV.pdb",
       "cluster_ids": [
         "2KVV.pdb"
       ],
@@ -79,11 +299,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 1027,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 1027,
+      "label_source": "megascale",
       "protein_id": "2KVV.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "2MXD.pdb",
       "cluster_ids": [
         "2MXD.pdb"
       ],
@@ -91,11 +315,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 989,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 989,
+      "label_source": "megascale",
       "protein_id": "2MXD.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "EEHEE_rd2_0770.pdb",
       "cluster_ids": [
         "EEHEE_rd2_0770.pdb"
       ],
@@ -103,11 +331,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 745,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 745,
+      "label_source": "megascale",
       "protein_id": "EEHEE_rd2_0770.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "HHH_rd2_0090.pdb",
       "cluster_ids": [
         "HHH_rd2_0090.pdb"
       ],
@@ -115,11 +347,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 772,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 772,
+      "label_source": "megascale",
       "protein_id": "HHH_rd2_0090.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "XX|run7_0974_0003.pdb",
       "cluster_ids": [
         "XX|run7_0974_0003.pdb"
       ],
@@ -127,11 +363,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 842,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 842,
+      "label_source": "megascale",
       "protein_id": "XX|run7_0974_0003.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "r11_80_TrROS_Hall.pdb",
       "cluster_ids": [
         "r11_80_TrROS_Hall.pdb"
       ],
@@ -139,11 +379,15 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 922,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 922,
+      "label_source": "megascale",
       "protein_id": "r11_80_TrROS_Hall.pdb",
+      "split_id": "test",
       "target": "stability"
     },
     {
+      "assay_id": "v2_2KIS.pdb",
       "cluster_ids": [
         "v2_2KIS.pdb"
       ],
@@ -151,8 +395,11 @@
       "label_file": "labels_ddg.parquet",
       "label_key_coverage": 1.0,
       "label_key_intersection": 1083,
+      "label_key_sha256": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
       "label_rows": 1083,
+      "label_source": "megascale",
       "protein_id": "v2_2KIS.pdb",
+      "split_id": "test",
       "target": "stability"
     }
   ],

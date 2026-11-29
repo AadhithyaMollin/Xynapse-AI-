@@ -28,9 +28,12 @@ _TOP_KEYS = {
     "n_seeds_quick",
     "dev_grid",
     "default_prior",
+    "proteins",
 }
 _GRID_KEYS = {"ucb_beta", "explore_frac", "max_per_position"}
 _PRIOR_KEYS = {"tau_A", "tau_R", "sigma2"}
+_PROTEINS_KEYS = {"benchmark", "case_studies"}
+_PROTEIN_ENTRY_KEYS = {"protein_id", "target", "assay_id", "split", "objective"}
 
 def _fail(source: str, message: str) -> None:
     raise ConfigError(f"{source}: {message}")
@@ -43,6 +46,32 @@ def _keys(value: dict[str, Any], expected: set[str], required: set[str], source:
         _fail(source, f"unknown keys: {unknown}")
     if missing:
         _fail(source, f"missing keys: {missing}")
+
+
+def _validate_protein_entries(
+    entries: object, name: str, source: str, allowed_splits: set[str]
+) -> None:
+    if not isinstance(entries, list) or not entries:
+        _fail(source, f"proteins.{name} must be a non-empty list")
+    seen: set[tuple[str, str, str]] = set()
+    for index, entry in enumerate(entries):
+        entry_source = f"{source}.proteins.{name}[{index}]"
+        if not isinstance(entry, dict):
+            _fail(entry_source, f"entry must be a mapping, got {type(entry).__name__}")
+        _keys(entry, _PROTEIN_ENTRY_KEYS, _PROTEIN_ENTRY_KEYS, entry_source)
+        for field in ("protein_id", "target", "assay_id", "split", "objective"):
+            if not isinstance(entry[field], str) or not entry[field].strip():
+                _fail(entry_source, f"{field} must be a non-empty string")
+        if entry["target"] not in {"function", "stability"}:
+            _fail(entry_source, f"target must be 'function' or 'stability', got {entry['target']!r}")
+        if entry["split"] not in allowed_splits:
+            _fail(entry_source, f"split must be one of {sorted(allowed_splits)}, got {entry['split']!r}")
+        if entry["objective"] not in {"maximize", "minimize"}:
+            _fail(entry_source, f"objective must be 'maximize' or 'minimize', got {entry['objective']!r}")
+        key = (entry["protein_id"], entry["target"], entry["assay_id"])
+        if key in seen:
+            _fail(entry_source, f"duplicate protein/target/assay assignment {key}")
+        seen.add(key)
 
 
 def _number(value: object, name: str, source: str) -> float:
@@ -115,6 +144,12 @@ def validate_config(raw: object, *, source: str = "<mapping>") -> dict[str, Any]
     if float(prior["tau_A"]) >= float(prior["tau_R"]):
         _fail(source, "default_prior.tau_A must be smaller than default_prior.tau_R")
 
+    proteins = config["proteins"]
+    if not isinstance(proteins, dict):
+        _fail(source, "proteins must be a mapping")
+    _keys(proteins, _PROTEINS_KEYS, _PROTEINS_KEYS, f"{source}.proteins")
+    _validate_protein_entries(proteins["benchmark"], "benchmark", source, {"dev", "test"})
+    _validate_protein_entries(proteins["case_studies"], "case_studies", source, {"demo_only"})
 
     return config
 
