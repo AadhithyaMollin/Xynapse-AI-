@@ -133,3 +133,7 @@
 - Completed the registered dev grid in parallel with per-block checkpoints and froze the dev-selected parameters in `reports/loop/frozen_loop_params.json`; the full grid results are in `reports/loop/dev_tuning.json`.
 - Completed the preregistered full held-out evaluation once using the committed dev freeze. The REAL results, provenance, per-assay coverage, and primary EF comparisons are in `reports/loop/aggregated.json`; its cross-assay inference fields are marked descriptive only. No synthetic result is included in these outputs.
 - Verified serial/parallel parity before evaluation, checkpoint resume validation, and real dev-only causality under unqueried-label permutations. Full loop tests pass; the legacy data-table, leakage, and claims audits remain at their documented Phase 0 baseline. Predictions are computational hypotheses, not experimental findings.
+
+### Lab Loop Phase 8 — resumable CLI
+- Added a real-pool-only CLI for initialization, proposals, result ingestion, status, and state export. Session files validate their own checksum, config hash, candidate fingerprint, and pool provenance before use; `--results` supports bringing an assay CSV into a new session.
+- CLI/API batch parity, full CLI init-to-ingest-to-next-proposal round trip, resume determinism, pool/config/state integrity failures, and bad-wild-type reporting pass in focused tests. Usage is documented in `docs/loop/CLI.md`.
