@@ -1,6 +1,7 @@
 numpy
 pandas
-scipy
+# Keep the preregistered Wilcoxon runtime aligned with requirements.lock.
+scipy==1.15.3
 scikit-learn
 lightgbm
 torch
