@@ -59,6 +59,7 @@ from xynapse.loop.state import (
 
 LOGGER = logging.getLogger(__name__)
 DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
+MOCK_FIRST_ROUND_ACCESSIONS = frozenset({"Q9H3D4", "O15350"})
 
 
 class LabLoopPageError(ValueError):
@@ -699,31 +700,33 @@ def _render_live_demo(
             st.plotly_chart(figure, width="stretch")
 
 
-def _render_accession_prediction_panel(project_root: Path, accession: str | None) -> str | None:
+def _render_accession_prediction_panel(
+    project_root: Path, accession: str | None
+) -> tuple[str | None, pd.DataFrame | None]:
     if accession is None:
         st.info("Enter a UniProt accession on the Choose protein page to view this workspace.")
-        return None
+        return None, None
     accession = accession.strip().upper()
     if not re.fullmatch(r"[A-Z0-9]{6,10}", accession):
         st.error("Enter a UniProt accession using 6–10 uppercase letters and digits.")
-        return None
+        return None, None
 
     try:
         frame, source_path, is_demo = _load_accession_predictions(project_root, accession)
     except LabLoopPageError as exc:
         st.error(str(exc))
-        return accession
+        return accession, None
     if is_demo:
         st.caption("DEMO - NOT REAL")
     st.caption(f"Prediction table: {source_path}")
 
     if "position" not in frame or frame["position"].dropna().empty:
         st.caption(f"No mutation positions are available for {accession}.")
-        return accession
+        return accession, frame
     missing_keys = {"wt", "mut"} - set(frame.columns)
     if missing_keys:
         st.caption(f"Mutation keys are unavailable for {accession}: {', '.join(sorted(missing_keys))}.")
-        return accession
+        return accession, frame
     max_position = int(frame["position"].max())
     default_range = (1, min(100, max_position))
     range_key = f"lab_loop_position_range_{accession}"
@@ -800,7 +803,81 @@ def _render_accession_prediction_panel(project_root: Path, accession: str | None
                 st.caption(f"3D structure unavailable: {exc}")
     else:
         st.caption(f"3D structure unavailable for {accession}.")
-    return accession
+    return accession, frame
+
+
+def _build_synthetic_first_round(
+    predictions: pd.DataFrame, accession: str, *, batch_size: int = 5
+) -> pd.DataFrame:
+    """Build deterministic UI-only placeholders; never use them as assay labels."""
+    if accession not in MOCK_FIRST_ROUND_ACCESSIONS:
+        raise ValueError(f"No synthetic first-round demo is configured for {accession}")
+    required = {"position", "wt", "mut", "p_impact"}
+    missing = required - set(predictions.columns)
+    if missing:
+        missing_columns = ", ".join(sorted(missing))
+        raise ValueError(
+            "Cannot build mock candidates; prediction columns are missing: "
+            f"{missing_columns}"
+        )
+    if batch_size < 1:
+        raise ValueError("Mock batch size must be at least one")
+
+    candidates = predictions.loc[:, ["position", "wt", "mut", "p_impact"]].copy()
+    candidates["position"] = pd.to_numeric(candidates["position"], errors="coerce")
+    candidates["p_impact"] = pd.to_numeric(candidates["p_impact"], errors="coerce")
+    candidates = candidates.dropna(subset=["position", "wt", "mut", "p_impact"])
+    candidates = candidates.loc[candidates["wt"].astype(str) != candidates["mut"].astype(str)]
+    candidates = candidates.drop_duplicates(["position", "wt", "mut"])
+    candidates["_distance_from_midpoint"] = (candidates["p_impact"] - 0.5).abs()
+    candidates = candidates.sort_values(
+        ["_distance_from_midpoint", "position", "wt", "mut"], kind="mergesort"
+    ).head(batch_size)
+    if candidates.empty:
+        raise ValueError(f"No valid mutation candidates are available for {accession}")
+
+    mutations = [
+        f"{row.wt}{int(row.position)}{row.mut}"
+        for row in candidates.itertuples(index=False)
+    ]
+    mock_scores = [
+        round(
+            int(
+                hashlib.sha256(f"{accession}:{mutation}".encode("utf-8")).hexdigest()[:8],
+                16,
+            ) / 0xFFFFFFFF,
+            3,
+        )
+        for mutation in mutations
+    ]
+    return pd.DataFrame({
+        "Mutation": mutations,
+        "Model p_impact (prediction)": candidates["p_impact"].to_numpy(),
+        "Mock score (synthetic, not measured)": mock_scores,
+    })
+
+
+def _render_synthetic_first_round(
+    accession: str, predictions: pd.DataFrame
+) -> None:
+    st.subheader("Synthetic first-round demo")
+    st.caption("DEMO - NOT REAL")
+    st.caption(
+        "Candidates use model predictions; mock scores are generated placeholders, "
+        "not measured DMS values. This demo is not saved to the real dataset."
+    )
+    state_key = f"lab_loop_synthetic_round_one_{accession}"
+    if st.button("Run mock first round", key=f"lab_loop_synthetic_run_{accession}"):
+        try:
+            batch = _build_synthetic_first_round(predictions, accession)
+        except ValueError as exc:
+            st.error(str(exc))
+        else:
+            st.session_state[state_key] = batch.to_dict("records")
+    round_one = st.session_state.get(state_key)
+    if isinstance(round_one, list):
+        st.caption("Round 1 · synthetic illustration only")
+        st.dataframe(pd.DataFrame(round_one), width="stretch", hide_index=True)
 
 
 def render_lab_loop(
@@ -817,13 +894,16 @@ def render_lab_loop(
 
 
 def _render_lab_loop_content(project_root: Path, selected_accession: str | None) -> None:
-    accession = _render_accession_prediction_panel(project_root, selected_accession)
-    if accession is None:
+    accession, predictions = _render_accession_prediction_panel(project_root, selected_accession)
+    if accession is None or predictions is None:
         return
     try:
         inventory = _inventory(project_root)
         data_root = _data_root(project_root, inventory)
     except LabLoopPageError as exc:
+        if accession in MOCK_FIRST_ROUND_ACCESSIONS:
+            _render_synthetic_first_round(accession, predictions)
+            return
         st.error(str(exc))
         _render_benchmark_panel(project_root, "stability")
         return
@@ -836,6 +916,8 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
     protein_id = accession
     if protein_id not in protein_registry:
         st.caption(f"No verified assay-backed Lab Loop is available for {protein_id}.")
+        if accession in MOCK_FIRST_ROUND_ACCESSIONS:
+            _render_synthetic_first_round(accession, predictions)
         return
     protein_record = protein_registry[protein_id]
     if protein_record["error"]:
