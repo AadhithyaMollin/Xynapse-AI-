@@ -152,13 +152,6 @@ def _prepare_pipeline_assets(project_root: Path, model_dir: Path) -> None:
             raise LabLoopPageError(f"pipeline reference features are missing: {source_features}")
         target_features.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source_features, target_features)
-    source_proteins = project_root / "processed/proteins.parquet"
-    target_proteins = project_root / "data/processed/proteins.parquet"
-    if not target_proteins.is_file() and source_proteins.is_file():
-        target_proteins.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source_proteins, target_proteins)
-
-
 def _load_accession_predictions(
     project_root: Path, accession: str
 ) -> tuple[pd.DataFrame, Path, bool]:
