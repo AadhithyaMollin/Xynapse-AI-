@@ -1,0 +1,133 @@
+schema_version: 1
+seed_base: 20261129
+batch_size: 12
+rounds: 6
+top_q: 0.1
+min_labels_for_posterior_update: 4
+direction_resolve_p: 0.95
+em:
+  max_iter: 1000
+  tol: 1.0e-06
+loo_min_labels: 8
+inflation_clip:
+- 0.5
+- 4.0
+interval_nominal: 0.8
+reliability_bins: 10
+strategy_defaults:
+  ts_scale: 1.0
+  ell: 2
+  position_cap: none
+  prior_tempering: 1.0
+  ucb_beta: 1.0
+  no_meta_tau_P: 1.0
+assays:
+  stability:
+    1GB4.pdb_A27K: D
+    1LP1.pdb: D
+    1QCV.pdb: C
+    1W4E.pdb: C
+    2B88.pdb_pross4: D
+    2EXD.pdb_V23S: C
+    2EXD.pdb_V54A: C
+    2K57.pdb: C
+    2KZJ.pdb: D
+    2LUM.pdb: D
+    2M5A.pdb: D
+    2M5A.pdb_pross9: D
+    2MI6.pdb: C
+    2MKX.pdb: C
+    2MLB.pdb_I5K: C
+    2N35.pdb_V39D: C
+    2PDD.pdb: C
+    2PFU.pdb: C
+    2PTL.pdb_L38S: D
+    2ZW1.pdb_Y34A: D
+    3ZGK.pdb: C
+    4HCK.pdb: C
+    5KPH.pdb: D
+    5VWE.pdb: C
+    EA|run1_0153_0005.pdb: C
+    EA|run3_0525_0006.pdb: C
+    EA|run3_1140_0005.pdb: C
+    EEHEE_rd3_0809.pdb: C
+    EHEE_rd2_0251.pdb: C
+    EHEE_rd4_0840.pdb: D
+    GG|run3_0687_0004.pdb: C
+    HEEH_KT_rd6_0015.pdb: D
+    HEEH_KT_rd6_0403.pdb: C
+    HEEH_KT_rd6_0595.pdb: C
+    HEEH_KT_rd6_1930.pdb: C
+    HEEH_KT_rd6_2371.pdb: D
+    HEEH_KT_rd6_2853.pdb: D
+    HEEH_KT_rd6_3636.pdb: C
+    HEEH_rd3_0055.pdb: C
+    HHH_rd1_0244.pdb: C
+    HHH_rd4_0017.pdb: D
+    HHH_rd4_0019.pdb: D
+    HHH_rd4_0122.pdb: D
+    XX|run6_1081_0004.pdb: D
+    r11_541_TrROS_Hall.pdb: C
+    r15_464_TrROS_Hall.pdb: D
+    r3_211_TrROS_Hall.pdb: C
+    r6_859_TrROS_Hall.pdb: C
+    r6_869_TrROS_Hall.pdb: C
+    r9_340_TrROS_Hall.pdb: C
+    v2_2LLW.pdb: D
+    v2_6CQ7.pdb: C
+  function:
+    A0A1I9GEU1_NEIME_Kennouche_2019: C
+    ADRB2_HUMAN_Jones_2020: C
+    AICDA_HUMAN_Gajula_2014_3cycles: D
+    B2L11_HUMAN_Dutta_2010_binding-Mcl-1: D
+    CALM1_HUMAN_Weile_2017: C
+    CASP3_HUMAN_Roychowdhury_2020: C
+    CCDB_ECOLI_Tripathi_2016: C
+    DYR_ECOLI_Nguyen_2023: D
+    F7YBW8_MESOW_Ding_2023: C
+    GCN4_YEAST_Staller_2018: C
+    KCNJ2_MOUSE_Coyote-Maestas_2022_function: C
+    KKA2_KLEPN_Melnikov_2014: D
+    MET_HUMAN_Estevam_2023: D
+    MK01_HUMAN_Brenan_2016: C
+    OTC_HUMAN_Lo_2023: C
+    P84126_THETH_Chan_2017: C
+    PAI1_HUMAN_Huttinger_2021: C
+    PHOT_CHLRE_Chen_2023: D
+    PRKN_HUMAN_Clausen_2023: C
+    Q6WV12_9MAXI_Somermeyer_2022: C
+    RASK_HUMAN_Weng_2022_binding-DARPin_K55: C
+    REV_HV1H2_Fernandes_2016: C
+    RPC1_LAMBD_Li_2019_high-expression: C
+    SERC_HUMAN_Xie_2023: C
+    TADBP_HUMAN_Bolognesi_2019: D
+    TRPC_THEMA_Chan_2017: C
+evaluation:
+  n_seeds_dev: 10
+  n_seeds_confirm: 10
+  dev_config_count: 10
+  conditions:
+  - as_is
+  - sign_flipped
+  primary_metric: NEF@B
+  B: 72
+  bootstrap_resamples: 2000
+  bootstrap_seed: 20261129
+  primary_alpha: 0.05
+  dev_grid:
+    ts_scale:
+    - 0.7
+    - 1.0
+    - 1.4
+    ell:
+    - 0
+    - 2
+    - 5
+    position_cap:
+    - none
+    - 3
+    - 6
+    prior_tempering:
+    - 1.0
+    - 0.5
+    - 0.25

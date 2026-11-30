@@ -1,0 +1,58 @@
+{
+  "assay_id": "2KVV.pdb",
+  "checkpoint_schema": 1,
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "75c318a3dd2068e4b3420c4756e1b6d6b0fb18dd13230e764d388f3ced3db4b9",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "ae1ccb6a5f8d6517efc47dfbb40e881237b142215e06652911475e5950e1fdc4",
+    "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "2KVV.pdb"
+  ],
+  "parameters": {
+    "explore_frac": 0.0,
+    "max_per_position": 3,
+    "ucb_beta": 0.5
+  },
+  "residual_file": "calibration__stability__2KVV.pdb-387cbe3a3813.zlib",
+  "residual_file_bytes": 1346956,
+  "residual_file_sha256": "35507e2b1af6568edf08bdbb54a503ebcb9d2349a851897ebd6e6d73057df2dc",
+  "seeds": [
+    20261129,
+    20261130,
+    20261131,
+    20261132,
+    20261133,
+    20261134,
+    20261135,
+    20261136,
+    20261137,
+    20261138,
+    20261139,
+    20261140,
+    20261141,
+    20261142,
+    20261143,
+    20261144,
+    20261145,
+    20261146,
+    20261147,
+    20261148,
+    20261149,
+    20261150,
+    20261151,
+    20261152,
+    20261153,
+    20261154,
+    20261155,
+    20261156,
+    20261157,
+    20261158
+  ],
+  "split": "dev",
+  "standardized_residual_count": 177300,
+  "target": "stability"
+}

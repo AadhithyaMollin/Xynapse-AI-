@@ -1,0 +1,1053 @@
+{
+  "candidate_annotation_files": [
+    "TP63_BIO2_annotations.parquet",
+    "TP73_BIO2_annotations.parquet"
+  ],
+  "candidate_label_files": [],
+  "candidate_pools": {
+    "TP63": {
+      "all_positions_have_expected_single_substitution_count": true,
+      "columns_match_repo_map": true,
+      "expected_single_substitution_rows": 12920,
+      "mutation_keys_unique": true,
+      "mutations_per_position": 19,
+      "path": "TP63_features_tier1.parquet",
+      "position_max": 680,
+      "position_min": 1,
+      "positions": 680,
+      "positions_contiguous_from_one": true,
+      "provenance_verdict": "unverified-by-source",
+      "row_count_matches_expected_single_substitution_coverage": true,
+      "rows": 12920,
+      "scoring_context_limit": 1022,
+      "sequence_fits_scoring_context": true,
+      "sha256": "9949bb21f1d229a32d8ae699bb48287347135d753f9e2c557de224abd62a1d93",
+      "wt_match_rate": 1.0,
+      "wt_mismatch_rows": []
+    },
+    "TP73": {
+      "all_positions_have_expected_single_substitution_count": true,
+      "columns_match_repo_map": true,
+      "expected_single_substitution_rows": 12084,
+      "mutation_keys_unique": true,
+      "mutations_per_position": 19,
+      "path": "TP73_features_tier1.parquet",
+      "position_max": 636,
+      "position_min": 1,
+      "positions": 636,
+      "positions_contiguous_from_one": true,
+      "provenance_verdict": "unverified-by-source",
+      "row_count_matches_expected_single_substitution_coverage": true,
+      "rows": 12084,
+      "scoring_context_limit": 1022,
+      "sequence_fits_scoring_context": true,
+      "sha256": "2ec91ce3e48969caaf67c2533acb6c1603bf3acfb662362b0b44cd0f3af807fa",
+      "wt_match_rate": 1.0,
+      "wt_mismatch_rows": []
+    }
+  },
+  "candidate_sequences": {
+    "TP63": {
+      "accession_as_supplied": "Q9H3D4",
+      "canonical_amino_acids_only": true,
+      "matching_fasta_records": [
+        {
+          "matches_metadata_sequence": true,
+          "path": "TP63_MSA.fasta",
+          "sequence_sha256": "33a4133f272286d3fc59b4d999c7943ec17ba28ad5e150c7e3383b30b3d5d6ee",
+          "ungapped_length": 680
+        },
+        {
+          "matches_metadata_sequence": true,
+          "path": "TP63_homologues.fasta",
+          "sequence_sha256": "33a4133f272286d3fc59b4d999c7943ec17ba28ad5e150c7e3383b30b3d5d6ee",
+          "ungapped_length": 680
+        }
+      ],
+      "metadata_length_matches_sequence": true,
+      "protein_id": "TP63",
+      "sanity_tripwire_is_provenance": false,
+      "sanity_tripwire_length": 680,
+      "sanity_tripwire_matches": true,
+      "sequence_length": 680,
+      "sequence_provenance": "unverified-by-source",
+      "sequence_sha256": "33a4133f272286d3fc59b4d999c7943ec17ba28ad5e150c7e3383b30b3d5d6ee"
+    },
+    "TP73": {
+      "accession_as_supplied": "O15350",
+      "canonical_amino_acids_only": true,
+      "matching_fasta_records": [
+        {
+          "matches_metadata_sequence": true,
+          "path": "TP73_MSA.fasta",
+          "sequence_sha256": "e43ef0aa3535a302013d2a254bc8731ba64448e41d95037375726b8111dc10de",
+          "ungapped_length": 636
+        },
+        {
+          "matches_metadata_sequence": true,
+          "path": "TP73_homologues.fasta",
+          "sequence_sha256": "e43ef0aa3535a302013d2a254bc8731ba64448e41d95037375726b8111dc10de",
+          "ungapped_length": 636
+        }
+      ],
+      "metadata_length_matches_sequence": true,
+      "protein_id": "TP73",
+      "sanity_tripwire_is_provenance": false,
+      "sanity_tripwire_length": 636,
+      "sanity_tripwire_matches": true,
+      "sequence_length": 636,
+      "sequence_provenance": "unverified-by-source",
+      "sequence_sha256": "e43ef0aa3535a302013d2a254bc8731ba64448e41d95037375726b8111dc10de"
+    }
+  },
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "TP63_BIO1_BIO2_FINAL.parquet": "fa8fd94ac7c81ffd22fbd769ed984d6bbe0f50309a0f319cf61f8d616fa5553f",
+    "TP63_BIO2_annotations.parquet": "dc99f8c101c2b397372288597f3bfd65c94233660781e0c8c1f186e9906729e6",
+    "TP63_BIO2_positions.parquet": "17533a2940bb9c1cf85279cdc4a7d207eacc7eaa111cc399418155c9e8ca21f9",
+    "TP63_MSA.fasta": "16beaa9c01de71fadb3b8ed1df10699af5dd65a81b550f4133fb731a73d5841a",
+    "TP63_TP73_prediction_summary.json": "3e43cbc0b2b2631514d68eee0d4ba289282b2f37fbd57f9392d237c823f3b269",
+    "TP63_features_tier1.parquet": "9949bb21f1d229a32d8ae699bb48287347135d753f9e2c557de224abd62a1d93",
+    "TP63_homologues.fasta": "2f733eebafa2acc11e5f7065f5cc60f79a5be7f43cef6c25fa9dbe17c24a168b",
+    "TP63_mut_esm.parquet": "515531dcdeb9aaf7c80913a6b1769f3e38b1df4dddd0026eabd4c0fae37d3d76",
+    "TP63_mut_features.parquet": "6d296a859e1ea9ddfcdbcb2e983cb0b9dd393ebe396bad129356b28a20eff229",
+    "TP63_mutations.parquet": "4b614e691df13156741158f5b6bedf7488e84dd82f388701e7b79eb1b7f60ba7",
+    "TP63_nan_report.csv": "d0dba8c31d144320c605b9e79f4fdde2bf4c275b8ea7ee2a707ef7ab2b3ceedc",
+    "TP63_pos_evolution.parquet": "72bc853bbfdf797cbc9b00ef85e4c1a861b936e95e5f33db3b040d9f75e774e8",
+    "TP63_pos_structure.parquet": "547613c2967ce1f08d4f6366a40a4e338dbfdbf97c986c232a7f4e33170ea729",
+    "TP63_predictions.parquet": "8a45101bfbe4be8618c3d38de1a21e265754df306b8f851970266d2157ff8250",
+    "TP63_protein_metadata.parquet": "92fa21366d74eedaaac8162ac8861adb36d6426aaf84b0013dcb123ff9b495d3",
+    "TP73_BIO1_BIO2_FINAL.parquet": "2205627f70971598a047bc5809c4544506ea132a31c4ea03d4930bb3bbb792d6",
+    "TP73_BIO2_annotations.parquet": "8ebbb6309956e13e879ed9f6fd19270c1e7a2891c31f9f7c908f0245cd898d52",
+    "TP73_BIO2_positions.parquet": "fdf443ad0f0a192a46ea010ba9eddb71017faf6759905b56d8b15dfa1003fd6f",
+    "TP73_MSA.fasta": "b3b129e56f4f1ca75b4da35938c0d6a0d2fae0800ce01a7f986c419f8d5f0086",
+    "TP73_features_tier1.parquet": "2ec91ce3e48969caaf67c2533acb6c1603bf3acfb662362b0b44cd0f3af807fa",
+    "TP73_homologues.fasta": "748f999218953cdf7a5a25f46c0343e858e56895e8c7cc9051dccd674c471b26",
+    "TP73_mut_esm.parquet": "7406eb359a969fab904ac6dca03adf1e39d7e2598e5e7fa2cbe80b430df000c5",
+    "TP73_mut_features.parquet": "eb4fbfe652d74da4b41ad53de09360615f40ff6ce14b1459aabf1afbcac615a4",
+    "TP73_mutations.parquet": "1c17623df3b6576ccf87741367d8fe724a9bbc1cc1afacc98389b61ffb94d5ac",
+    "TP73_nan_report.csv": "a5674d3989ef57225fb3dd6d443f42d5c29852aa74eea2c8898bd7cac5284d3b",
+    "TP73_pos_evolution.parquet": "f62162fff8bd999c1177adc825b07fdc45f4f2ecec41926168ad00e5fb4a56ca",
+    "TP73_pos_structure.parquet": "34e3d5cd9924ed75f917a74c79c1ddac52d0acc65d5b588a47f435cd5ebd9abf",
+    "TP73_predictions.parquet": "d69d0b396f3e0fc760a08d9ba2370a4761d7546e221766269914fd089d0557a7",
+    "TP73_protein_metadata.parquet": "abd6e728ee9e820c878b93257a28461ef547a94b6d80c21970e710f99d0e1ea8",
+    "integration_summary.json": "42606fe8fc5b0d034ff480bed9652ed084691554e0c936e47086621487266da4",
+    "relaxed/TP63_hydrogenated.pdb": "2875a90615677e76736718e9516d71ba957fe67e8a65ae1bf6450597d015befe",
+    "relaxed/TP63_prepared.pdb": "fb04719e648cad698dc4514643571f4bef32d70866982c134087c7abd0041fdd",
+    "relaxed/TP73_hydrogenated.pdb": "c302c8acdd691bd6d723fe1c2cd5cbfd58c4601d6264ef8a5289e25c11ecc72b",
+    "relaxed/TP73_prepared.pdb": "3cdecf27cb4090245c4cff428947de3f76f87d6fdad70f6e6bedae011dc677ef"
+  },
+  "dataset_ids": [
+    "TP63_TP73_RELEASE:TP63_BIO1_BIO2_FINAL.parquet",
+    "TP63_TP73_RELEASE:TP63_BIO2_annotations.parquet",
+    "TP63_TP73_RELEASE:TP63_BIO2_positions.parquet",
+    "TP63_TP73_RELEASE:TP63_MSA.fasta",
+    "TP63_TP73_RELEASE:TP63_TP73_prediction_summary.json",
+    "TP63_TP73_RELEASE:TP63_features_tier1.parquet",
+    "TP63_TP73_RELEASE:TP63_homologues.fasta",
+    "TP63_TP73_RELEASE:TP63_mut_esm.parquet",
+    "TP63_TP73_RELEASE:TP63_mut_features.parquet",
+    "TP63_TP73_RELEASE:TP63_mutations.parquet",
+    "TP63_TP73_RELEASE:TP63_nan_report.csv",
+    "TP63_TP73_RELEASE:TP63_pos_evolution.parquet",
+    "TP63_TP73_RELEASE:TP63_pos_structure.parquet",
+    "TP63_TP73_RELEASE:TP63_predictions.parquet",
+    "TP63_TP73_RELEASE:TP63_protein_metadata.parquet",
+    "TP63_TP73_RELEASE:TP73_BIO1_BIO2_FINAL.parquet",
+    "TP63_TP73_RELEASE:TP73_BIO2_annotations.parquet",
+    "TP63_TP73_RELEASE:TP73_BIO2_positions.parquet",
+    "TP63_TP73_RELEASE:TP73_MSA.fasta",
+    "TP63_TP73_RELEASE:TP73_features_tier1.parquet",
+    "TP63_TP73_RELEASE:TP73_homologues.fasta",
+    "TP63_TP73_RELEASE:TP73_mut_esm.parquet",
+    "TP63_TP73_RELEASE:TP73_mut_features.parquet",
+    "TP63_TP73_RELEASE:TP73_mutations.parquet",
+    "TP63_TP73_RELEASE:TP73_nan_report.csv",
+    "TP63_TP73_RELEASE:TP73_pos_evolution.parquet",
+    "TP63_TP73_RELEASE:TP73_pos_structure.parquet",
+    "TP63_TP73_RELEASE:TP73_predictions.parquet",
+    "TP63_TP73_RELEASE:TP73_protein_metadata.parquet",
+    "TP63_TP73_RELEASE:integration_summary.json",
+    "TP63_TP73_RELEASE:relaxed/TP63_hydrogenated.pdb",
+    "TP63_TP73_RELEASE:relaxed/TP63_prepared.pdb",
+    "TP63_TP73_RELEASE:relaxed/TP73_hydrogenated.pdb",
+    "TP63_TP73_RELEASE:relaxed/TP73_prepared.pdb"
+  ],
+  "file_count": 34,
+  "files": [
+    {
+      "bytes": 243240,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "low_plddt_50",
+        "low_plddt_70",
+        "low_evolution_confidence"
+      ],
+      "mtime_utc": "2026-11-29T05:22:56+00:00",
+      "path": "TP63_BIO1_BIO2_FINAL.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "fa8fd94ac7c81ffd22fbd769ed984d6bbe0f50309a0f319cf61f8d616fa5553f"
+    },
+    {
+      "bytes": 5261,
+      "classification": "annotation_metadata",
+      "columns": [
+        "protein_id",
+        "position",
+        "annotation_type",
+        "annotation"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP63_BIO2_annotations.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 462,
+      "sha256": "dc99f8c101c2b397372288597f3bfd65c94233660781e0c8c1f186e9906729e6"
+    },
+    {
+      "bytes": 29712,
+      "classification": "position_feature_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "low_plddt_50",
+        "low_plddt_70",
+        "low_evolution_confidence"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP63_BIO2_positions.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 680,
+      "sha256": "17533a2940bb9c1cf85279cdc4a7d207eacc7eaa111cc399418155c9e8ca21f9"
+    },
+    {
+      "bytes": 2166,
+      "classification": "sequence",
+      "mtime_utc": "2026-11-29T04:47:24+00:00",
+      "path": "TP63_MSA.fasta",
+      "provenance_verdict": "unverified-by-source",
+      "record_count": 3,
+      "records": [
+        {
+          "accession_token": "Q9H3D4",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9H3D4|Homo sapiens (Human)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "33a4133f272286d3fc59b4d999c7943ec17ba28ad5e150c7e3383b30b3d5d6ee"
+        },
+        {
+          "accession_token": "O88898",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "O88898|Mus musculus (Mouse)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "1686ba8257efb0b62a6fe8d1dd7c965f889c20a12442e8f907d02d14a3f946ee"
+        },
+        {
+          "accession_token": "Q9JJP6",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9JJP6|Rattus norvegicus (Rat)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "57c7d3d81bddeb87536b86a4d91e8ccc0c07bff25e64b15a80bab5f659a98f9e"
+        }
+      ],
+      "sha256": "16beaa9c01de71fadb3b8ed1df10699af5dd65a81b550f4133fb731a73d5841a"
+    },
+    {
+      "bytes": 2111,
+      "classification": "prediction_pipeline_summary",
+      "mtime_utc": "2026-11-29T05:31:44+00:00",
+      "path": "TP63_TP73_prediction_summary.json",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "3e43cbc0b2b2631514d68eee0d4ba289282b2f37fbd57f9392d237c823f3b269",
+      "top_level_keys": [
+        "runtime_sklearn_version",
+        "model_sklearn_training_version",
+        "compatibility_warning",
+        "separate_logistic_artifact_used",
+        "full_frozen_inventory_verified",
+        "results",
+        "disclaimer"
+      ],
+      "top_level_shapes": {
+        "compatibility_warning": {
+          "length": 91,
+          "type": "str"
+        },
+        "disclaimer": {
+          "length": 68,
+          "type": "str"
+        },
+        "full_frozen_inventory_verified": {
+          "length": null,
+          "type": "bool"
+        },
+        "model_sklearn_training_version": {
+          "length": 5,
+          "type": "str"
+        },
+        "results": {
+          "length": 2,
+          "type": "dict"
+        },
+        "runtime_sklearn_version": {
+          "length": 5,
+          "type": "str"
+        },
+        "separate_logistic_artifact_used": {
+          "length": null,
+          "type": "bool"
+        }
+      }
+    },
+    {
+      "bytes": 253647,
+      "classification": "tier1_pool_candidate",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "blosum62",
+        "d_hydropathy",
+        "d_volume",
+        "d_charge",
+        "esm_pos_mean_llr",
+        "esm_pos_min_llr",
+        "rel_position"
+      ],
+      "mtime_utc": "2026-11-29T05:31:38+00:00",
+      "path": "TP63_features_tier1.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "9949bb21f1d229a32d8ae699bb48287347135d753f9e2c557de224abd62a1d93"
+    },
+    {
+      "bytes": 2133,
+      "classification": "sequence",
+      "mtime_utc": "2026-11-29T04:47:24+00:00",
+      "path": "TP63_homologues.fasta",
+      "provenance_verdict": "unverified-by-source",
+      "record_count": 3,
+      "records": [
+        {
+          "accession_token": "Q9H3D4",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9H3D4|Homo sapiens (Human)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "33a4133f272286d3fc59b4d999c7943ec17ba28ad5e150c7e3383b30b3d5d6ee"
+        },
+        {
+          "accession_token": "O88898",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "O88898|Mus musculus (Mouse)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "1686ba8257efb0b62a6fe8d1dd7c965f889c20a12442e8f907d02d14a3f946ee"
+        },
+        {
+          "accession_token": "Q9JJP6",
+          "aligned_length": 680,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9JJP6|Rattus norvegicus (Rat)",
+          "sequence_length_without_gaps": 680,
+          "sequence_sha256_without_gaps": "57c7d3d81bddeb87536b86a4d91e8ccc0c07bff25e64b15a80bab5f659a98f9e"
+        }
+      ],
+      "sha256": "2f733eebafa2acc11e5f7065f5cc60f79a5be7f43cef6c25fa9dbe17c24a168b"
+    },
+    {
+      "bytes": 215718,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp"
+      ],
+      "mtime_utc": "2026-11-29T05:06:38+00:00",
+      "path": "TP63_mut_esm.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "515531dcdeb9aaf7c80913a6b1769f3e38b1df4dddd0026eabd4c0fae37d3d76"
+    },
+    {
+      "bytes": 263842,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "is_active_site",
+        "is_binding_site",
+        "is_metal",
+        "is_dna_binding",
+        "is_disulfide",
+        "is_interface",
+        "dist_to_nearest_site",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "msa_logodds",
+        "blosum62",
+        "d_hydropathy",
+        "d_volume",
+        "d_charge"
+      ],
+      "mtime_utc": "2026-11-29T05:22:58+00:00",
+      "path": "TP63_mut_features.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "6d296a859e1ea9ddfcdbcb2e983cb0b9dd393ebe396bad129356b28a20eff229"
+    },
+    {
+      "bytes": 11185,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP63_mutations.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "4b614e691df13156741158f5b6bedf7488e84dd82f388701e7b79eb1b7f60ba7"
+    },
+    {
+      "bytes": 777,
+      "classification": "quality_report",
+      "columns": [
+        "column",
+        "n_missing",
+        "pct_missing",
+        "dtype"
+      ],
+      "mtime_utc": "2026-11-29T05:22:58+00:00",
+      "path": "TP63_nan_report.csv",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 29,
+      "sha256": "d0dba8c31d144320c605b9e79f4fdde2bf4c275b8ea7ee2a707ef7ab2b3ceedc"
+    },
+    {
+      "bytes": 7866,
+      "classification": "other_table",
+      "columns": [
+        "protein_id",
+        "alignment_position",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff"
+      ],
+      "mtime_utc": "2026-11-29T04:47:26+00:00",
+      "path": "TP63_pos_evolution.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 680,
+      "sha256": "72bc853bbfdf797cbc9b00ef85e4c1a861b936e95e5f33db3b040d9f75e774e8"
+    },
+    {
+      "bytes": 25598,
+      "classification": "position_feature_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt"
+      ],
+      "mtime_utc": "2026-11-29T04:47:38+00:00",
+      "path": "TP63_pos_structure.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 680,
+      "sha256": "547613c2967ce1f08d4f6366a40a4e338dbfdbf97c986c232a7f4e33170ea729"
+    },
+    {
+      "bytes": 654543,
+      "classification": "prediction_table_candidate",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "ddg_pred",
+        "p_impact",
+        "rank_class",
+        "mechanism_flags",
+        "evidence_text",
+        "confidence",
+        "ddg_confidence",
+        "tier",
+        "esm_model"
+      ],
+      "mtime_utc": "2026-11-29T05:31:42+00:00",
+      "path": "TP63_predictions.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12920,
+      "sha256": "8a45101bfbe4be8618c3d38de1a21e265754df306b8f851970266d2157ff8250"
+    },
+    {
+      "bytes": 7382,
+      "classification": "protein_sequence_metadata",
+      "columns": [
+        "protein_id",
+        "uniprot_id",
+        "sequence",
+        "length",
+        "structure_source",
+        "mean_plddt"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP63_protein_metadata.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 1,
+      "sha256": "92fa21366d74eedaaac8162ac8861adb36d6426aaf84b0013dcb123ff9b495d3"
+    },
+    {
+      "bytes": 228773,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "low_plddt_50",
+        "low_plddt_70",
+        "low_evolution_confidence"
+      ],
+      "mtime_utc": "2026-11-29T05:22:56+00:00",
+      "path": "TP73_BIO1_BIO2_FINAL.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "2205627f70971598a047bc5809c4544506ea132a31c4ea03d4930bb3bbb792d6"
+    },
+    {
+      "bytes": 5136,
+      "classification": "annotation_metadata",
+      "columns": [
+        "protein_id",
+        "position",
+        "annotation_type",
+        "annotation"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP73_BIO2_annotations.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 435,
+      "sha256": "8ebbb6309956e13e879ed9f6fd19270c1e7a2891c31f9f7c908f0245cd898d52"
+    },
+    {
+      "bytes": 28408,
+      "classification": "position_feature_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "low_plddt_50",
+        "low_plddt_70",
+        "low_evolution_confidence"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP73_BIO2_positions.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 636,
+      "sha256": "fdf443ad0f0a192a46ea010ba9eddb71017faf6759905b56d8b15dfa1003fd6f"
+    },
+    {
+      "bytes": 2086,
+      "classification": "sequence",
+      "mtime_utc": "2026-11-29T04:47:24+00:00",
+      "path": "TP73_MSA.fasta",
+      "provenance_verdict": "unverified-by-source",
+      "record_count": 3,
+      "records": [
+        {
+          "accession_token": "O15350",
+          "aligned_length": 642,
+          "canonical_without_gaps": true,
+          "gap_count": 6,
+          "header": "O15350|Homo sapiens (Human)",
+          "sequence_length_without_gaps": 636,
+          "sequence_sha256_without_gaps": "e43ef0aa3535a302013d2a254bc8731ba64448e41d95037375726b8111dc10de"
+        },
+        {
+          "accession_token": "Q9JJP2",
+          "aligned_length": 642,
+          "canonical_without_gaps": true,
+          "gap_count": 11,
+          "header": "Q9JJP2|Mus musculus (Mouse)",
+          "sequence_length_without_gaps": 631,
+          "sequence_sha256_without_gaps": "44f705adc68b881db9d219b4e2880a37d871001a58b3e60ae95d026c4c8bfa2d"
+        },
+        {
+          "accession_token": "Q9XSK8",
+          "aligned_length": 642,
+          "canonical_without_gaps": true,
+          "gap_count": 5,
+          "header": "Q9XSK8|Chlorocebus aethiops (Green monkey) (Cercopithecus aethiops)",
+          "sequence_length_without_gaps": 637,
+          "sequence_sha256_without_gaps": "cbddbd53ff30160ab6ba5505d80776c4280dc16734f75e464a68f2b6e2e1fb1c"
+        }
+      ],
+      "sha256": "b3b129e56f4f1ca75b4da35938c0d6a0d2fae0800ce01a7f986c419f8d5f0086"
+    },
+    {
+      "bytes": 237962,
+      "classification": "tier1_pool_candidate",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "blosum62",
+        "d_hydropathy",
+        "d_volume",
+        "d_charge",
+        "esm_pos_mean_llr",
+        "esm_pos_min_llr",
+        "rel_position"
+      ],
+      "mtime_utc": "2026-11-29T05:31:42+00:00",
+      "path": "TP73_features_tier1.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "2ec91ce3e48969caaf67c2533acb6c1603bf3acfb662362b0b44cd0f3af807fa"
+    },
+    {
+      "bytes": 2034,
+      "classification": "sequence",
+      "mtime_utc": "2026-11-29T04:47:24+00:00",
+      "path": "TP73_homologues.fasta",
+      "provenance_verdict": "unverified-by-source",
+      "record_count": 3,
+      "records": [
+        {
+          "accession_token": "O15350",
+          "aligned_length": 636,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "O15350|Homo sapiens (Human)",
+          "sequence_length_without_gaps": 636,
+          "sequence_sha256_without_gaps": "e43ef0aa3535a302013d2a254bc8731ba64448e41d95037375726b8111dc10de"
+        },
+        {
+          "accession_token": "Q9JJP2",
+          "aligned_length": 631,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9JJP2|Mus musculus (Mouse)",
+          "sequence_length_without_gaps": 631,
+          "sequence_sha256_without_gaps": "44f705adc68b881db9d219b4e2880a37d871001a58b3e60ae95d026c4c8bfa2d"
+        },
+        {
+          "accession_token": "Q9XSK8",
+          "aligned_length": 637,
+          "canonical_without_gaps": true,
+          "gap_count": 0,
+          "header": "Q9XSK8|Chlorocebus aethiops (Green monkey) (Cercopithecus aethiops)",
+          "sequence_length_without_gaps": 637,
+          "sequence_sha256_without_gaps": "cbddbd53ff30160ab6ba5505d80776c4280dc16734f75e464a68f2b6e2e1fb1c"
+        }
+      ],
+      "sha256": "748f999218953cdf7a5a25f46c0343e858e56895e8c7cc9051dccd674c471b26"
+    },
+    {
+      "bytes": 202466,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp"
+      ],
+      "mtime_utc": "2026-11-29T05:22:56+00:00",
+      "path": "TP73_mut_esm.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "7406eb359a969fab904ac6dca03adf1e39d7e2598e5e7fa2cbe80b430df000c5"
+    },
+    {
+      "bytes": 247797,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff",
+        "is_active_site",
+        "is_binding_site",
+        "is_metal",
+        "is_dna_binding",
+        "is_disulfide",
+        "is_interface",
+        "dist_to_nearest_site",
+        "esm_llr",
+        "esm_wt_logp",
+        "esm_mut_logp",
+        "msa_logodds",
+        "blosum62",
+        "d_hydropathy",
+        "d_volume",
+        "d_charge"
+      ],
+      "mtime_utc": "2026-11-29T05:22:58+00:00",
+      "path": "TP73_mut_features.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "eb4fbfe652d74da4b41ad53de09360615f40ff6ce14b1459aabf1afbcac615a4"
+    },
+    {
+      "bytes": 10715,
+      "classification": "mutation_key_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut"
+      ],
+      "mtime_utc": "2026-11-29T04:47:42+00:00",
+      "path": "TP73_mutations.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "1c17623df3b6576ccf87741367d8fe724a9bbc1cc1afacc98389b61ffb94d5ac"
+    },
+    {
+      "bytes": 777,
+      "classification": "quality_report",
+      "columns": [
+        "column",
+        "n_missing",
+        "pct_missing",
+        "dtype"
+      ],
+      "mtime_utc": "2026-11-29T05:22:58+00:00",
+      "path": "TP73_nan_report.csv",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 29,
+      "sha256": "a5674d3989ef57225fb3dd6d443f42d5c29852aa74eea2c8898bd7cac5284d3b"
+    },
+    {
+      "bytes": 7877,
+      "classification": "other_table",
+      "columns": [
+        "protein_id",
+        "alignment_position",
+        "cons_entropy",
+        "cons_weighted",
+        "gap_frac",
+        "n_eff"
+      ],
+      "mtime_utc": "2026-11-29T04:47:26+00:00",
+      "path": "TP73_pos_evolution.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 642,
+      "sha256": "f62162fff8bd999c1177adc825b07fdc45f4f2ecec41926168ad00e5fb4a56ca"
+    },
+    {
+      "bytes": 24122,
+      "classification": "position_feature_table",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "rsasa",
+        "sasa_abs",
+        "ss8",
+        "ss3",
+        "n_contacts_8A",
+        "plddt"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP73_pos_structure.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 636,
+      "sha256": "34e3d5cd9924ed75f917a74c79c1ddac52d0acc65d5b588a47f435cd5ebd9abf"
+    },
+    {
+      "bytes": 614685,
+      "classification": "prediction_table_candidate",
+      "columns": [
+        "protein_id",
+        "position",
+        "wt",
+        "mut",
+        "ddg_pred",
+        "p_impact",
+        "rank_class",
+        "mechanism_flags",
+        "evidence_text",
+        "confidence",
+        "ddg_confidence",
+        "tier",
+        "esm_model"
+      ],
+      "mtime_utc": "2026-11-29T05:31:44+00:00",
+      "path": "TP73_predictions.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 12084,
+      "sha256": "d69d0b396f3e0fc760a08d9ba2370a4761d7546e221766269914fd089d0557a7"
+    },
+    {
+      "bytes": 7162,
+      "classification": "protein_sequence_metadata",
+      "columns": [
+        "protein_id",
+        "uniprot_id",
+        "sequence",
+        "length",
+        "structure_source",
+        "mean_plddt"
+      ],
+      "mtime_utc": "2026-11-29T04:47:40+00:00",
+      "path": "TP73_protein_metadata.parquet",
+      "provenance_verdict": "unverified-by-source",
+      "rows": 1,
+      "sha256": "abd6e728ee9e820c878b93257a28461ef547a94b6d80c21970e710f99d0e1ea8"
+    },
+    {
+      "bytes": 570,
+      "classification": "integration_summary",
+      "mtime_utc": "2026-11-29T05:22:58+00:00",
+      "path": "integration_summary.json",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "42606fe8fc5b0d034ff480bed9652ed084691554e0c936e47086621487266da4",
+      "top_level_keys": [
+        "TP63",
+        "TP73"
+      ],
+      "top_level_shapes": {
+        "TP63": {
+          "length": 9,
+          "type": "dict"
+        },
+        "TP73": {
+          "length": 9,
+          "type": "dict"
+        }
+      }
+    },
+    {
+      "bytes": 858914,
+      "classification": "structure",
+      "header_lines": [
+        "REMARK   1 CREATED WITH OPENMM 8.6.1, 2026-11-29",
+        "CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1           1",
+        "ATOM      1  N   MET A   1      81.398  12.505  -9.298  1.00  0.00           N"
+      ],
+      "mtime_utc": "2026-11-29T05:41:12+00:00",
+      "path": "relaxed/TP63_hydrogenated.pdb",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "2875a90615677e76736718e9516d71ba957fe67e8a65ae1bf6450597d015befe"
+    },
+    {
+      "bytes": 436094,
+      "classification": "structure",
+      "header_lines": [
+        "REMARK   1 CREATED WITH OPENMM 8.6.1, 2026-11-29",
+        "CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1           1",
+        "ATOM      1  N   MET A   1      81.398  12.505  -9.298  1.00  0.00           N"
+      ],
+      "mtime_utc": "2026-11-29T05:40:38+00:00",
+      "path": "relaxed/TP63_prepared.pdb",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "fb04719e648cad698dc4514643571f4bef32d70866982c134087c7abd0041fdd"
+    },
+    {
+      "bytes": 780425,
+      "classification": "structure",
+      "header_lines": [
+        "REMARK   1 CREATED WITH OPENMM 8.6.1, 2026-11-29",
+        "CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1           1",
+        "ATOM      1  N   MET A   1       4.957  -1.323  71.637  1.00  0.00           N"
+      ],
+      "mtime_utc": "2026-11-29T05:41:16+00:00",
+      "path": "relaxed/TP73_hydrogenated.pdb",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "c302c8acdd691bd6d723fe1c2cd5cbfd58c4601d6264ef8a5289e25c11ecc72b"
+    },
+    {
+      "bytes": 396080,
+      "classification": "structure",
+      "header_lines": [
+        "REMARK   1 CREATED WITH OPENMM 8.6.1, 2026-11-29",
+        "CRYST1    1.000    1.000    1.000  90.00  90.00  90.00 P 1           1",
+        "ATOM      1  N   MET A   1       4.957  -1.323  71.637  1.00  0.00           N"
+      ],
+      "mtime_utc": "2026-11-29T05:40:38+00:00",
+      "path": "relaxed/TP73_prepared.pdb",
+      "provenance_verdict": "unverified-by-source",
+      "sha256": "3cdecf27cb4090245c4cff428947de3f76f87d6fdad70f6e6bedae011dc677ef"
+    }
+  ],
+  "governance_documents": [],
+  "governance_documents_found": [],
+  "pipeline_summary": {
+    "accepted_for_results": false,
+    "compatibility_warning": "Models loaded under scikit-learn 1.6.1; prediction equivalence to 1.9.1 is not established.",
+    "full_frozen_inventory_verified": false,
+    "local_esm_weight_file_count": 0,
+    "model_bundle_checksum_matches": false,
+    "model_bundle_sha256_expected": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "model_bundle_sha256_supplied_by_release": null,
+    "model_sklearn_training_version": "1.9.1",
+    "pool_geometry_and_wt_matches": {
+      "TP63": {
+        "all_positions_complete": true,
+        "keys_unique": true,
+        "rows_match_expected_coverage": true,
+        "wt_match_rate": 1.0
+      },
+      "TP73": {
+        "all_positions_complete": true,
+        "keys_unique": true,
+        "rows_match_expected_coverage": true,
+        "wt_match_rate": 1.0
+      }
+    },
+    "pool_schema_matches_repo_map": {
+      "TP63": true,
+      "TP73": true
+    },
+    "rejection_reasons": [
+      "release contains no README, manifest, checksum list, or data card",
+      "prediction-pipeline summary does not verify the full frozen inventory",
+      "release prediction summary supplies no model-bundle checksum",
+      "scikit-learn training/runtime versions differ (1.9.1 vs 1.6.1)",
+      "prediction equivalence is unestablished: Models loaded under scikit-learn 1.6.1; prediction equivalence to 1.9.1 is not established.",
+      "no local ESM weight files are available for pool regeneration"
+    ],
+    "runtime_sklearn_version": "1.6.1",
+    "summary_present": true
+  },
+  "provenance_verdict": "unverified-by-source",
+  "release_root": "/Users/parthsrivastava/Downloads/TP63_TP73_RELEASE",
+  "repo_map_tier1_columns": [
+    "protein_id",
+    "position",
+    "wt",
+    "mut",
+    "esm_llr",
+    "esm_wt_logp",
+    "esm_mut_logp",
+    "blosum62",
+    "d_hydropathy",
+    "d_volume",
+    "d_charge",
+    "esm_pos_mean_llr",
+    "esm_pos_min_llr",
+    "rel_position"
+  ],
+  "schema_version": 1,
+  "scoring_policy": {
+    "max_residue_length": 1022,
+    "overlength_behavior": "raises ValueError; no truncation in score_protein",
+    "source_path": "src/xynapse/esm_scoring.py",
+    "source_sha256": "09ddab831f4e8ef5b1ebc57357d06d30e6de34ade4f51211833a1f4350513098",
+    "training_pool_max_scored_sequence_length": 465,
+    "training_pool_positions_truncated_by_context_limit": false,
+    "verified_against_v1_inventory": true
+  },
+  "sequence_findings": [
+    "TP63 sequence length 680 matches the supplied sanity tripwire; this consistency check is not source provenance.",
+    "TP73 sequence length 636 matches the supplied sanity tripwire; this consistency check is not source provenance."
+  ],
+  "total_bytes": 5817264
+}

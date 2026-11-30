@@ -1,0 +1,1000 @@
+{
+  "aggregate_by_target": {
+    "function": {
+      "across_assay_comparisons": {
+        "as_is:adaptive_full_vs_random": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 2
+        },
+        "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+          "losses": 1,
+          "ties": 0,
+          "wins": 1
+        },
+        "sign_flipped:adaptive_full_vs_random": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 2
+        },
+        "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+          "losses": 1,
+          "ties": 0,
+          "wins": 1
+        }
+      },
+      "by_assay_condition_strategy": [
+        {
+          "EF@B_ci_high": 2.5,
+          "EF@B_ci_low": 2.5,
+          "EF@B_mean": 2.5,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 2.3611111111111116,
+          "EF@B_ci_low": 2.3611111111111116,
+          "EF@B_mean": 2.3611111111111116,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 2.2222222222222223,
+          "EF@B_ci_low": 2.2222222222222223,
+          "EF@B_mean": 2.2222222222222223,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.1111111111111112,
+          "EF@B_ci_low": 1.1111111111111112,
+          "EF@B_mean": 1.1111111111111112,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1064814814814816,
+          "EF@B_ci_low": 0.9259259259259258,
+          "EF@B_mean": 1.0185185185185184,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.1388888888888889,
+          "EF@B_ci_low": 0.1388888888888889,
+          "EF@B_mean": 0.1388888888888889,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 1.8055555555555558,
+          "EF@B_ci_low": 1.8055555555555558,
+          "EF@B_mean": 1.8055555555555558,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 2.5,
+          "EF@B_ci_low": 2.5,
+          "EF@B_mean": 2.5,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 2.3611111111111116,
+          "EF@B_ci_low": 2.3611111111111116,
+          "EF@B_mean": 2.3611111111111116,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 2.2222222222222223,
+          "EF@B_ci_low": 2.2222222222222223,
+          "EF@B_mean": 2.2222222222222223,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.1111111111111112,
+          "EF@B_ci_low": 1.1111111111111112,
+          "EF@B_mean": 1.1111111111111112,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1064814814814816,
+          "EF@B_ci_low": 0.9259259259259258,
+          "EF@B_mean": 1.0185185185185184,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 1.8055555555555558,
+          "EF@B_ci_low": 1.8055555555555558,
+          "EF@B_mean": 1.8055555555555558,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 1.8055555555555558,
+          "EF@B_ci_low": 1.8055555555555558,
+          "EF@B_mean": 1.8055555555555558,
+          "assay_id": "GLPA_HUMAN_Elazar_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 1.8055555555555558,
+          "EF@B_ci_low": 1.8055555555555558,
+          "EF@B_mean": 1.8055555555555558,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 2.5,
+          "EF@B_ci_low": 2.5,
+          "EF@B_mean": 2.5,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 1.944444444444444,
+          "EF@B_ci_low": 1.944444444444444,
+          "EF@B_mean": 1.944444444444444,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.25,
+          "EF@B_ci_low": 1.25,
+          "EF@B_mean": 1.25,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1620370370370372,
+          "EF@B_ci_low": 0.8748842592592591,
+          "EF@B_mean": 1.0185185185185184,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.0,
+          "EF@B_ci_low": 0.0,
+          "EF@B_mean": 0.0,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 3.3333333333333326,
+          "EF@B_ci_low": 3.3333333333333326,
+          "EF@B_mean": 3.3333333333333326,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 1.8055555555555558,
+          "EF@B_ci_low": 1.8055555555555558,
+          "EF@B_mean": 1.8055555555555558,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 2.5,
+          "EF@B_ci_low": 2.5,
+          "EF@B_mean": 2.5,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 1.944444444444444,
+          "EF@B_ci_low": 1.944444444444444,
+          "EF@B_mean": 1.944444444444444,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.25,
+          "EF@B_ci_low": 1.25,
+          "EF@B_mean": 1.25,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1620370370370372,
+          "EF@B_ci_low": 0.8748842592592591,
+          "EF@B_mean": 1.0185185185185184,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 3.3333333333333326,
+          "EF@B_ci_low": 3.3333333333333326,
+          "EF@B_mean": 3.3333333333333326,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 3.3333333333333326,
+          "EF@B_ci_low": 3.3333333333333326,
+          "EF@B_mean": 3.3333333333333326,
+          "assay_id": "IF1_ECOLI_Kelsic_2016",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        }
+      ],
+      "wilcoxon_primary_ef": {
+        "as_is:adaptive_full_vs_random": {
+          "n_assays": 2,
+          "status": "descriptive only"
+        },
+        "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+          "n_assays": 2,
+          "status": "descriptive only"
+        },
+        "sign_flipped:adaptive_full_vs_random": {
+          "n_assays": 2,
+          "status": "descriptive only"
+        },
+        "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+          "n_assays": 2,
+          "status": "descriptive only"
+        }
+      }
+    },
+    "stability": {
+      "across_assay_comparisons": {
+        "as_is:adaptive_full_vs_random": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 4
+        },
+        "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+          "losses": 4,
+          "ties": 0,
+          "wins": 0
+        },
+        "sign_flipped:adaptive_full_vs_random": {
+          "losses": 0,
+          "ties": 0,
+          "wins": 4
+        },
+        "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+          "losses": 4,
+          "ties": 0,
+          "wins": 0
+        }
+      },
+      "by_assay_condition_strategy": [
+        {
+          "EF@B_ci_high": 5.972222222222223,
+          "EF@B_ci_low": 5.972222222222223,
+          "EF@B_mean": 5.972222222222223,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.416666666666665,
+          "EF@B_ci_low": 5.416666666666665,
+          "EF@B_mean": 5.416666666666665,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.694444444444446,
+          "EF@B_ci_low": 5.694444444444446,
+          "EF@B_mean": 5.694444444444446,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 2.7777777777777763,
+          "EF@B_ci_low": 2.7777777777777763,
+          "EF@B_mean": 2.7777777777777763,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.097222222222222,
+          "EF@B_ci_low": 0.8240740740740741,
+          "EF@B_mean": 0.949074074074074,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "2MXD.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 5.972222222222223,
+          "EF@B_ci_low": 5.972222222222223,
+          "EF@B_mean": 5.972222222222223,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.416666666666665,
+          "EF@B_ci_low": 5.416666666666665,
+          "EF@B_mean": 5.416666666666665,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.694444444444446,
+          "EF@B_ci_low": 5.694444444444446,
+          "EF@B_mean": 5.694444444444446,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 2.7777777777777763,
+          "EF@B_ci_low": 2.7777777777777763,
+          "EF@B_mean": 2.7777777777777763,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.097222222222222,
+          "EF@B_ci_low": 0.8240740740740741,
+          "EF@B_mean": 0.949074074074074,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.0,
+          "EF@B_ci_low": 0.0,
+          "EF@B_mean": 0.0,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "2MXD.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 5.555555555555553,
+          "EF@B_ci_low": 5.555555555555553,
+          "EF@B_mean": 5.555555555555553,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.1388888888888875,
+          "EF@B_ci_low": 5.1388888888888875,
+          "EF@B_mean": 5.1388888888888875,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.555555555555553,
+          "EF@B_ci_low": 5.555555555555553,
+          "EF@B_mean": 5.555555555555553,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.944444444444444,
+          "EF@B_ci_low": 1.944444444444444,
+          "EF@B_mean": 1.944444444444444,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1342592592592595,
+          "EF@B_ci_low": 0.9166666666666665,
+          "EF@B_mean": 1.027777777777778,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 5.555555555555553,
+          "EF@B_ci_low": 5.555555555555553,
+          "EF@B_mean": 5.555555555555553,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.1388888888888875,
+          "EF@B_ci_low": 5.1388888888888875,
+          "EF@B_mean": 5.1388888888888875,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.555555555555553,
+          "EF@B_ci_low": 5.555555555555553,
+          "EF@B_mean": 5.555555555555553,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.944444444444444,
+          "EF@B_ci_low": 1.944444444444444,
+          "EF@B_mean": 1.944444444444444,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1342592592592595,
+          "EF@B_ci_low": 0.9166666666666665,
+          "EF@B_mean": 1.027777777777778,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.0,
+          "EF@B_ci_low": 0.0,
+          "EF@B_mean": 0.0,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 6.944444444444446,
+          "EF@B_ci_low": 6.944444444444446,
+          "EF@B_mean": 6.944444444444446,
+          "assay_id": "HHH_rd2_0090.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 4.861111111111112,
+          "EF@B_ci_low": 4.861111111111112,
+          "EF@B_mean": 4.861111111111112,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.1388888888888875,
+          "EF@B_ci_low": 5.1388888888888875,
+          "EF@B_mean": 5.1388888888888875,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.0,
+          "EF@B_ci_low": 5.0,
+          "EF@B_mean": 5.0,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 3.1944444444444438,
+          "EF@B_ci_low": 3.1944444444444438,
+          "EF@B_mean": 3.1944444444444438,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.0648148148148144,
+          "EF@B_ci_low": 0.8472222222222221,
+          "EF@B_mean": 0.9490740740740741,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 5.694444444444446,
+          "EF@B_ci_low": 5.694444444444446,
+          "EF@B_mean": 5.694444444444446,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 5.694444444444446,
+          "EF@B_ci_low": 5.694444444444446,
+          "EF@B_mean": 5.694444444444446,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 4.861111111111112,
+          "EF@B_ci_low": 4.861111111111112,
+          "EF@B_mean": 4.861111111111112,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 5.1388888888888875,
+          "EF@B_ci_low": 5.1388888888888875,
+          "EF@B_mean": 5.1388888888888875,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 5.0,
+          "EF@B_ci_low": 5.0,
+          "EF@B_mean": 5.0,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 3.1944444444444438,
+          "EF@B_ci_low": 3.1944444444444438,
+          "EF@B_mean": 3.1944444444444438,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.0648148148148144,
+          "EF@B_ci_low": 0.8472222222222221,
+          "EF@B_mean": 0.9490740740740741,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.0,
+          "EF@B_ci_low": 0.0,
+          "EF@B_mean": 0.0,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 5.694444444444446,
+          "EF@B_ci_low": 5.694444444444446,
+          "EF@B_mean": 5.694444444444446,
+          "assay_id": "XX|run7_0974_0003.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 4.444444444444445,
+          "EF@B_ci_low": 4.444444444444445,
+          "EF@B_mean": 4.444444444444445,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 4.583333333333333,
+          "EF@B_ci_low": 4.583333333333333,
+          "EF@B_mean": 4.583333333333333,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 4.444444444444445,
+          "EF@B_ci_low": 4.444444444444445,
+          "EF@B_mean": 4.444444444444445,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.5277777777777781,
+          "EF@B_ci_low": 1.5277777777777781,
+          "EF@B_mean": 1.5277777777777781,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1805555555555558,
+          "EF@B_ci_low": 0.9489583333333331,
+          "EF@B_mean": 1.0648148148148147,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 5.0,
+          "EF@B_ci_low": 5.0,
+          "EF@B_mean": 5.0,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 5.0,
+          "EF@B_ci_low": 5.0,
+          "EF@B_mean": 5.0,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "as_is",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        },
+        {
+          "EF@B_ci_high": 4.444444444444445,
+          "EF@B_ci_low": 4.444444444444445,
+          "EF@B_mean": 4.444444444444445,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_full"
+        },
+        {
+          "EF@B_ci_high": 4.583333333333333,
+          "EF@B_ci_low": 4.583333333333333,
+          "EF@B_mean": 4.583333333333333,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_greedy"
+        },
+        {
+          "EF@B_ci_high": 4.444444444444445,
+          "EF@B_ci_low": 4.444444444444445,
+          "EF@B_mean": 4.444444444444445,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "adaptive_ucb"
+        },
+        {
+          "EF@B_ci_high": 1.5277777777777781,
+          "EF@B_ci_low": 1.5277777777777781,
+          "EF@B_mean": 1.5277777777777781,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "max_variance"
+        },
+        {
+          "EF@B_ci_high": 1.1805555555555558,
+          "EF@B_ci_low": 0.9489583333333331,
+          "EF@B_mean": 1.0648148148148147,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "random"
+        },
+        {
+          "EF@B_ci_high": 0.0,
+          "EF@B_ci_low": 0.0,
+          "EF@B_mean": 0.0,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_naive_sign"
+        },
+        {
+          "EF@B_ci_high": 5.0,
+          "EF@B_ci_low": 5.0,
+          "EF@B_mean": 5.0,
+          "assay_id": "r11_80_TrROS_Hall.pdb",
+          "condition": "sign_flipped",
+          "n_seeds": 30,
+          "strategy": "zeroshot_oracle_sign"
+        }
+      ],
+      "wilcoxon_primary_ef": {
+        "as_is:adaptive_full_vs_random": {
+          "n_assays": 4,
+          "status": "descriptive only"
+        },
+        "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+          "n_assays": 4,
+          "status": "descriptive only"
+        },
+        "sign_flipped:adaptive_full_vs_random": {
+          "n_assays": 4,
+          "status": "descriptive only"
+        },
+        "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+          "n_assays": 4,
+          "status": "descriptive only"
+        }
+      }
+    }
+  },
+  "assays": [
+    {
+      "assay_id": "IF1_ECOLI_Kelsic_2016",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.9992690058479532,
+      "label_distribution": {
+        "max": 1.0,
+        "median": 0.5003657644476956,
+        "min": 0.000731528895391368,
+        "n": 1367
+      },
+      "n_intersection": 1367,
+      "n_labels": 1367,
+      "n_scored": 1368,
+      "objective": "maximize",
+      "protein_id": "IF1_ECOLI_Kelsic_2016",
+      "target": "function"
+    },
+    {
+      "assay_id": "GLPA_HUMAN_Elazar_2016",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.08596491228070176,
+      "label_distribution": {
+        "max": 1.0,
+        "median": 0.5020408163265306,
+        "min": 0.004081632653061225,
+        "n": 245
+      },
+      "n_intersection": 245,
+      "n_labels": 245,
+      "n_scored": 2850,
+      "objective": "maximize",
+      "protein_id": "GLPA_HUMAN_Elazar_2016",
+      "target": "function"
+    },
+    {
+      "assay_id": "HHH_rd2_0090.pdb",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.944920440636475,
+      "label_distribution": {
+        "max": 4.188112052802146,
+        "median": 0.40199954033233976,
+        "min": -1.755117066923075,
+        "n": 772
+      },
+      "n_intersection": 772,
+      "n_labels": 772,
+      "n_scored": 817,
+      "objective": "maximize",
+      "protein_id": "HHH_rd2_0090.pdb",
+      "target": "stability"
+    },
+    {
+      "assay_id": "2MXD.pdb",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.9821251241310824,
+      "label_distribution": {
+        "max": 4.867060821843904,
+        "median": 0.6333440057415327,
+        "min": -1.0358621256280545,
+        "n": 989
+      },
+      "n_intersection": 989,
+      "n_labels": 989,
+      "n_scored": 1007,
+      "objective": "maximize",
+      "protein_id": "2MXD.pdb",
+      "target": "stability"
+    },
+    {
+      "assay_id": "XX|run7_0974_0003.pdb",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.9428891377379619,
+      "label_distribution": {
+        "max": 2.834225633297942,
+        "median": 0.269079221854412,
+        "min": -1.1164182818974338,
+        "n": 842
+      },
+      "n_intersection": 842,
+      "n_labels": 842,
+      "n_scored": 893,
+      "objective": "maximize",
+      "protein_id": "XX|run7_0974_0003.pdb",
+      "target": "stability"
+    },
+    {
+      "assay_id": "r11_80_TrROS_Hall.pdb",
+      "coverage_fraction_of_labels": 1.0,
+      "coverage_fraction_of_scored_pool": 0.9903329752953813,
+      "label_distribution": {
+        "max": 1.9392579652325699,
+        "median": 0.015353163668267111,
+        "min": -1.1985134638752317,
+        "n": 922
+      },
+      "n_intersection": 922,
+      "n_labels": 922,
+      "n_scored": 931,
+      "objective": "maximize",
+      "protein_id": "r11_80_TrROS_Hall.pdb",
+      "target": "stability"
+    }
+  ],
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "cross_assay_inference": {
+    "function": "descriptive only",
+    "stability": "descriptive only"
+  },
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "2MXD.pdb:features_tier1.parquet": "725b8e03c3b12baa71e9fb66935aead002d823a047c530cf2ebf1ce57e26d605",
+    "2MXD.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "2MXD.pdb:predictions.parquet": "f0aacc52b772de253bf88e6dd4d1fe394856c65633d6a7bbacb3d4806783d18e",
+    "2MXD.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "GLPA_HUMAN_Elazar_2016:features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+    "GLPA_HUMAN_Elazar_2016:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "GLPA_HUMAN_Elazar_2016:predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+    "GLPA_HUMAN_Elazar_2016:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "HHH_rd2_0090.pdb:features_tier1.parquet": "8a6714db5980779b0fa9ad594fa5fd57d26677879948ce6319c05bec933cab40",
+    "HHH_rd2_0090.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "HHH_rd2_0090.pdb:predictions.parquet": "130dfabe649a9a3f387afd497ef18c2dd9efec4d8240febdd4f8a2ddbac702f4",
+    "HHH_rd2_0090.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "IF1_ECOLI_Kelsic_2016:features_tier1.parquet": "a0b91012afb77e5f34caff43ffe361f1e21f79ba4acd7c4b10a9f5034c95e7f7",
+    "IF1_ECOLI_Kelsic_2016:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "IF1_ECOLI_Kelsic_2016:predictions.parquet": "a19b345c682de2f39d90935e7ea66673e23cec8cfcc2f8ee58f449ccf2652a45",
+    "IF1_ECOLI_Kelsic_2016:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "XX|run7_0974_0003.pdb:features_tier1.parquet": "7818b8894f1c1a91bfc90953506c45ec5745266de32c27f5ca962656d7389bc8",
+    "XX|run7_0974_0003.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "XX|run7_0974_0003.pdb:predictions.parquet": "1eb1bf053eff6f8293e336dd5137cb8c320a6d32b7753133f7a4f821c0e5786d",
+    "XX|run7_0974_0003.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "r11_80_TrROS_Hall.pdb:features_tier1.parquet": "dbfde4f2ea5855ff7e92548dffeea59877d467465e3c42cba55b318a48890acb",
+    "r11_80_TrROS_Hall.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "r11_80_TrROS_Hall.pdb:predictions.parquet": "68af7866be5d34a70b24e7b1ccbe60e6016011116be8df0c7009a98ae0ee144f",
+    "r11_80_TrROS_Hall.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "2MXD.pdb",
+    "GLPA_HUMAN_Elazar_2016",
+    "HHH_rd2_0090.pdb",
+    "IF1_ECOLI_Kelsic_2016",
+    "XX|run7_0974_0003.pdb",
+    "r11_80_TrROS_Hall.pdb"
+  ],
+  "episode_count": 2520,
+  "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+  "mode": "full",
+  "n_seeds": 30,
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "primary_metric": "EF@B",
+  "seed_base": 20261129,
+  "split": "test"
+}

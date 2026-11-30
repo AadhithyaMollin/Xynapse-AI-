@@ -1,0 +1,220 @@
+{
+  "aggregate": {
+    "across_assay_comparisons": {
+      "as_is:adaptive_full_vs_random": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      },
+      "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+        "losses": 1,
+        "ties": 0,
+        "wins": 0
+      },
+      "sign_flipped:adaptive_full_vs_random": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      },
+      "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+        "losses": 1,
+        "ties": 0,
+        "wins": 0
+      }
+    },
+    "by_assay_condition_strategy": [
+      {
+        "EF@B_ci_high": 4.444444444444445,
+        "EF@B_ci_low": 4.444444444444445,
+        "EF@B_mean": 4.444444444444445,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_full"
+      },
+      {
+        "EF@B_ci_high": 4.583333333333333,
+        "EF@B_ci_low": 4.583333333333333,
+        "EF@B_mean": 4.583333333333333,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_greedy"
+      },
+      {
+        "EF@B_ci_high": 4.444444444444445,
+        "EF@B_ci_low": 4.444444444444445,
+        "EF@B_mean": 4.444444444444445,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_ucb"
+      },
+      {
+        "EF@B_ci_high": 1.5277777777777781,
+        "EF@B_ci_low": 1.5277777777777781,
+        "EF@B_mean": 1.5277777777777781,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "max_variance"
+      },
+      {
+        "EF@B_ci_high": 1.1805555555555558,
+        "EF@B_ci_low": 0.9489583333333331,
+        "EF@B_mean": 1.0648148148148147,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "random"
+      },
+      {
+        "EF@B_ci_high": 5.0,
+        "EF@B_ci_low": 5.0,
+        "EF@B_mean": 5.0,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "zeroshot_naive_sign"
+      },
+      {
+        "EF@B_ci_high": 5.0,
+        "EF@B_ci_low": 5.0,
+        "EF@B_mean": 5.0,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "zeroshot_oracle_sign"
+      },
+      {
+        "EF@B_ci_high": 4.444444444444445,
+        "EF@B_ci_low": 4.444444444444445,
+        "EF@B_mean": 4.444444444444445,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_full"
+      },
+      {
+        "EF@B_ci_high": 4.583333333333333,
+        "EF@B_ci_low": 4.583333333333333,
+        "EF@B_mean": 4.583333333333333,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_greedy"
+      },
+      {
+        "EF@B_ci_high": 4.444444444444445,
+        "EF@B_ci_low": 4.444444444444445,
+        "EF@B_mean": 4.444444444444445,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_ucb"
+      },
+      {
+        "EF@B_ci_high": 1.5277777777777781,
+        "EF@B_ci_low": 1.5277777777777781,
+        "EF@B_mean": 1.5277777777777781,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "max_variance"
+      },
+      {
+        "EF@B_ci_high": 1.1805555555555558,
+        "EF@B_ci_low": 0.9489583333333331,
+        "EF@B_mean": 1.0648148148148147,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "random"
+      },
+      {
+        "EF@B_ci_high": 0.0,
+        "EF@B_ci_low": 0.0,
+        "EF@B_mean": 0.0,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "zeroshot_naive_sign"
+      },
+      {
+        "EF@B_ci_high": 5.0,
+        "EF@B_ci_low": 5.0,
+        "EF@B_mean": 5.0,
+        "assay_id": "r11_80_TrROS_Hall.pdb",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "zeroshot_oracle_sign"
+      }
+    ],
+    "wilcoxon_primary_ef": {
+      "as_is:adaptive_full_vs_random": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "sign_flipped:adaptive_full_vs_random": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      }
+    }
+  },
+  "assay_data_summary": {
+    "coverage_fraction_of_labels": 1.0,
+    "coverage_fraction_of_scored_pool": 0.9903329752953813,
+    "label_distribution": {
+      "max": 1.9392579652325699,
+      "median": 0.015353163668267111,
+      "min": -1.1985134638752317,
+      "n": 922
+    },
+    "n_intersection": 922,
+    "n_labels": 922,
+    "n_scored": 931
+  },
+  "assay_id": "r11_80_TrROS_Hall.pdb",
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "dbfde4f2ea5855ff7e92548dffeea59877d467465e3c42cba55b318a48890acb",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "68af7866be5d34a70b24e7b1ccbe60e6016011116be8df0c7009a98ae0ee144f",
+    "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "r11_80_TrROS_Hall.pdb"
+  ],
+  "episode_count": 420,
+  "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+  "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+  "mode": "full",
+  "n_seeds": 30,
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "primary_metric": "EF@B",
+  "protein_id": "r11_80_TrROS_Hall.pdb",
+  "seed_base": 20261129,
+  "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+  "split": "test",
+  "strategy_names": [
+    "adaptive_full",
+    "adaptive_greedy",
+    "adaptive_ucb",
+    "max_variance",
+    "random",
+    "zeroshot_naive_sign",
+    "zeroshot_oracle_sign"
+  ],
+  "target": "stability",
+  "variance_inflation": 1.4988700259483547,
+  "working_tree_dirty": false
+}

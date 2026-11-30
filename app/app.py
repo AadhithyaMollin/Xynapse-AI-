@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import sys
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -609,6 +610,19 @@ def main() -> None:
         <p>Explore predictions, assay context, structural and evolutionary evidence, and release reports in one place.</p></div>""",
         unsafe_allow_html=True,
     )
+    workspace = st.radio(
+        "Workspace", ("Prediction Workspace", "Lab Loop"), horizontal=True, key="main_workspace"
+    )
+    if workspace == "Lab Loop":
+        for import_root in (ROOT, ROOT / "src"):
+            resolved_import_root = str(import_root)
+            if resolved_import_root not in sys.path:
+                sys.path.insert(0, resolved_import_root)
+        from app.loop_page import render_lab_loop
+
+        render_lab_loop(st, ROOT, disclaimer=DISCLAIMER)
+        return
+
     st.warning(DISCLAIMER)
 
     sources = discover_prediction_sources(ROOT)

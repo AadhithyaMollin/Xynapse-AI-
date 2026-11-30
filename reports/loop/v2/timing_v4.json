@@ -1,0 +1,154 @@
+{
+  "config_sha256": "bad2fc559547619cf4a47e70363f429d58dbee3df7a811c1222ba20df26c0c62",
+  "data_origin": "REAL",
+  "data_root": "/Users/parthsrivastava/Developer/Xynapse-AI-",
+  "dataset_checksums": {
+    "processed/features_tier1.parquet": "35304ff669593fde16983dcc62cec11e86bfaa844346f1f366184c945f7b3fb2",
+    "processed/labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "processed/labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "processed/features_tier1.parquet",
+    "processed/labels_ddg.parquet",
+    "processed/labels_function.parquet"
+  ],
+  "episode_timings": [
+    {
+      "assay_id": "EA|run3_1140_0005.pdb",
+      "pool_rows": 888,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.027076291968114674,
+      "strategy": "v2_full",
+      "target": "stability"
+    },
+    {
+      "assay_id": "EA|run3_1140_0005.pdb",
+      "pool_rows": 888,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.017963249993044883,
+      "strategy": "v2_ucb",
+      "target": "stability"
+    },
+    {
+      "assay_id": "EA|run3_1140_0005.pdb",
+      "pool_rows": 888,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.01965666696196422,
+      "strategy": "v2_no_position",
+      "target": "stability"
+    },
+    {
+      "assay_id": "EA|run3_1140_0005.pdb",
+      "pool_rows": 888,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.041003125021234155,
+      "strategy": "v2_no_meta",
+      "target": "stability"
+    },
+    {
+      "assay_id": "EA|run3_1140_0005.pdb",
+      "pool_rows": 888,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.023767832957673818,
+      "strategy": "v2_no_mixture",
+      "target": "stability"
+    },
+    {
+      "assay_id": "PRKN_HUMAN_Clausen_2023",
+      "pool_rows": 8756,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.6163589159841649,
+      "strategy": "v2_full",
+      "target": "function"
+    },
+    {
+      "assay_id": "PRKN_HUMAN_Clausen_2023",
+      "pool_rows": 8756,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.4168824580265209,
+      "strategy": "v2_ucb",
+      "target": "function"
+    },
+    {
+      "assay_id": "PRKN_HUMAN_Clausen_2023",
+      "pool_rows": 8756,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.18027558299945667,
+      "strategy": "v2_no_position",
+      "target": "function"
+    },
+    {
+      "assay_id": "PRKN_HUMAN_Clausen_2023",
+      "pool_rows": 8756,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.6194385410053656,
+      "strategy": "v2_no_meta",
+      "target": "function"
+    },
+    {
+      "assay_id": "PRKN_HUMAN_Clausen_2023",
+      "pool_rows": 8756,
+      "queries": 72,
+      "rounds": 6,
+      "seconds": 0.6015834999852814,
+      "strategy": "v2_no_mixture",
+      "target": "function"
+    }
+  ],
+  "machine": {
+    "architecture": "arm64",
+    "cpu_count": 10,
+    "memory_bytes": 17179869184,
+    "numpy": "2.4.6",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "pandas": "2.3.3",
+    "python": "3.12.16"
+  },
+  "meta_assay_limit": null,
+  "meta_fit_timings": [
+    {
+      "converged": true,
+      "evaluated_assay_id": "EA|run3_1140_0005.pdb",
+      "excluded_cluster_sha256": "3ad858d7aa71db1d3151da2dbc444d956ade8e38fffe0fa788e158fca86adec8",
+      "excluded_protein_sha256": "53024af968a196db494cd659846426d2a8771415304f1d75785596238c466e24",
+      "iterations": 265,
+      "seconds": 5.5998314170283265,
+      "target": "stability",
+      "training_assay_count": 49
+    },
+    {
+      "converged": true,
+      "evaluated_assay_id": "PRKN_HUMAN_Clausen_2023",
+      "excluded_cluster_sha256": "ef2394b9fc440d779dfc1b040287a6a04739b669e857a877d4516b13ce63273a",
+      "excluded_protein_sha256": "ef2394b9fc440d779dfc1b040287a6a04739b669e857a877d4516b13ce63273a",
+      "iterations": 18,
+      "seconds": 1.3287987090297975,
+      "target": "function",
+      "training_assay_count": 25
+    }
+  ],
+  "metrics_computed": [],
+  "purpose": "timing_only_no_evaluation_metrics",
+  "schema_version": 1,
+  "serial_parallel_real_D_parity": {
+    "assay_id": "1GB4.pdb_A27K",
+    "checkpoint_sha256": "1242ff6ea2dfaf9837fe60fdd161b0254bacddc8778572e9f22a7c4d22dd07b6",
+    "data_origin": "REAL",
+    "evaluation_metrics_computed": [],
+    "exclusion_cluster_sha256": "2f53375da9a0e2876dc812fd5de39371abdb8bd94a8577caffc75a941fc362e0",
+    "exclusion_protein_sha256": "719c0024ffd0565e89afbe41d609ad1bf4786fedbd07e5c84eb22a1a2b0d92cc",
+    "pool_rows": 1069,
+    "query_count": 12,
+    "serial_parallel_byte_identical": true,
+    "target": "stability"
+  }
+}

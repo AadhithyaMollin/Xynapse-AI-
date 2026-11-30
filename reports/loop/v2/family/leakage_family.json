@@ -1,0 +1,618 @@
+{
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "ProteinGym_source_archive_as_recorded": "3a83766254ac9ac9984ec25cb73c6e010ea4418f5e35f143933e6b6e6473b921",
+    "processed/features_tier1.parquet": "35304ff669593fde16983dcc62cec11e86bfaa844346f1f366184c945f7b3fb2",
+    "processed/proteins.parquet": "d76d5fe18d6a6ca2d27abfbefb16fe9fd13516461d6aeff1225002526b431bf9"
+  },
+  "dataset_ids": [
+    "training_cohort:78_assays",
+    "TP53:P04637",
+    "PTEN:P60484"
+  ],
+  "evidence": {
+    "family_and_pten_ids_excluded_from_meta_prior": [
+      "P04637",
+      "P60484",
+      "TP63",
+      "TP73"
+    ],
+    "family_members": {
+      "TP53": {
+        "accession": "P04637",
+        "cluster_id": null,
+        "cluster_id_status": "not provided for the case-study assay",
+        "identity_method": "Gotoh global alignment using repo BLOSUM62; identity is identical aligned residue pairs / all non-gap aligned residue pairs",
+        "max_identity_alignment_coverage": 0.13994910941475827,
+        "max_identity_training_cluster_id": "2KZJ.pdb",
+        "max_identity_training_protein_id": "1LP1.pdb",
+        "max_pairwise_identity_to_training": 0.509090909090909,
+        "protein_id": "P04637",
+        "sequence_sha256": "e3ca60f18e3b6e98986ad6749215ee3b7a3abc09c191675213d1f243c035c9a3",
+        "training_cohort_member": false,
+        "training_pairwise_comparisons": [
+          {
+            "alignment_score": -197.0,
+            "cluster_id": "A0A1I9GEU1_NEIME_Kennouche_2019",
+            "coverage": 0.40966921119592875,
+            "global_identity": 0.2857142857142857,
+            "protein_id": "A0A1I9GEU1_NEIME_Kennouche_2019"
+          },
+          {
+            "alignment_score": -132.0,
+            "cluster_id": "ADRB2_HUMAN_Jones_2020",
+            "coverage": 0.8111380145278451,
+            "global_identity": 0.208955223880597,
+            "protein_id": "ADRB2_HUMAN_Jones_2020"
+          },
+          {
+            "alignment_score": -163.0,
+            "cluster_id": "AICDA_HUMAN_Gajula_2014_3cycles",
+            "coverage": 0.5038167938931297,
+            "global_identity": 0.2474747474747475,
+            "protein_id": "AICDA_HUMAN_Gajula_2014_3cycles"
+          },
+          {
+            "alignment_score": -128.0,
+            "cluster_id": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1",
+            "coverage": 0.4961832061068702,
+            "global_identity": 0.30256410256410254,
+            "protein_id": "B2L11_HUMAN_Dutta_2010_binding-Mcl-1"
+          },
+          {
+            "alignment_score": -207.0,
+            "cluster_id": "CALM1_HUMAN_Weile_2017",
+            "coverage": 0.37150127226463103,
+            "global_identity": 0.2534246575342466,
+            "protein_id": "CALM1_HUMAN_Weile_2017"
+          },
+          {
+            "alignment_score": -162.0,
+            "cluster_id": "CASP3_HUMAN_Roychowdhury_2020",
+            "coverage": 0.6208651399491094,
+            "global_identity": 0.23770491803278687,
+            "protein_id": "CASP3_HUMAN_Roychowdhury_2020"
+          },
+          {
+            "alignment_score": -255.0,
+            "cluster_id": "CCDB_ECOLI_Tripathi_2016",
+            "coverage": 0.25699745547073793,
+            "global_identity": 0.297029702970297,
+            "protein_id": "CCDB_ECOLI_Tripathi_2016"
+          },
+          {
+            "alignment_score": -177.0,
+            "cluster_id": "DYR_ECOLI_Nguyen_2023",
+            "coverage": 0.40458015267175573,
+            "global_identity": 0.3333333333333333,
+            "protein_id": "DYR_ECOLI_Nguyen_2023"
+          },
+          {
+            "alignment_score": -255.0,
+            "cluster_id": "F7YBW8_MESOW_Ding_2023",
+            "coverage": 0.2340966921119593,
+            "global_identity": 0.43478260869565216,
+            "protein_id": "F7YBW8_MESOW_Ding_2023"
+          },
+          {
+            "alignment_score": -72.0,
+            "cluster_id": "GCN4_YEAST_Staller_2018",
+            "coverage": 0.6819338422391857,
+            "global_identity": 0.2835820895522388,
+            "protein_id": "GCN4_YEAST_Staller_2018"
+          },
+          {
+            "alignment_score": -138.0,
+            "cluster_id": "KCNJ2_MOUSE_Coyote-Maestas_2022_function",
+            "coverage": 0.8364485981308412,
+            "global_identity": 0.20391061452513967,
+            "protein_id": "KCNJ2_MOUSE_Coyote-Maestas_2022_function"
+          },
+          {
+            "alignment_score": -100.0,
+            "cluster_id": "KKA2_KLEPN_Melnikov_2014",
+            "coverage": 0.6463104325699746,
+            "global_identity": 0.24803149606299213,
+            "protein_id": "KKA2_KLEPN_Melnikov_2014"
+          },
+          {
+            "alignment_score": -136.0,
+            "cluster_id": "MET_HUMAN_Estevam_2023",
+            "coverage": 0.6641221374045801,
+            "global_identity": 0.22988505747126436,
+            "protein_id": "MET_HUMAN_Estevam_2023"
+          },
+          {
+            "alignment_score": -92.0,
+            "cluster_id": "MK01_HUMAN_Brenan_2016",
+            "coverage": 0.8091603053435115,
+            "global_identity": 0.22327044025157233,
+            "protein_id": "MK01_HUMAN_Brenan_2016"
+          },
+          {
+            "alignment_score": -91.0,
+            "cluster_id": "OTC_HUMAN_Lo_2023",
+            "coverage": 0.7837150127226463,
+            "global_identity": 0.262987012987013,
+            "protein_id": "OTC_HUMAN_Lo_2023"
+          },
+          {
+            "alignment_score": -112.0,
+            "cluster_id": "P84126_THETH_Chan_2017",
+            "coverage": 0.6259541984732825,
+            "global_identity": 0.2926829268292683,
+            "protein_id": "P84126_THETH_Chan_2017"
+          },
+          {
+            "alignment_score": -83.0,
+            "cluster_id": "PAI1_HUMAN_Huttinger_2021",
+            "coverage": 0.8482587064676617,
+            "global_identity": 0.24633431085043989,
+            "protein_id": "PAI1_HUMAN_Huttinger_2021"
+          },
+          {
+            "alignment_score": -225.0,
+            "cluster_id": "PHOT_CHLRE_Chen_2023",
+            "coverage": 0.30025445292620867,
+            "global_identity": 0.3559322033898305,
+            "protein_id": "PHOT_CHLRE_Chen_2023"
+          },
+          {
+            "alignment_score": -111.0,
+            "cluster_id": "PRKN_HUMAN_Clausen_2023",
+            "coverage": 0.7462365591397849,
+            "global_identity": 0.2420749279538905,
+            "protein_id": "PRKN_HUMAN_Clausen_2023"
+          },
+          {
+            "alignment_score": -132.0,
+            "cluster_id": "Q6WV12_9MAXI_Somermeyer_2022",
+            "coverage": 0.55470737913486,
+            "global_identity": 0.2798165137614679,
+            "protein_id": "Q6WV12_9MAXI_Somermeyer_2022"
+          },
+          {
+            "alignment_score": -136.0,
+            "cluster_id": "RASK_HUMAN_Weng_2022_binding-DARPin_K55",
+            "coverage": 0.4732824427480916,
+            "global_identity": 0.2956989247311828,
+            "protein_id": "RASK_HUMAN_Weng_2022_binding-DARPin_K55"
+          },
+          {
+            "alignment_score": -227.0,
+            "cluster_id": "REV_HV1H2_Fernandes_2016",
+            "coverage": 0.2900763358778626,
+            "global_identity": 0.3684210526315789,
+            "protein_id": "REV_HV1H2_Fernandes_2016"
+          },
+          {
+            "alignment_score": -98.0,
+            "cluster_id": "RPC1_LAMBD_Li_2019_high-expression",
+            "coverage": 0.5954198473282443,
+            "global_identity": 0.2692307692307692,
+            "protein_id": "RPC1_LAMBD_Li_2019_high-expression"
+          },
+          {
+            "alignment_score": -87.0,
+            "cluster_id": "SERC_HUMAN_Xie_2023",
+            "coverage": 0.7913486005089059,
+            "global_identity": 0.2379421221864952,
+            "protein_id": "SERC_HUMAN_Xie_2023"
+          },
+          {
+            "alignment_score": -99.0,
+            "cluster_id": "TADBP_HUMAN_Bolognesi_2019",
+            "coverage": 0.8623188405797102,
+            "global_identity": 0.22128851540616246,
+            "protein_id": "TADBP_HUMAN_Bolognesi_2019"
+          },
+          {
+            "alignment_score": -142.0,
+            "cluster_id": "P84126_THETH_Chan_2017",
+            "coverage": 0.5699745547073791,
+            "global_identity": 0.2544642857142857,
+            "protein_id": "TRPC_THEMA_Chan_2017"
+          },
+          {
+            "alignment_score": -312.0,
+            "cluster_id": "2LUM.pdb",
+            "coverage": 0.1450381679389313,
+            "global_identity": 0.3508771929824561,
+            "protein_id": "1GB4.pdb_A27K"
+          },
+          {
+            "alignment_score": -298.0,
+            "cluster_id": "2KZJ.pdb",
+            "coverage": 0.13994910941475827,
+            "global_identity": 0.509090909090909,
+            "protein_id": "1LP1.pdb"
+          },
+          {
+            "alignment_score": -302.0,
+            "cluster_id": "1QCV.pdb",
+            "coverage": 0.13231552162849872,
+            "global_identity": 0.4230769230769231,
+            "protein_id": "1QCV.pdb"
+          },
+          {
+            "alignment_score": -335.0,
+            "cluster_id": "2PDD.pdb",
+            "coverage": 0.11195928753180662,
+            "global_identity": 0.36363636363636365,
+            "protein_id": "1W4E.pdb"
+          },
+          {
+            "alignment_score": -297.0,
+            "cluster_id": "2KZJ.pdb",
+            "coverage": 0.13740458015267176,
+            "global_identity": 0.48148148148148145,
+            "protein_id": "2B88.pdb_pross4"
+          },
+          {
+            "alignment_score": -306.0,
+            "cluster_id": "2EXD.pdb_V54A",
+            "coverage": 0.1475826972010178,
+            "global_identity": 0.3620689655172414,
+            "protein_id": "2EXD.pdb_V23S"
+          },
+          {
+            "alignment_score": -297.0,
+            "cluster_id": "2EXD.pdb_V54A",
+            "coverage": 0.1475826972010178,
+            "global_identity": 0.3793103448275862,
+            "protein_id": "2EXD.pdb_V54A"
+          },
+          {
+            "alignment_score": -308.0,
+            "cluster_id": "2K57.pdb",
+            "coverage": 0.13231552162849872,
+            "global_identity": 0.40384615384615385,
+            "protein_id": "2K57.pdb"
+          },
+          {
+            "alignment_score": -306.0,
+            "cluster_id": "2KZJ.pdb",
+            "coverage": 0.1272264631043257,
+            "global_identity": 0.4,
+            "protein_id": "2KZJ.pdb"
+          },
+          {
+            "alignment_score": -309.0,
+            "cluster_id": "2LUM.pdb",
+            "coverage": 0.14249363867684478,
+            "global_identity": 0.4107142857142857,
+            "protein_id": "2LUM.pdb"
+          },
+          {
+            "alignment_score": -286.0,
+            "cluster_id": "2KZJ.pdb",
+            "coverage": 0.1475826972010178,
+            "global_identity": 0.3793103448275862,
+            "protein_id": "2M5A.pdb"
+          },
+          {
+            "alignment_score": -285.0,
+            "cluster_id": "2KZJ.pdb",
+            "coverage": 0.1475826972010178,
+            "global_identity": 0.3793103448275862,
+            "protein_id": "2M5A.pdb_pross9"
+          },
+          {
+            "alignment_score": -317.0,
+            "cluster_id": "2MI6.pdb",
+            "coverage": 0.13994910941475827,
+            "global_identity": 0.4,
+            "protein_id": "2MI6.pdb"
+          },
+          {
+            "alignment_score": -327.0,
+            "cluster_id": "2MKX.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.48936170212765956,
+            "protein_id": "2MKX.pdb"
+          },
+          {
+            "alignment_score": -262.0,
+            "cluster_id": "2MLB.pdb_I5K",
+            "coverage": 0.183206106870229,
+            "global_identity": 0.4027777777777778,
+            "protein_id": "2MLB.pdb_I5K"
+          },
+          {
+            "alignment_score": -319.0,
+            "cluster_id": "2N35.pdb_V39D",
+            "coverage": 0.12213740458015267,
+            "global_identity": 0.4375,
+            "protein_id": "2N35.pdb_V39D"
+          },
+          {
+            "alignment_score": -335.0,
+            "cluster_id": "2PDD.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.27906976744186046,
+            "protein_id": "2PDD.pdb"
+          },
+          {
+            "alignment_score": -291.0,
+            "cluster_id": "2PFU.pdb",
+            "coverage": 0.183206106870229,
+            "global_identity": 0.3611111111111111,
+            "protein_id": "2PFU.pdb"
+          },
+          {
+            "alignment_score": -313.0,
+            "cluster_id": "2PTL.pdb_L38S",
+            "coverage": 0.15776081424936386,
+            "global_identity": 0.3709677419354839,
+            "protein_id": "2PTL.pdb_L38S"
+          },
+          {
+            "alignment_score": -300.0,
+            "cluster_id": "2LUM.pdb",
+            "coverage": 0.1450381679389313,
+            "global_identity": 0.40350877192982454,
+            "protein_id": "2ZW1.pdb_Y34A"
+          },
+          {
+            "alignment_score": -301.0,
+            "cluster_id": "3ZGK.pdb",
+            "coverage": 0.17557251908396945,
+            "global_identity": 0.34782608695652173,
+            "protein_id": "3ZGK.pdb"
+          },
+          {
+            "alignment_score": -311.0,
+            "cluster_id": "4HCK.pdb",
+            "coverage": 0.15012722646310434,
+            "global_identity": 0.3728813559322034,
+            "protein_id": "4HCK.pdb"
+          },
+          {
+            "alignment_score": -284.0,
+            "cluster_id": "5KPH.pdb",
+            "coverage": 0.17557251908396945,
+            "global_identity": 0.391304347826087,
+            "protein_id": "5KPH.pdb"
+          },
+          {
+            "alignment_score": -304.0,
+            "cluster_id": "5VWE.pdb",
+            "coverage": 0.13740458015267176,
+            "global_identity": 0.3888888888888889,
+            "protein_id": "5VWE.pdb"
+          },
+          {
+            "alignment_score": -325.0,
+            "cluster_id": "GG|run3_0687_0004.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.3404255319148936,
+            "protein_id": "EA|run1_0153_0005.pdb"
+          },
+          {
+            "alignment_score": -332.0,
+            "cluster_id": "EA|run3_0525_0006.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.425531914893617,
+            "protein_id": "EA|run3_0525_0006.pdb"
+          },
+          {
+            "alignment_score": -326.0,
+            "cluster_id": "GG|run3_0687_0004.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.3404255319148936,
+            "protein_id": "EA|run3_1140_0005.pdb"
+          },
+          {
+            "alignment_score": -329.0,
+            "cluster_id": "EEHEE_rd3_0809.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3488372093023256,
+            "protein_id": "EEHEE_rd3_0809.pdb"
+          },
+          {
+            "alignment_score": -328.0,
+            "cluster_id": "EHEE_rd2_0251.pdb",
+            "coverage": 0.10178117048346055,
+            "global_identity": 0.425,
+            "protein_id": "EHEE_rd2_0251.pdb"
+          },
+          {
+            "alignment_score": -337.0,
+            "cluster_id": "EHEE_rd4_0840.pdb",
+            "coverage": 0.10178117048346055,
+            "global_identity": 0.375,
+            "protein_id": "EHEE_rd4_0840.pdb"
+          },
+          {
+            "alignment_score": -317.0,
+            "cluster_id": "GG|run3_0687_0004.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.3404255319148936,
+            "protein_id": "GG|run3_0687_0004.pdb"
+          },
+          {
+            "alignment_score": -322.0,
+            "cluster_id": "HEEH_KT_rd6_0015.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3953488372093023,
+            "protein_id": "HEEH_KT_rd6_0015.pdb"
+          },
+          {
+            "alignment_score": -323.0,
+            "cluster_id": "HEEH_KT_rd6_0403.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.4418604651162791,
+            "protein_id": "HEEH_KT_rd6_0403.pdb"
+          },
+          {
+            "alignment_score": -332.0,
+            "cluster_id": "HEEH_KT_rd6_0595.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3953488372093023,
+            "protein_id": "HEEH_KT_rd6_0595.pdb"
+          },
+          {
+            "alignment_score": -329.0,
+            "cluster_id": "HEEH_KT_rd6_1930.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.4186046511627907,
+            "protein_id": "HEEH_KT_rd6_1930.pdb"
+          },
+          {
+            "alignment_score": -317.0,
+            "cluster_id": "HEEH_KT_rd6_2371.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.46511627906976744,
+            "protein_id": "HEEH_KT_rd6_2371.pdb"
+          },
+          {
+            "alignment_score": -332.0,
+            "cluster_id": "HEEH_KT_rd6_2853.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3953488372093023,
+            "protein_id": "HEEH_KT_rd6_2853.pdb"
+          },
+          {
+            "alignment_score": -321.0,
+            "cluster_id": "HEEH_KT_rd6_3636.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.4883720930232558,
+            "protein_id": "HEEH_KT_rd6_3636.pdb"
+          },
+          {
+            "alignment_score": -326.0,
+            "cluster_id": "HEEH_rd3_0055.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3488372093023256,
+            "protein_id": "HEEH_rd3_0055.pdb"
+          },
+          {
+            "alignment_score": -316.0,
+            "cluster_id": "HHH_rd1_0244.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3953488372093023,
+            "protein_id": "HHH_rd1_0244.pdb"
+          },
+          {
+            "alignment_score": -327.0,
+            "cluster_id": "HHH_rd4_0019.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.3953488372093023,
+            "protein_id": "HHH_rd4_0017.pdb"
+          },
+          {
+            "alignment_score": -311.0,
+            "cluster_id": "HHH_rd4_0019.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.46511627906976744,
+            "protein_id": "HHH_rd4_0019.pdb"
+          },
+          {
+            "alignment_score": -325.0,
+            "cluster_id": "HHH_rd4_0019.pdb",
+            "coverage": 0.10941475826972011,
+            "global_identity": 0.4418604651162791,
+            "protein_id": "HHH_rd4_0122.pdb"
+          },
+          {
+            "alignment_score": -317.0,
+            "cluster_id": "XX|run6_1081_0004.pdb",
+            "coverage": 0.11959287531806616,
+            "global_identity": 0.48936170212765956,
+            "protein_id": "XX|run6_1081_0004.pdb"
+          },
+          {
+            "alignment_score": -323.0,
+            "cluster_id": "r11_541_TrROS_Hall.pdb",
+            "coverage": 0.12468193384223919,
+            "global_identity": 0.30612244897959184,
+            "protein_id": "r11_541_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -293.0,
+            "cluster_id": "r15_464_TrROS_Hall.pdb",
+            "coverage": 0.15267175572519084,
+            "global_identity": 0.4166666666666667,
+            "protein_id": "r15_464_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -307.0,
+            "cluster_id": "r3_211_TrROS_Hall.pdb",
+            "coverage": 0.1297709923664122,
+            "global_identity": 0.45098039215686275,
+            "protein_id": "r3_211_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -277.0,
+            "cluster_id": "r6_859_TrROS_Hall.pdb",
+            "coverage": 0.14249363867684478,
+            "global_identity": 0.4107142857142857,
+            "protein_id": "r6_859_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -308.0,
+            "cluster_id": "r6_869_TrROS_Hall.pdb",
+            "coverage": 0.14249363867684478,
+            "global_identity": 0.42857142857142855,
+            "protein_id": "r6_869_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -295.0,
+            "cluster_id": "r9_340_TrROS_Hall.pdb",
+            "coverage": 0.17557251908396945,
+            "global_identity": 0.3333333333333333,
+            "protein_id": "r9_340_TrROS_Hall.pdb"
+          },
+          {
+            "alignment_score": -320.0,
+            "cluster_id": "v2_2LLW.pdb",
+            "coverage": 0.1297709923664122,
+            "global_identity": 0.3333333333333333,
+            "protein_id": "v2_2LLW.pdb"
+          },
+          {
+            "alignment_score": -317.0,
+            "cluster_id": "v2_6CQ7.pdb",
+            "coverage": 0.13231552162849872,
+            "global_identity": 0.4230769230769231,
+            "protein_id": "v2_6CQ7.pdb"
+          }
+        ],
+        "training_sequences_compared": 78,
+        "v1_seen_status": "exploratory; excluded from confirmatory family evaluation under R13"
+      },
+      "TP63": {
+        "cluster_id": null,
+        "cluster_id_status": "not provided",
+        "pairwise_identity_status": "not computed; sequence is unverified-by-source and quarantined under R19",
+        "protein_id": "TP63",
+        "training_cohort_member": false
+      },
+      "TP73": {
+        "cluster_id": null,
+        "cluster_id_status": "not provided",
+        "pairwise_identity_status": "not computed; sequence is unverified-by-source and quarantined under R19",
+        "protein_id": "TP73",
+        "training_cohort_member": false
+      }
+    },
+    "pten_negative_control": {
+      "cluster_id": null,
+      "cluster_id_status": "not provided for the case-study assay",
+      "is_p53_family_member": false,
+      "protein_id": "P60484",
+      "training_cohort_member": false
+    },
+    "release_sequence_pairwise_identity_status": "not reported because the release sequences have no source-verifiable manifest/checksum and are quarantined",
+    "training_assay_count": 78,
+    "training_membership_id_overlap": [],
+    "training_protein_ids_sha256": "0e94f90e03bd8d6d4a5aba7fd7918748aa66895a14a9f377f0decdb504fdbd97",
+    "training_sequence_set_sha256": "f301fca44adf935c7a3b6a969082abb94d45eda876ae36ecdd2ab0fc14c06858"
+  },
+  "schema_version": 1,
+  "source_artifact_checksums": {
+    "docs/loop/DATA_INVENTORY.json": "dda5e0628255e23b238b65f98f9defd104820fb494140a707b39eef3b40c5a2c",
+    "docs/loop/v2/DATA_INVENTORY_V2.json": "0447649df369670dd8125fa755d23b6c0faef18e9d28e875e50f2002ff359db9",
+    "reports/tables/test_case_study_P04637_variants.csv": "395a5a82ba18b588b02f5982205c55cd747a61b8edbe1f8e91b1167a8b2befaa"
+  }
+}

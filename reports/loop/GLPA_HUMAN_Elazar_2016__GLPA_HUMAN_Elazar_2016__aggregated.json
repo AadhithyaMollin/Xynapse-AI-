@@ -1,0 +1,220 @@
+{
+  "aggregate": {
+    "across_assay_comparisons": {
+      "as_is:adaptive_full_vs_random": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      },
+      "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      },
+      "sign_flipped:adaptive_full_vs_random": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      },
+      "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+        "losses": 0,
+        "ties": 0,
+        "wins": 1
+      }
+    },
+    "by_assay_condition_strategy": [
+      {
+        "EF@B_ci_high": 2.5,
+        "EF@B_ci_low": 2.5,
+        "EF@B_mean": 2.5,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_full"
+      },
+      {
+        "EF@B_ci_high": 2.3611111111111116,
+        "EF@B_ci_low": 2.3611111111111116,
+        "EF@B_mean": 2.3611111111111116,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_greedy"
+      },
+      {
+        "EF@B_ci_high": 2.2222222222222223,
+        "EF@B_ci_low": 2.2222222222222223,
+        "EF@B_mean": 2.2222222222222223,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "adaptive_ucb"
+      },
+      {
+        "EF@B_ci_high": 1.1111111111111112,
+        "EF@B_ci_low": 1.1111111111111112,
+        "EF@B_mean": 1.1111111111111112,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "max_variance"
+      },
+      {
+        "EF@B_ci_high": 1.1064814814814816,
+        "EF@B_ci_low": 0.9259259259259258,
+        "EF@B_mean": 1.0185185185185184,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "random"
+      },
+      {
+        "EF@B_ci_high": 0.1388888888888889,
+        "EF@B_ci_low": 0.1388888888888889,
+        "EF@B_mean": 0.1388888888888889,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "zeroshot_naive_sign"
+      },
+      {
+        "EF@B_ci_high": 1.8055555555555558,
+        "EF@B_ci_low": 1.8055555555555558,
+        "EF@B_mean": 1.8055555555555558,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "as_is",
+        "n_seeds": 30,
+        "strategy": "zeroshot_oracle_sign"
+      },
+      {
+        "EF@B_ci_high": 2.5,
+        "EF@B_ci_low": 2.5,
+        "EF@B_mean": 2.5,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_full"
+      },
+      {
+        "EF@B_ci_high": 2.3611111111111116,
+        "EF@B_ci_low": 2.3611111111111116,
+        "EF@B_mean": 2.3611111111111116,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_greedy"
+      },
+      {
+        "EF@B_ci_high": 2.2222222222222223,
+        "EF@B_ci_low": 2.2222222222222223,
+        "EF@B_mean": 2.2222222222222223,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "adaptive_ucb"
+      },
+      {
+        "EF@B_ci_high": 1.1111111111111112,
+        "EF@B_ci_low": 1.1111111111111112,
+        "EF@B_mean": 1.1111111111111112,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "max_variance"
+      },
+      {
+        "EF@B_ci_high": 1.1064814814814816,
+        "EF@B_ci_low": 0.9259259259259258,
+        "EF@B_mean": 1.0185185185185184,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "random"
+      },
+      {
+        "EF@B_ci_high": 1.8055555555555558,
+        "EF@B_ci_low": 1.8055555555555558,
+        "EF@B_mean": 1.8055555555555558,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "zeroshot_naive_sign"
+      },
+      {
+        "EF@B_ci_high": 1.8055555555555558,
+        "EF@B_ci_low": 1.8055555555555558,
+        "EF@B_mean": 1.8055555555555558,
+        "assay_id": "GLPA_HUMAN_Elazar_2016",
+        "condition": "sign_flipped",
+        "n_seeds": 30,
+        "strategy": "zeroshot_oracle_sign"
+      }
+    ],
+    "wilcoxon_primary_ef": {
+      "as_is:adaptive_full_vs_random": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "as_is:adaptive_full_vs_zeroshot_oracle_sign": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "sign_flipped:adaptive_full_vs_random": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      },
+      "sign_flipped:adaptive_full_vs_zeroshot_oracle_sign": {
+        "n_assays": 1,
+        "status": "descriptive only"
+      }
+    }
+  },
+  "assay_data_summary": {
+    "coverage_fraction_of_labels": 1.0,
+    "coverage_fraction_of_scored_pool": 0.08596491228070176,
+    "label_distribution": {
+      "max": 1.0,
+      "median": 0.5020408163265306,
+      "min": 0.004081632653061225,
+      "n": 245
+    },
+    "n_intersection": 245,
+    "n_labels": 245,
+    "n_scored": 2850
+  },
+  "assay_id": "GLPA_HUMAN_Elazar_2016",
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "5d822bbc957bf410bacec600a91b00ee2a6ed2ec77f7656a06f2796fb9340e20",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "50813d896df7c1a2ecaf390b08863a1eebb75b54dcdfec52e09684530f313823",
+    "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "GLPA_HUMAN_Elazar_2016"
+  ],
+  "episode_count": 420,
+  "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+  "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+  "mode": "full",
+  "n_seeds": 30,
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "primary_metric": "EF@B",
+  "protein_id": "GLPA_HUMAN_Elazar_2016",
+  "seed_base": 20261129,
+  "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+  "split": "test",
+  "strategy_names": [
+    "adaptive_full",
+    "adaptive_greedy",
+    "adaptive_ucb",
+    "max_variance",
+    "random",
+    "zeroshot_naive_sign",
+    "zeroshot_oracle_sign"
+  ],
+  "target": "function",
+  "variance_inflation": 1.2607816494733861,
+  "working_tree_dirty": false
+}

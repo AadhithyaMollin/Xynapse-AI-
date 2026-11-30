@@ -1,0 +1,139 @@
+{
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "1H8K.pdb_R44S:features_tier1.parquet": "37a7a550fe36075c6fdff4e60cbe1d9e7332544f270b1a1974abe0e62b198489",
+    "1H8K.pdb_R44S:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "1H8K.pdb_R44S:predictions.parquet": "cf0d7e686c69f3df5bbdfdf2fe41e6423d92d55f9a3720e8df4c0dfec5006507",
+    "1H8K.pdb_R44S:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "2KVV.pdb:features_tier1.parquet": "75c318a3dd2068e4b3420c4756e1b6d6b0fb18dd13230e764d388f3ced3db4b9",
+    "2KVV.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "2KVV.pdb:predictions.parquet": "ae1ccb6a5f8d6517efc47dfbb40e881237b142215e06652911475e5950e1fdc4",
+    "2KVV.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "EEHEE_rd2_0770.pdb:features_tier1.parquet": "d4734f43d1d31b451c1d45756dafb014de88f7147bcffe75ac0cea86e90e5176",
+    "EEHEE_rd2_0770.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "EEHEE_rd2_0770.pdb:predictions.parquet": "e94c7a60beeae7aa0922f61b69395b08f47513c8b8cb595fd1c94e5be6546f58",
+    "EEHEE_rd2_0770.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f",
+    "LYAM1_HUMAN_Elazar_2016:features_tier1.parquet": "46c88870447efad306cbd47f64ae8edbe9d440a98cdcc3e73c0a32372b636f97",
+    "LYAM1_HUMAN_Elazar_2016:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "LYAM1_HUMAN_Elazar_2016:predictions.parquet": "9438498c0eeeaadd20b340b7b80f6c88109e6b644c0fa3f033374761c5e05023",
+    "LYAM1_HUMAN_Elazar_2016:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "NUD15_HUMAN_Suiter_2020:features_tier1.parquet": "4567d89012769b43be54461f457402c406a9fc105adedc5c18015554e516019b",
+    "NUD15_HUMAN_Suiter_2020:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "NUD15_HUMAN_Suiter_2020:predictions.parquet": "73148038eb79f77f8f890d8357f499751b47526a4faf9657188312858d30c165",
+    "NUD15_HUMAN_Suiter_2020:processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b",
+    "v2_2KIS.pdb:features_tier1.parquet": "dfdd63cbb81f9a66ea7be3c430c9b796bb10caa30a9feda3541ebdc3f7684791",
+    "v2_2KIS.pdb:model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "v2_2KIS.pdb:predictions.parquet": "94b47239006c002c113c48ffe739462cab80c2be6bee091eef5fe2c7874a6822",
+    "v2_2KIS.pdb:processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "1H8K.pdb_R44S",
+    "2KVV.pdb",
+    "EEHEE_rd2_0770.pdb",
+    "LYAM1_HUMAN_Elazar_2016",
+    "NUD15_HUMAN_Suiter_2020",
+    "v2_2KIS.pdb"
+  ],
+  "dev_tuning_artifact": "dev_tuning.json",
+  "mode": "full",
+  "n_seeds": 30,
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "seed_values": [
+    20261129,
+    20261130,
+    20261131,
+    20261132,
+    20261133,
+    20261134,
+    20261135,
+    20261136,
+    20261137,
+    20261138,
+    20261139,
+    20261140,
+    20261141,
+    20261142,
+    20261143,
+    20261144,
+    20261145,
+    20261146,
+    20261147,
+    20261148,
+    20261149,
+    20261150,
+    20261151,
+    20261152,
+    20261153,
+    20261154,
+    20261155,
+    20261156,
+    20261157,
+    20261158
+  ],
+  "selection": {
+    "function": {
+      "calibration_predictions": 561420,
+      "dev_interval_coverage_after_inflation": 0.8000427487442556,
+      "dev_interval_coverage_before_inflation": 0.6739873891204445,
+      "mean_dev_ef": 2.083333333333333,
+      "n_grid_evaluations": 36,
+      "parameters": {
+        "explore_frac": 0.0,
+        "max_per_position": 3,
+        "ucb_beta": 0.5
+      },
+      "per_assay_mean_EF@B": [
+        {
+          "assay_id": "NUD15_HUMAN_Suiter_2020",
+          "mean_EF@B": 1.944444444444444,
+          "n_seeds": 30
+        },
+        {
+          "assay_id": "LYAM1_HUMAN_Elazar_2016",
+          "mean_EF@B": 2.2222222222222223,
+          "n_seeds": 30
+        }
+      ],
+      "variance_inflation": 1.2607816494733861
+    },
+    "stability": {
+      "calibration_predictions": 665460,
+      "dev_interval_coverage_after_inflation": 0.8000180326390768,
+      "dev_interval_coverage_before_inflation": 0.4835452168424849,
+      "mean_dev_ef": 5.381944444444445,
+      "n_grid_evaluations": 36,
+      "parameters": {
+        "explore_frac": 0.0,
+        "max_per_position": 3,
+        "ucb_beta": 0.5
+      },
+      "per_assay_mean_EF@B": [
+        {
+          "assay_id": "v2_2KIS.pdb",
+          "mean_EF@B": 4.444444444444445,
+          "n_seeds": 30
+        },
+        {
+          "assay_id": "2KVV.pdb",
+          "mean_EF@B": 5.277777777777776,
+          "n_seeds": 30
+        },
+        {
+          "assay_id": "EEHEE_rd2_0770.pdb",
+          "mean_EF@B": 7.083333333333335,
+          "n_seeds": 30
+        },
+        {
+          "assay_id": "1H8K.pdb_R44S",
+          "mean_EF@B": 4.722222222222223,
+          "n_seeds": 30
+        }
+      ],
+      "variance_inflation": 1.4988700259483547
+    }
+  },
+  "selection_rule": "maximize the unweighted mean of per-assay adaptive_full EF@B over as_is dev episodes; exact ties prefer registered defaults, then closest defaults, then stable numeric order",
+  "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+  "split": "dev"
+}

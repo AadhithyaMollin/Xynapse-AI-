@@ -1,0 +1,581 @@
+{
+  "assay_id": "r11_80_TrROS_Hall.pdb",
+  "condition": "sign_flipped",
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "dbfde4f2ea5855ff7e92548dffeea59877d467465e3c42cba55b318a48890acb",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "68af7866be5d34a70b24e7b1ccbe60e6016011116be8df0c7009a98ae0ee144f",
+    "processed:labels_ddg.parquet": "19c7dfe3c2ac0d608209e4ca5e9c70936dc448cd3cf724288f0d0748d84af65f"
+  },
+  "dataset_ids": [
+    "r11_80_TrROS_Hall.pdb"
+  ],
+  "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+  "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+  "metrics": {
+    "EF@B": 1.111111111111111,
+    "best_found_percentile": 0.9934924078091106,
+    "direction_correct_final": true,
+    "discovery_curve_auc": 0.07731481481481481,
+    "hits_in_top_q": 8,
+    "interval_coverage_final": 0.8670588235294118,
+    "n_queried": 72,
+    "q": 0.1
+  },
+  "objective": "minimize",
+  "pool": {
+    "n_intersection": 922,
+    "n_labeled_without_score": 0,
+    "n_oracle_labeled": 922,
+    "n_scored": 931,
+    "n_scored_without_label": 9,
+    "top_q_count": 93
+  },
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "rounds": [
+    {
+      "adapter_oracle_spearman_unqueried": 0.32107107913478894,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          14,
+          "L",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          12,
+          "A",
+          "F"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          12,
+          "A",
+          "T"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          14,
+          "L",
+          "W"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          9,
+          "D",
+          "M"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          29,
+          "E",
+          "G"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          8,
+          "E",
+          "L"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          5,
+          "V",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          2,
+          "K",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          41,
+          "L",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          32,
+          "K",
+          "H"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          10,
+          "E",
+          "S"
+        ]
+      ],
+      "best_value_percentile": 0.8373101952277657,
+      "cumulative_queries": 12,
+      "direction_ci": [
+        -0.8844765342960289,
+        0.01816745979652053
+      ],
+      "direction_correct": null,
+      "direction_rho": -0.5524475524475525,
+      "direction_state": "ambiguous",
+      "hits_in_top_q": 0,
+      "interval_coverage_unqueried": 0.798901098901099,
+      "round": 1
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.534551375629974,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          28,
+          "E",
+          "W"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          17,
+          "L",
+          "M"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          6,
+          "L",
+          "F"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          16,
+          "G",
+          "V"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          49,
+          "T",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          38,
+          "A",
+          "D"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          45,
+          "E",
+          "H"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          46,
+          "V",
+          "G"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          7,
+          "S",
+          "G"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          28,
+          "E",
+          "I"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          8,
+          "E",
+          "I"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          20,
+          "E",
+          "Q"
+        ]
+      ],
+      "best_value_percentile": 0.9934924078091106,
+      "cumulative_queries": 24,
+      "direction_ci": [
+        -0.8392080190551807,
+        -0.1701616812706109
+      ],
+      "direction_correct": true,
+      "direction_rho": -0.5730434782608694,
+      "direction_state": "resolved_negative",
+      "hits_in_top_q": 2,
+      "interval_coverage_unqueried": 0.8474387527839644,
+      "round": 2
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.5773946138202747,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          29,
+          "E",
+          "N"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          31,
+          "E",
+          "M"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          35,
+          "L",
+          "N"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          30,
+          "K",
+          "T"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          28,
+          "E",
+          "V"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          35,
+          "L",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          17,
+          "L",
+          "V"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          34,
+          "A",
+          "D"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          18,
+          "S",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          48,
+          "I",
+          "F"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          32,
+          "K",
+          "T"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          9,
+          "D",
+          "S"
+        ]
+      ],
+      "best_value_percentile": 0.9934924078091106,
+      "cumulative_queries": 36,
+      "direction_ci": [
+        -0.8051070807846534,
+        -0.25622011541838147
+      ],
+      "direction_correct": true,
+      "direction_rho": -0.5688545688545689,
+      "direction_state": "resolved_negative",
+      "hits_in_top_q": 3,
+      "interval_coverage_unqueried": 0.8769751693002258,
+      "round": 3
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.6044975909068953,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          38,
+          "A",
+          "I"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          27,
+          "E",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          46,
+          "V",
+          "I"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          4,
+          "L",
+          "D"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          42,
+          "G",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          28,
+          "E",
+          "N"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          33,
+          "L",
+          "E"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          46,
+          "V",
+          "E"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          40,
+          "K",
+          "V"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          41,
+          "L",
+          "C"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          6,
+          "L",
+          "N"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          3,
+          "V",
+          "I"
+        ]
+      ],
+      "best_value_percentile": 0.9934924078091106,
+      "cumulative_queries": 48,
+      "direction_ci": [
+        -0.7397027553147993,
+        -0.30645631554025304
+      ],
+      "direction_correct": true,
+      "direction_rho": -0.5581849761181068,
+      "direction_state": "resolved_negative",
+      "hits_in_top_q": 6,
+      "interval_coverage_unqueried": 0.8089244851258581,
+      "round": 4
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.6159570983224615,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          14,
+          "L",
+          "D"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          31,
+          "E",
+          "D"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          2,
+          "K",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          5,
+          "V",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          40,
+          "K",
+          "H"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          24,
+          "N",
+          "R"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          40,
+          "K",
+          "W"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          30,
+          "K",
+          "Q"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          41,
+          "L",
+          "Q"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          14,
+          "L",
+          "C"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          6,
+          "L",
+          "A"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          26,
+          "S",
+          "V"
+        ]
+      ],
+      "best_value_percentile": 0.9934924078091106,
+      "cumulative_queries": 60,
+      "direction_ci": [
+        -0.7585996967926575,
+        -0.36175070204973125
+      ],
+      "direction_correct": true,
+      "direction_rho": -0.5946651847735483,
+      "direction_state": "resolved_negative",
+      "hits_in_top_q": 7,
+      "interval_coverage_unqueried": 0.8051044083526682,
+      "round": 5
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.6223219360450164,
+      "batch_keys": [
+        [
+          "r11_80_TrROS_Hall.pdb",
+          6,
+          "L",
+          "V"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          18,
+          "S",
+          "P"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          13,
+          "E",
+          "C"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          39,
+          "K",
+          "P"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          30,
+          "K",
+          "F"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          10,
+          "E",
+          "C"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          4,
+          "L",
+          "T"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          2,
+          "K",
+          "G"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          44,
+          "D",
+          "Y"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          13,
+          "E",
+          "P"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          48,
+          "I",
+          "N"
+        ],
+        [
+          "r11_80_TrROS_Hall.pdb",
+          20,
+          "E",
+          "S"
+        ]
+      ],
+      "best_value_percentile": 0.9934924078091106,
+      "cumulative_queries": 72,
+      "direction_ci": [
+        -0.7173976766110775,
+        -0.32342687975685275
+      ],
+      "direction_correct": true,
+      "direction_rho": -0.5463052286320665,
+      "direction_state": "resolved_negative",
+      "hits_in_top_q": 8,
+      "interval_coverage_unqueried": 0.8670588235294118,
+      "round": 6
+    }
+  ],
+  "seed": 20261149,
+  "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+  "split": "test",
+  "strategy": "random",
+  "target": "stability",
+  "true_direction_sign": -1,
+  "variance_inflation": 1.4988700259483547,
+  "working_tree_dirty": false
+}

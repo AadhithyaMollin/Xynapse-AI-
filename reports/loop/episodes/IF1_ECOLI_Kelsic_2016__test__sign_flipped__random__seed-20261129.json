@@ -1,0 +1,581 @@
+{
+  "assay_id": "IF1_ECOLI_Kelsic_2016",
+  "condition": "sign_flipped",
+  "config_hash": "e84a2017d3e0eead3d40200d53d22000fc6b3b0ef325be60ca062e2007edf69d",
+  "data_origin": "REAL",
+  "dataset_checksums": {
+    "features_tier1.parquet": "a0b91012afb77e5f34caff43ffe361f1e21f79ba4acd7c4b10a9f5034c95e7f7",
+    "model_artifact_manifest.json": "1489563f242f965959f8bed908daae2bd59fb5a3f0bb4030f23685cdf04c96a5",
+    "predictions.parquet": "a19b345c682de2f39d90935e7ea66673e23cec8cfcc2f8ee58f449ccf2652a45",
+    "processed:labels_function.parquet": "c09f6d98281b4ce585a9673e4f3884bcf8eb4dbeb7968518ff135a94dd84392b"
+  },
+  "dataset_ids": [
+    "IF1_ECOLI_Kelsic_2016"
+  ],
+  "frozen_loop_params_sha256": "4c7ade110e184db31b40e9936616e86982d51e10b006f96bef41ad1d2a15991e",
+  "git_sha": "2e10852e34d2e95110db988fea37725d11e87f99",
+  "metrics": {
+    "EF@B": 0.8333333333333333,
+    "best_found_percentile": 0.9956108266276518,
+    "direction_correct_final": true,
+    "discovery_curve_auc": 0.0736111111111111,
+    "hits_in_top_q": 6,
+    "interval_coverage_final": 0.864092664092664,
+    "n_queried": 72,
+    "q": 0.1
+  },
+  "objective": "minimize",
+  "pool": {
+    "n_intersection": 1367,
+    "n_labeled_without_score": 0,
+    "n_oracle_labeled": 1367,
+    "n_scored": 1368,
+    "n_scored_without_label": 1,
+    "top_q_count": 137
+  },
+  "prereg_commit": "8f166fd61ba7ac5a3ae624f1c39692975c76221f",
+  "rounds": [
+    {
+      "adapter_oracle_spearman_unqueried": 0.48240100493261207,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          67,
+          "I",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          54,
+          "T",
+          "R"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          28,
+          "N",
+          "T"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          2,
+          "A",
+          "N"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          47,
+          "I",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          69,
+          "F",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          10,
+          "Q",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          40,
+          "M",
+          "Y"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          35,
+          "H",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          56,
+          "E",
+          "S"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          42,
+          "K",
+          "Y"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          44,
+          "Y",
+          "S"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 12,
+      "direction_ci": [
+        0.15686413952688116,
+        0.9355047634763582
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.7087762928807289,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 1,
+      "interval_coverage_unqueried": 0.6177121771217712,
+      "round": 1
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.4994016818970708,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          19,
+          "N",
+          "D"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          5,
+          "D",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          30,
+          "H",
+          "C"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          47,
+          "I",
+          "N"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          69,
+          "F",
+          "A"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          61,
+          "D",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          7,
+          "I",
+          "W"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          72,
+          "R",
+          "L"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          52,
+          "K",
+          "H"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          9,
+          "M",
+          "K"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          21,
+          "M",
+          "S"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          51,
+          "D",
+          "E"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 24,
+      "direction_ci": [
+        0.2714250692158032,
+        0.8707262444961879
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.6490655023918184,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 3,
+      "interval_coverage_unqueried": 0.7885331347728965,
+      "round": 2
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.537459989686623,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          67,
+          "I",
+          "S"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          38,
+          "G",
+          "Y"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          26,
+          "L",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          39,
+          "K",
+          "C"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          38,
+          "G",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          64,
+          "K",
+          "L"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          70,
+          "R",
+          "G"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          14,
+          "L",
+          "K"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          10,
+          "Q",
+          "W"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          22,
+          "F",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          42,
+          "K",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          19,
+          "N",
+          "P"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 36,
+      "direction_ci": [
+        0.33866591899526266,
+        0.7832889192614724
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.6032502208793985,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 3,
+      "interval_coverage_unqueried": 0.7873779113448535,
+      "round": 3
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.5385279760704227,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          69,
+          "F",
+          "R"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          67,
+          "I",
+          "N"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          70,
+          "R",
+          "H"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          44,
+          "Y",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          67,
+          "I",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          66,
+          "R",
+          "V"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          44,
+          "Y",
+          "R"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          42,
+          "K",
+          "A"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          14,
+          "L",
+          "V"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          29,
+          "G",
+          "V"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          15,
+          "E",
+          "C"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          27,
+          "E",
+          "P"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 48,
+      "direction_ci": [
+        0.1074706096620716,
+        0.6415059096069368
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.3982980318243592,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 4,
+      "interval_coverage_unqueried": 0.8423047763457164,
+      "round": 4
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.515552248541536,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          45,
+          "I",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          1,
+          "M",
+          "D"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          30,
+          "H",
+          "W"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          9,
+          "M",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          23,
+          "R",
+          "Y"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          18,
+          "P",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          63,
+          "S",
+          "Y"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          69,
+          "F",
+          "P"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          7,
+          "I",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          14,
+          "L",
+          "W"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          57,
+          "L",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          64,
+          "K",
+          "C"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 60,
+      "direction_ci": [
+        0.10099980808195425,
+        0.5926252848457213
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.36529073761962527,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 4,
+      "interval_coverage_unqueried": 0.8469778117827085,
+      "round": 5
+    },
+    {
+      "adapter_oracle_spearman_unqueried": 0.5520334444003561,
+      "batch_keys": [
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          34,
+          "A",
+          "V"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          59,
+          "P",
+          "E"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          49,
+          "T",
+          "D"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          15,
+          "E",
+          "L"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          32,
+          "V",
+          "L"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          19,
+          "N",
+          "Q"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          46,
+          "R",
+          "G"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          6,
+          "N",
+          "C"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          68,
+          "V",
+          "F"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          72,
+          "R",
+          "S"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          17,
+          "L",
+          "W"
+        ],
+        [
+          "IF1_ECOLI_Kelsic_2016",
+          38,
+          "G",
+          "W"
+        ]
+      ],
+      "best_value_percentile": 0.9956108266276518,
+      "cumulative_queries": 72,
+      "direction_ci": [
+        0.15020116370670752,
+        0.58048708212109
+      ],
+      "direction_correct": true,
+      "direction_rho": 0.3833695337209853,
+      "direction_state": "resolved_positive",
+      "hits_in_top_q": 6,
+      "interval_coverage_unqueried": 0.864092664092664,
+      "round": 6
+    }
+  ],
+  "seed": 20261129,
+  "source_tree_sha256": "165d52653a1f5f2663adfbac64e25228cf16ac8b4d0e6ba6e27427cf0bdf3ba8",
+  "split": "test",
+  "strategy": "random",
+  "target": "function",
+  "true_direction_sign": 1,
+  "variance_inflation": 1.2607816494733861,
+  "working_tree_dirty": false
+}
