@@ -21,10 +21,11 @@ The optional structure views fetch AlphaFold structures only when enabled. The i
 
 ## Streamlit Community Cloud
 
-1. Publish the repository branch containing the app and its required files.
-2. In Streamlit Community Cloud, select `app/app.py` as the entry point and use `requirements.txt`.
-3. Use Python 3.12 and leave `XYNAPSE_DATA_ROOT` unset to use the repository's `processed/` tables.
-4. Open the public app and verify the Choose protein page, PTEN Prediction Workspace, Lab Loop heatmaps, and py3Dmol view.
-5. To verify the DMS demonstration, start it from the Lab Loop and allow the one-time verified download from `marks.hms.harvard.edu`.
+1. Select repository `AadhithyaMollin/Xynapse-AI-`.
+2. Select branch `Innovation-prototyping`.
+3. Set the main file path to `app/app.py` and use `requirements.txt`.
+4. In Advanced settings, select Python 3.12. Leave `XYNAPSE_DATA_ROOT` unset to use the repository's `processed/` tables. No Streamlit secrets are required.
+5. Open the public app and verify the Choose protein page, PTEN Prediction Workspace, Lab Loop heatmaps, and py3Dmol view.
+6. To verify the DMS demonstration, start it from the Lab Loop and allow the one-time verified download from `marks.hms.harvard.edu`.
 
 The repository does not include ESM-2 pretrained weights or the raw ProteinGym archive. The DMS archive is fetched from its recorded source on demand. For an uncached accession, the app verifies and restores the frozen model files from the committed model bundle, then the pipeline may download ESM-2 weights from Hugging Face; this requires outbound network access and sufficient Cloud resources. Do not claim a Cloud deployment is verified until its build and runtime have been opened and checked.
