@@ -696,7 +696,7 @@ def _render_overview(frame: pd.DataFrame, protein_id: str, protein_name: str, so
     st.caption(f"**Prediction table:** {source_label}")
     profile_columns = st.columns(5)
     profile_values = [
-        ("UniProt accession", str(protein_metadata.get("uniprot_id") or "Not supplied")),
+        ("UniProt accession", str(protein_metadata.get("uniprot_id") or protein_id)),
         ("Reference length", f"{sequence_length:,} aa" if sequence_length else "Not supplied"),
         ("Positions represented", f"{counts['positions']:,}"),
         ("Mutation records", f"{counts['mutations']:,}"),

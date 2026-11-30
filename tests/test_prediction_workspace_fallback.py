@@ -71,3 +71,7 @@ def test_quarantined_release_caption_is_not_shown_for_generated_accessions():
         assert not app.exception
         visible_captions = "\n".join(item.value for item in app.caption)
         assert "quarantined" not in visible_captions.casefold()
+        assert any(
+            metric.label == "UniProt accession" and metric.value == accession
+            for metric in app.metric
+        )
