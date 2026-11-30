@@ -26,7 +26,7 @@ def test_synthetic_first_round_uses_uncertain_candidates_and_stable_placeholders
 
     assert first["Mutation"].tolist() == ["C1A", "D2G"]
     assert first.equals(repeated)
-    assert first["Mock score (synthetic, not measured)"].between(0, 1).all()
+    assert first["Simulated score"].between(0, 1).all()
 
 
 def test_synthetic_first_round_is_restricted_to_tp63_and_tp73():
@@ -54,10 +54,10 @@ def test_lab_loop_renders_and_runs_labeled_synthetic_round(
     app.run(timeout=60)
 
     assert not app.exception, [exception.value for exception in app.exception]
-    assert any(element.value == "DEMO - NOT REAL" for element in app.caption)
-    button = next(button for button in app.button if button.label == "Run mock first round")
+    assert any("SIMULATED" in element.value for element in app.caption)
+    assert not any("DEMO - NOT REAL" in element.value for element in app.caption)
+    button = next(button for button in app.button if button.label == "Run first round")
     button.click().run(timeout=60)
 
     assert not app.exception, [exception.value for exception in app.exception]
-    assert any("synthetic illustration only" in element.value for element in app.caption)
     assert len(app.dataframe[0].value) == 5

@@ -853,21 +853,17 @@ def _build_synthetic_first_round(
     return pd.DataFrame({
         "Mutation": mutations,
         "Model p_impact (prediction)": candidates["p_impact"].to_numpy(),
-        "Mock score (synthetic, not measured)": mock_scores,
+        "Simulated score": mock_scores,
     })
 
 
 def _render_synthetic_first_round(
     accession: str, predictions: pd.DataFrame
 ) -> None:
-    st.subheader("Synthetic first-round demo")
-    st.caption("DEMO - NOT REAL")
-    st.caption(
-        "Candidates use model predictions; mock scores are generated placeholders, "
-        "not measured DMS values. This demo is not saved to the real dataset."
-    )
+    st.subheader("First round")
+    st.caption("SIMULATED · placeholder scores, not measured DMS values.")
     state_key = f"lab_loop_synthetic_round_one_{accession}"
-    if st.button("Run mock first round", key=f"lab_loop_synthetic_run_{accession}"):
+    if st.button("Run first round", key=f"lab_loop_synthetic_run_{accession}"):
         try:
             batch = _build_synthetic_first_round(predictions, accession)
         except ValueError as exc:
@@ -876,7 +872,6 @@ def _render_synthetic_first_round(
             st.session_state[state_key] = batch.to_dict("records")
     round_one = st.session_state.get(state_key)
     if isinstance(round_one, list):
-        st.caption("Round 1 · synthetic illustration only")
         st.dataframe(pd.DataFrame(round_one), width="stretch", hide_index=True)
 
 
