@@ -858,21 +858,83 @@ def _build_synthetic_first_round(
 
 
 def _render_synthetic_first_round(
-    accession: str, predictions: pd.DataFrame
+    project_root: Path, accession: str, predictions: pd.DataFrame
 ) -> None:
-    st.subheader("First round")
-    st.caption("SIMULATED · placeholder scores, not measured DMS values.")
-    state_key = f"lab_loop_synthetic_round_one_{accession}"
-    if st.button("Run first round", key=f"lab_loop_synthetic_run_{accession}"):
+    st.subheader("Lab Loop")
+    st.caption(
+        "SIMULATED · candidate selection uses model predictions; scores below are placeholders, "
+        "not measured DMS values."
+    )
+    target = st.selectbox(
+        "Target",
+        ("stability", "function"),
+        key=f"lab_loop_simulated_target_{accession}",
+    )
+    scenario = st.selectbox(
+        "Assay scenario",
+        ("Stability-style simulation", "Function-style simulation"),
+        index=0 if target == "stability" else 1,
+        key=f"lab_loop_simulated_assay_{accession}",
+    )
+    objective = st.selectbox(
+        "Assay objective",
+        ("maximize", "minimize"),
+        key=f"lab_loop_simulated_objective_{accession}",
+    )
+    candidate_count = len(
+        predictions.loc[predictions["wt"].astype(str) != predictions["mut"].astype(str)]
+        .drop_duplicates(["position", "wt", "mut"])
+    )
+    st.info("SIMULATED · no verified assay labels are loaded for this protein.")
+    st.caption(
+        f"Candidate variants: {candidate_count:,} · protein: {accession} · "
+        f"target: {target} · scenario: {scenario}"
+    )
+    config = load_config()
+    max_batch_size = max(1, min(100, candidate_count))
+    batch_size = st.number_input(
+        "Batch size",
+        min_value=1,
+        max_value=max_batch_size,
+        value=min(int(config["batch_size"]), max_batch_size),
+        step=1,
+        key=f"lab_loop_simulated_batch_size_{accession}",
+    )
+
+    with st.expander("Bring your own assay results", expanded=True):
+        st.caption(
+            "Verified measurements can be used in the real-data workflow when an assay "
+            "and candidate pool are available."
+        )
+
+    session_key = f"lab_loop_simulated_session_{accession}"
+    if st.button("Start or reset simulated session", key=f"lab_loop_simulated_start_{accession}"):
+        st.session_state[session_key] = {"batch": None}
+    session = st.session_state.get(session_key)
+    if not isinstance(session, dict):
+        st.caption("Start a session to propose a simulated first batch.")
+    elif st.button("Propose next experiments", key=f"lab_loop_simulated_propose_{accession}"):
         try:
-            batch = _build_synthetic_first_round(predictions, accession)
+            batch = _build_synthetic_first_round(
+                predictions, accession, batch_size=int(batch_size)
+            )
         except ValueError as exc:
             st.error(str(exc))
         else:
-            st.session_state[state_key] = batch.to_dict("records")
-    round_one = st.session_state.get(state_key)
-    if isinstance(round_one, list):
-        st.dataframe(pd.DataFrame(round_one), width="stretch", hide_index=True)
+            session["batch"] = batch.to_dict("records")
+    if isinstance(session, dict) and isinstance(session.get("batch"), list):
+        st.subheader("Next experiments · simulated round 1")
+        st.dataframe(pd.DataFrame(session["batch"]), width="stretch", hide_index=True)
+
+    with st.expander("Live DMS-oracle demonstration", expanded=False):
+        st.caption(
+            "This requires verified measured DMS labels; none are currently available "
+            f"for {accession}."
+        )
+    st.caption(
+        "The benchmark below summarizes recorded assays and is not specific to this protein."
+    )
+    _render_benchmark_panel(project_root, target)
 
 
 def render_lab_loop(
@@ -897,7 +959,7 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
         data_root = _data_root(project_root, inventory)
     except LabLoopPageError as exc:
         if accession in MOCK_FIRST_ROUND_ACCESSIONS:
-            _render_synthetic_first_round(accession, predictions)
+            _render_synthetic_first_round(project_root, accession, predictions)
             return
         st.error(str(exc))
         _render_benchmark_panel(project_root, "stability")
@@ -912,7 +974,7 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
     if protein_id not in protein_registry:
         st.caption(f"No verified assay-backed Lab Loop is available for {protein_id}.")
         if accession in MOCK_FIRST_ROUND_ACCESSIONS:
-            _render_synthetic_first_round(accession, predictions)
+            _render_synthetic_first_round(project_root, accession, predictions)
         return
     protein_record = protein_registry[protein_id]
     if protein_record["error"]:

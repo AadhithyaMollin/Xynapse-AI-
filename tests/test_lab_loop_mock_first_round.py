@@ -39,7 +39,7 @@ def test_synthetic_first_round_is_restricted_to_tp63_and_tp73():
 
 
 @pytest.mark.parametrize("accession", ["Q9H3D4", "O15350"])
-def test_lab_loop_renders_and_runs_labeled_synthetic_round(
+def test_lab_loop_renders_and_runs_simulated_workflow(
     accession, monkeypatch, tmp_path
 ):
     monkeypatch.setenv("XYNAPSE_DATA_ROOT", str(tmp_path / "missing-data"))
@@ -54,10 +54,27 @@ def test_lab_loop_renders_and_runs_labeled_synthetic_round(
     app.run(timeout=60)
 
     assert not app.exception, [exception.value for exception in app.exception]
-    assert any("SIMULATED" in element.value for element in app.caption)
+    assert any("SIMULATED" in element.value for element in app.info)
+    assert {element.label for element in app.selectbox} >= {
+        "Target", "Assay scenario", "Assay objective",
+    }
     assert not any("DEMO - NOT REAL" in element.value for element in app.caption)
-    button = next(button for button in app.button if button.label == "Run first round")
+    assert not any(
+        "provenance-verified frozen Tier-1 candidate pool" in element.value
+        for element in app.success
+    )
+    button = next(
+        button for button in app.button if button.label == "Start or reset simulated session"
+    )
     button.click().run(timeout=60)
 
     assert not app.exception, [exception.value for exception in app.exception]
-    assert len(app.dataframe[0].value) == 5
+    button = next(button for button in app.button if button.label == "Propose next experiments")
+    button.click().run(timeout=60)
+
+    assert not app.exception, [exception.value for exception in app.exception]
+    batch = next(
+        element.value for element in app.dataframe
+        if "Simulated score" in element.value.columns
+    )
+    assert not batch.empty
