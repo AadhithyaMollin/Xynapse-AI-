@@ -1012,10 +1012,6 @@ def _render_prediction_workspace(start_page: Any) -> None:
             st.caption("DEMO - NOT REAL")
         else:
             st.caption(f"Pipeline predictions loaded for UniProt accession {protein_id}.")
-        if matching_alias and matching_alias["status"] == "quarantined":
-            st.caption(
-                f"The separate precomputed {protein_name} release remains quarantined and was not used."
-            )
     else:
         protein_name = protein_record["display_name"]
         if protein_record["error"]:
