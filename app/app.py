@@ -4,12 +4,14 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from itertools import combinations
 from pathlib import Path
 from typing import Any, cast
 
@@ -20,6 +22,12 @@ import streamlit as st
 from streamlit.components.v1 import html as st_html
 
 ROOT = Path(os.environ.get("XYNAPSE_PROJECT_ROOT", Path(__file__).resolve().parents[1])).expanduser()
+SOURCE_ROOT = Path(__file__).resolve().parents[1] / "src"
+if str(SOURCE_ROOT) not in sys.path:
+    sys.path.insert(0, str(SOURCE_ROOT))
+
+from xynapse.combinatorial import design_non_clashing_combo, extract_ca_coordinates
+
 LOGGER = logging.getLogger(__name__)
 DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
 ALPHAFOLD_HOST = "alphafold.ebi.ac.uk"
@@ -219,7 +227,7 @@ def discover_protein_registry(project_root: Path = ROOT) -> dict[str, dict[str, 
         record.setdefault("status", "unreviewed")
         record.setdefault(
             "status_reason",
-            "No provenance review is recorded for this discovered protein in configs/protein_registry.json.",
+            "No provenance review is recorded for this protein in configs/protein_registry.json.",
         )
         metadata = metadata_by_id.get(protein_id, {})
         if not metadata and metadata_by_id:
@@ -250,7 +258,7 @@ def discover_protein_registry(project_root: Path = ROOT) -> dict[str, dict[str, 
             record["data_path"] = candidates[0]
             if preferred is not None:
                 record["warnings"].append(
-                    f"Preferred data file {preferred} is unavailable; using the discovered real prediction file."
+                    f"Preferred data file {preferred} is unavailable; using the matching real prediction file."
                 )
         else:
             problems = prediction_errors.get(protein_id, []) + global_prediction_errors
@@ -813,6 +821,199 @@ def _render_mutation_explorer(frame: pd.DataFrame, protein_id: str, project_root
             _render_structure(pdb_text, frame, structure_metric)
 
 
+@st.cache_data(show_spinner=False)
+def _cached_ca_coordinates(pdb_source: str) -> dict[int, Any]:
+    return extract_ca_coordinates(pdb_source)
+
+
+def _local_structure_path(
+    project_root: Path, protein_id: str, accession: str | None = None
+) -> Path | None:
+    identifiers = list(dict.fromkeys((accession or protein_id, protein_id)))
+    candidates: list[Path] = []
+    for identifier in identifiers:
+        candidates.extend((
+            project_root / "demo_data/structures" / f"{identifier}.pdb",
+            project_root / "data/raw/alphafold" / f"{identifier}.pdb",
+            project_root / "data/raw/alphafold" / f"AF-{identifier}-F1-model_v4.pdb",
+            project_root / "data/raw/alphafold" / f"AF-{identifier}-F1-model_v6.pdb",
+        ))
+    if protein_id in {"TP63", "TP73"}:
+        candidates.append(
+            project_root / "TP63_TP73_RELEASE" / "relaxed" / f"{protein_id}_prepared.pdb"
+        )
+    candidates.extend(Path("/tmp") / f"{identifier}.pdb" for identifier in identifiers)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _render_combinatorial_designer(
+    frame: pd.DataFrame,
+    protein_id: str,
+    project_root: Path,
+    accession: str | None = None,
+    local_structure_id: str | None = None,
+) -> None:
+    st.subheader("3D Epistatic Multi-Mutant Designer (Non-Clashing Combinatorial Stack)")
+    st.caption(
+        "Computational additivity hypothesis (assuming independent, non-interacting sites): greedily "
+        "stacks stabilizing single-point candidates "
+        "separated by a minimum 3D Cα–Cα distance to avoid local steric clashes and short-range "
+        "negative epistasis. Outputs are unvalidated computational hypotheses, not experimental measurements."
+    )
+
+    left, right = st.columns(2)
+    with left:
+        k_muts = st.slider(
+            "Target mutations to stack", min_value=2, max_value=5, value=3, step=1,
+        )
+        min_dist = st.slider(
+            "Minimum 3D Cα–Cα separation (Å)", min_value=6.0, max_value=15.0, value=8.0, step=0.5,
+        )
+    with right:
+        max_p_impact = st.slider(
+            "Max p_impact cutoff (frozen high-impact threshold = 0.587)",
+            min_value=0.10, max_value=1.00, value=0.587, step=0.01,
+        )
+        require_stabilizing = st.checkbox(
+            "Require predicted stabilizing ΔΔG (< 0 kcal/mol)", value=True,
+        )
+
+    structure_accession = accession or protein_id
+    pdb_path = _local_structure_path(
+        project_root, local_structure_id or protein_id, structure_accession
+    )
+    pdb_text: str | None = None
+    ca_coords: dict[int, Any] = {}
+    if pdb_path is not None:
+        try:
+            pdb_text = pdb_path.read_text(encoding="utf-8")
+            ca_coords = _cached_ca_coordinates(str(pdb_path))
+        except (OSError, UnicodeError) as exc:
+            LOGGER.warning("Could not read cached PDB structure %s: %s", pdb_path, exc)
+
+    if not ca_coords:
+        try:
+            pdb_text, structure_error = load_alpha_fold_pdb(structure_accession, Path("/tmp"))
+        except (OSError, UnicodeError, ValueError) as exc:
+            LOGGER.warning("Could not cache AlphaFold structure for %s: %s", structure_accession, exc)
+            structure_error = str(exc)
+        if pdb_text:
+            ca_coords = _cached_ca_coordinates(pdb_text)
+        if not ca_coords:
+            st.info(
+                structure_error
+                or "No cached 3D PDB structure is available for this protein to compute spatial Cα distances."
+            )
+            return
+
+    selected_df, summary = design_non_clashing_combo(
+        frame,
+        ca_coords,
+        k_muts=k_muts,
+        min_dist_angstrom=min_dist,
+        max_p_impact=max_p_impact,
+        require_stabilizing=require_stabilizing,
+    )
+    if selected_df.empty:
+        st.warning(
+            "No candidate mutations satisfied the current ΔΔG, p_impact, and 3D separation filters. "
+            "Try relaxing the sliders."
+        )
+        return
+
+    metrics = st.columns(4)
+    metrics[0].metric("Stacked Design", " / ".join(selected_df["variant"]))
+    metrics[1].metric(
+        "Additive ΔΔG Hypothesis", f"{summary['additive_ddg_kcal_mol']:+.2f} kcal/mol",
+    )
+    metrics[2].metric(
+        "Joint Low-Impact Score (Indep. Approx.)",
+        f"{summary['joint_low_impact_prob']:.1%}",
+    )
+    metrics[3].metric(
+        "Min Pairwise Cα Separation",
+        f"{summary['min_pairwise_distance_angstrom']:.1f} Å",
+    )
+
+    display_columns = [
+        "variant", "position", "wt", "mut", "ddg_pred", "p_impact",
+        "rank_class", "min_neighbor_dist_angstrom",
+    ]
+    display_table = selected_df[display_columns].rename(columns={
+        "variant": "Variant (computational additivity hypothesis)",
+        "position": "Position",
+        "wt": "Wild type",
+        "mut": "Substitution",
+        "ddg_pred": "Predicted ΔΔG (kcal/mol)",
+        "p_impact": "p_impact",
+        "rank_class": "Prediction class",
+        "min_neighbor_dist_angstrom": "Min neighbor Cα distance (Å)",
+    })
+    st.dataframe(display_table, use_container_width=True, hide_index=True)
+    export_table = display_table.copy()
+    export_table["hypothesis_note"] = "Computational additivity hypothesis; not experimentally measured"
+    export_table["assumption_note"] = "Assumes independent, non-interacting sites"
+    st.download_button(
+        "Export Combinatorial Design Hypothesis (CSV)",
+        data=csv_bytes(export_table),
+        file_name=f"{protein_id}_combinatorial_additivity_hypothesis.csv",
+        mime="text/csv",
+        key="combinatorial_design_csv",
+    )
+
+    import py3Dmol
+
+    view = py3Dmol.view(width=900, height=520)
+    view.addModel(pdb_text, "pdb")
+    view.setStyle({"cartoon": {"color": "lightgray", "opacity": 0.75}})
+    selected_positions = [int(position) for position in selected_df["position"]]
+    for row in selected_df.itertuples(index=False):
+        position = int(row.position)
+        coord = ca_coords[position]
+        view.addStyle(
+            {"resi": position},
+            {"stick": {"color": "#00cc66", "radius": 0.35}},
+        )
+        view.addLabel(
+            f"{row.wt}{position}{row.mut}",
+            {
+                "position": {"x": float(coord[0]), "y": float(coord[1]), "z": float(coord[2])},
+                "backgroundColor": "#00cc66",
+                "fontColor": "white",
+                "fontSize": 14,
+                "borderThickness": 1,
+            },
+        )
+    for left_position, right_position in combinations(selected_positions, 2):
+        left_coord = ca_coords[left_position]
+        right_coord = ca_coords[right_position]
+        distance = math.dist(left_coord, right_coord)
+        start = {"x": float(left_coord[0]), "y": float(left_coord[1]), "z": float(left_coord[2])}
+        end = {"x": float(right_coord[0]), "y": float(right_coord[1]), "z": float(right_coord[2])}
+        view.addCylinder({
+            "start": start, "end": end, "radius": 0.08, "color": "cyan",
+            "fromCap": 0, "toCap": 0, "dashed": True,
+        })
+        midpoint = {
+            axis: (start[axis] + end[axis]) / 2.0
+            for axis in ("x", "y", "z")
+        }
+        view.addLabel(
+            f"{distance:.1f} Å",
+            {
+                "position": midpoint,
+                "backgroundColor": "cyan",
+                "fontColor": "black",
+                "fontSize": 12,
+            },
+        )
+    view.zoomTo({"resi": selected_positions})
+    st_html(view._make_html(), height=540, scrolling=False)
+
+
 def _render_bio2(project_root: Path, thresholds: dict[str, float],
                  release_integrity: tuple[bool, list[str]] | None = None) -> None:
     st.subheader("BIO-2 · PTEN integrated mutation analysis")
@@ -978,11 +1179,12 @@ def _apply_app_styles() -> None:
 
 def _render_prediction_workspace(start_page: Any) -> None:
     _apply_app_styles()
-    protein_id = str(st.session_state.get("selected_protein", "")).strip().upper()
-    if not re.fullmatch(r"[A-Z0-9]{6,10}", protein_id):
+    selected_accession = str(st.session_state.get("selected_protein", "")).strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{6,10}", selected_accession):
         st.info("Choose a UniProt accession to open its prediction workspace.")
         st.page_link(start_page, label="Choose a protein")
         return
+    protein_id = selected_accession
 
     try:
         protein_registry = discover_protein_registry(ROOT)
@@ -995,6 +1197,7 @@ def _render_prediction_workspace(start_page: Any) -> None:
         return
 
     protein_record = protein_registry.get(protein_id)
+    matching_alias = None
     if protein_record is None:
         try:
             frame, source_path, is_demo = load_or_create_accession_predictions(ROOT, protein_id)
@@ -1011,7 +1214,7 @@ def _render_prediction_workspace(start_page: Any) -> None:
         if is_demo:
             st.caption("DEMO - NOT REAL")
         else:
-            st.caption(f"Pipeline predictions loaded for UniProt accession {protein_id}.")
+            st.caption(f"Pipeline predictions loaded for UniProt accession {selected_accession}.")
     else:
         protein_name = protein_record["display_name"]
         if protein_record["error"]:
@@ -1069,12 +1272,13 @@ def _render_prediction_workspace(start_page: Any) -> None:
         pipeline_summary = None
     st.markdown(
         f"""<div class="xynapse-hero"><div class="xynapse-kicker">Prediction workspace</div>
-        <h1>{protein_name}</h1><p>UniProt accession <strong>{protein_id}</strong> · mutation predictions,
+        <h1>{protein_name}</h1><p>UniProt accession <strong>{selected_accession}</strong> · mutation predictions,
         structural context, and supporting evidence.</p></div>""",
         unsafe_allow_html=True,
     )
-    overview_tab, explorer_tab, bio2_tab, bio1_tab, reports_tab = st.tabs([
+    overview_tab, explorer_tab, bio2_tab, bio1_tab, reports_tab, combinatorial_tab = st.tabs([
         "Overview", "Mutation explorer", "BIO-2 · PTEN", "BIO-1 · Evidence", "Reports & methods",
+        "3D Multi-Mutant Designer",
     ])
     with overview_tab:
         _render_overview(
@@ -1101,7 +1305,18 @@ def _render_prediction_workspace(start_page: Any) -> None:
 
     with reports_tab:
         _render_reports(ROOT)
-    st.caption("Computational predictions.")
+
+    with combinatorial_tab:
+        structure_id = (
+            protein_record["id"] if protein_record is not None
+            else matching_alias["id"] if matching_alias is not None
+            else protein_id
+        )
+        _render_combinatorial_designer(
+            frame, protein_id, ROOT, selected_accession, structure_id
+        )
+
+    st.caption(DISCLAIMER)
 
 
 def _render_protein_entry_page(prediction_page: Any) -> None:
