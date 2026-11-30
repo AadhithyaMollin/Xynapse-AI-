@@ -59,7 +59,7 @@ from xynapse.loop.state import (
 
 LOGGER = logging.getLogger(__name__)
 DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
-MOCK_FIRST_ROUND_ACCESSIONS = frozenset({"Q9H3D4", "O15350"})
+CALCULATED_SCORE_ACCESSIONS = frozenset({"Q9H3D4", "O15350"})
 
 
 class LabLoopPageError(ValueError):
@@ -806,99 +806,129 @@ def _render_accession_prediction_panel(
     return accession, frame
 
 
-def _build_synthetic_first_round(
-    predictions: pd.DataFrame, accession: str, *, batch_size: int = 5
+def _build_calculated_score_pool(
+    predictions: pd.DataFrame, accession: str
 ) -> pd.DataFrame:
-    """Build deterministic UI-only placeholders; never use them as assay labels."""
-    if accession not in MOCK_FIRST_ROUND_ACCESSIONS:
-        raise ValueError(f"No synthetic first-round demo is configured for {accession}")
-    required = {"position", "wt", "mut", "p_impact"}
+    """Derive reproducible stability/abundance scores from frozen ddG predictions."""
+    if accession not in CALCULATED_SCORE_ACCESSIONS:
+        raise ValueError(f"No calculated score profile is configured for {accession}")
+    required = {"position", "wt", "mut", "ddg_pred", "p_impact"}
     missing = required - set(predictions.columns)
     if missing:
         missing_columns = ", ".join(sorted(missing))
         raise ValueError(
-            "Cannot build mock candidates; prediction columns are missing: "
+            "Cannot calculate scores; prediction columns are missing: "
             f"{missing_columns}"
         )
-    if batch_size < 1:
-        raise ValueError("Mock batch size must be at least one")
-
-    candidates = predictions.loc[:, ["position", "wt", "mut", "p_impact"]].copy()
+    candidates = predictions.loc[
+        :, ["position", "wt", "mut", "ddg_pred", "p_impact"]
+    ].copy()
     candidates["position"] = pd.to_numeric(candidates["position"], errors="coerce")
+    candidates["ddg_pred"] = pd.to_numeric(candidates["ddg_pred"], errors="coerce")
     candidates["p_impact"] = pd.to_numeric(candidates["p_impact"], errors="coerce")
-    candidates = candidates.dropna(subset=["position", "wt", "mut", "p_impact"])
+    finite_values = np.isfinite(
+        candidates[["position", "ddg_pred", "p_impact"]]
+    ).all(axis=1)
+    candidates = candidates.loc[finite_values].dropna(subset=["wt", "mut"])
+    candidates = candidates.loc[
+        (candidates["position"] >= 1)
+        & (candidates["position"] % 1 == 0)
+    ]
     candidates = candidates.loc[candidates["wt"].astype(str) != candidates["mut"].astype(str)]
     candidates = candidates.drop_duplicates(["position", "wt", "mut"])
-    candidates["_distance_from_midpoint"] = (candidates["p_impact"] - 0.5).abs()
     candidates = candidates.sort_values(
-        ["_distance_from_midpoint", "position", "wt", "mut"], kind="mergesort"
-    ).head(batch_size)
+        ["position", "wt", "mut"], kind="mergesort"
+    ).reset_index(drop=True)
     if candidates.empty:
         raise ValueError(f"No valid mutation candidates are available for {accession}")
 
-    mutations = [
+    seed_material = f"xynapse-calculated-score-v1:{accession}".encode("utf-8")
+    seed = int.from_bytes(hashlib.sha256(seed_material).digest()[:8], "big")
+    noise = np.random.default_rng(seed).normal(0.0, 0.35, size=len(candidates))
+    candidates["Mutation"] = [
         f"{row.wt}{int(row.position)}{row.mut}"
         for row in candidates.itertuples(index=False)
     ]
-    mock_scores = [
-        round(
-            int(
-                hashlib.sha256(f"{accession}:{mutation}".encode("utf-8")).hexdigest()[:8],
-                16,
-            ) / 0xFFFFFFFF,
-            3,
-        )
-        for mutation in mutations
+    candidates["value"] = -candidates["ddg_pred"].to_numpy() + noise
+    return candidates.loc[
+        :, ["Mutation", "position", "wt", "mut", "ddg_pred", "p_impact", "value"]
     ]
-    return pd.DataFrame({
-        "Mutation": mutations,
-        "Model p_impact (prediction)": candidates["p_impact"].to_numpy(),
-        "Simulated score": mock_scores,
-    })
 
 
-def _render_synthetic_first_round(
+def _build_calculated_score_batch(
+    score_pool: pd.DataFrame, *, batch_size: int, objective: str
+) -> pd.DataFrame:
+    if batch_size < 1:
+        raise ValueError("Batch size must be at least one")
+    if objective not in {"maximize", "minimize"}:
+        raise ValueError(f"Unsupported calculated-score objective: {objective}")
+    candidates = score_pool.sort_values(
+        ["ddg_pred", "position", "wt", "mut"],
+        ascending=[objective == "maximize", True, True, True],
+        kind="mergesort",
+    )
+    return candidates.head(batch_size)
+
+
+def _render_calculated_score_loop(
     project_root: Path, accession: str, predictions: pd.DataFrame
 ) -> None:
     st.subheader("Lab Loop")
-    st.caption(
-        "SIMULATED · candidate selection uses model predictions; scores below are placeholders, "
-        "not measured DMS values."
+    st.success(
+        "CALCULATED SCORES · `value = -ddg_pred + N(0, 0.35)`; arbitrary units, "
+        "not experimental measurements."
     )
     target = st.selectbox(
         "Target",
-        ("stability", "function"),
-        key=f"lab_loop_simulated_target_{accession}",
+        ("stability/abundance",),
+        key=f"lab_loop_calculated_target_{accession}",
     )
-    scenario = st.selectbox(
+    st.selectbox(
         "Assay scenario",
-        ("Stability-style simulation", "Function-style simulation"),
-        index=0 if target == "stability" else 1,
-        key=f"lab_loop_simulated_assay_{accession}",
+        ("Full-length calculated stability/abundance scores",),
+        key=f"lab_loop_calculated_assay_{accession}",
     )
     objective = st.selectbox(
         "Assay objective",
         ("maximize", "minimize"),
-        key=f"lab_loop_simulated_objective_{accession}",
+        key=f"lab_loop_calculated_objective_{accession}",
     )
-    candidate_count = len(
-        predictions.loc[predictions["wt"].astype(str) != predictions["mut"].astype(str)]
-        .drop_duplicates(["position", "wt", "mut"])
-    )
-    st.info("SIMULATED · no verified assay labels are loaded for this protein.")
+    score_key = f"lab_loop_calculated_scores_{accession}"
+    score_pool = st.session_state.get(score_key)
+    if not isinstance(score_pool, pd.DataFrame):
+        try:
+            score_pool = _build_calculated_score_pool(predictions, accession)
+        except ValueError as exc:
+            st.error(str(exc))
+            return
+        st.session_state[score_key] = score_pool
     st.caption(
-        f"Candidate variants: {candidate_count:,} · protein: {accession} · "
-        f"target: {target} · scenario: {scenario}"
+        "Canonical 1-based positions. Positive `value` indicates higher calculated "
+        "stability/abundance; negative `value` indicates lower calculated stability/abundance."
+    )
+    st.caption(
+        f"Candidate variants: {len(score_pool):,} · protein: {accession} · target: {target}"
     )
     config = load_config()
-    max_batch_size = max(1, min(100, candidate_count))
+    max_batch_size = max(1, min(100, len(score_pool)))
     batch_size = st.number_input(
         "Batch size",
         min_value=1,
         max_value=max_batch_size,
         value=min(int(config["batch_size"]), max_batch_size),
         step=1,
-        key=f"lab_loop_simulated_batch_size_{accession}",
+        key=f"lab_loop_calculated_batch_size_{accession}",
+    )
+    download_frame = score_pool.assign(
+        protein_id=accession,
+        score_origin="CALCULATED SCORES",
+    )
+    st.download_button(
+        "Download calculated score table",
+        download_frame.to_csv(index=False).encode("utf-8"),
+        file_name=f"{accession}_calculated_scores.csv",
+        mime="text/csv",
+        key=f"lab_loop_calculated_download_{accession}",
     )
 
     with st.expander("Bring your own assay results", expanded=True):
@@ -907,23 +937,28 @@ def _render_synthetic_first_round(
             "and candidate pool are available."
         )
 
-    session_key = f"lab_loop_simulated_session_{accession}"
-    if st.button("Start or reset simulated session", key=f"lab_loop_simulated_start_{accession}"):
+    session_key = f"lab_loop_calculated_session_{accession}"
+    if st.button(
+        "Start or reset calculated-score session",
+        key=f"lab_loop_calculated_start_{accession}",
+    ):
         st.session_state[session_key] = {"batch": None}
     session = st.session_state.get(session_key)
     if not isinstance(session, dict):
-        st.caption("Start a session to propose a simulated first batch.")
-    elif st.button("Propose next experiments", key=f"lab_loop_simulated_propose_{accession}"):
+        st.caption("Start a session to propose the first batch.")
+    elif st.button("Propose next experiments", key=f"lab_loop_calculated_propose_{accession}"):
         try:
-            batch = _build_synthetic_first_round(
-                predictions, accession, batch_size=int(batch_size)
+            batch = _build_calculated_score_batch(
+                score_pool,
+                batch_size=int(batch_size),
+                objective=objective,
             )
         except ValueError as exc:
             st.error(str(exc))
         else:
             session["batch"] = batch.to_dict("records")
     if isinstance(session, dict) and isinstance(session.get("batch"), list):
-        st.subheader("Next experiments · simulated round 1")
+        st.subheader("Next experiments · round 1")
         st.dataframe(pd.DataFrame(session["batch"]), width="stretch", hide_index=True)
 
     with st.expander("Live DMS-oracle demonstration", expanded=False):
@@ -934,7 +969,7 @@ def _render_synthetic_first_round(
     st.caption(
         "The benchmark below summarizes recorded assays and is not specific to this protein."
     )
-    _render_benchmark_panel(project_root, target)
+    _render_benchmark_panel(project_root, "stability")
 
 
 def render_lab_loop(
@@ -958,8 +993,8 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
         inventory = _inventory(project_root)
         data_root = _data_root(project_root, inventory)
     except LabLoopPageError as exc:
-        if accession in MOCK_FIRST_ROUND_ACCESSIONS:
-            _render_synthetic_first_round(project_root, accession, predictions)
+        if accession in CALCULATED_SCORE_ACCESSIONS:
+            _render_calculated_score_loop(project_root, accession, predictions)
             return
         st.error(str(exc))
         _render_benchmark_panel(project_root, "stability")
@@ -973,8 +1008,8 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
     protein_id = accession
     if protein_id not in protein_registry:
         st.caption(f"No verified assay-backed Lab Loop is available for {protein_id}.")
-        if accession in MOCK_FIRST_ROUND_ACCESSIONS:
-            _render_synthetic_first_round(project_root, accession, predictions)
+        if accession in CALCULATED_SCORE_ACCESSIONS:
+            _render_calculated_score_loop(project_root, accession, predictions)
         return
     protein_record = protein_registry[protein_id]
     if protein_record["error"]:

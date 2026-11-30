@@ -71,6 +71,10 @@ There is one dashboard entry point: `app/app.py`. Start on the Choose protein pa
 
 The Lab Loop uses the repository's `processed/` tables by default or a verified custom root configured with `XYNAPSE_DATA_ROOT`. Its live DMS demonstration downloads the raw assay archive from the inventory-recorded HTTPS source on first use and verifies its size and checksums before use.
 
+### TP63/TP73 calculated-score walkthrough
+
+For TP63 (`Q9H3D4`) and TP73 (`O15350`), the Lab Loop can display a full-length, canonical 1-based stability/abundance score profile derived from the bundled prediction tables under `releases/generated_accessions/`. Each single-substitution row uses `value = -ddg_pred + ε`, where `ε` is reproducible Gaussian noise with mean 0 and standard deviation 0.35; rows are sorted by position, wild-type residue, and mutant residue before noise generation, using the versioned accession-specific seed `xynapse-calculated-score-v1:<accession>`. Values are arbitrary units: positive indicates higher calculated stability/abundance and negative indicates lower calculated stability/abundance. Every UI view of these values is marked **CALCULATED SCORES**. They are computational outputs, not experimental DMS measurements, and are not added to the verified assay inventory or real-data benchmark.
+
 The workspace brings together prediction summaries, stability/function-impact plots, mutation and residue filters, CSV downloads, confidence/evidence fields, BIO-2 context and mechanism hypotheses, BIO-1 assay-direction/performance and validation tables, and the full case-study/release reports. The optional AlphaFold view is display-only: it may retrieve a structure from the documented host and colors its per-residue display field with prediction-derived values; this is not experimental structural evidence. All outputs remain computational hypotheses, not experimental or clinical conclusions.
 
 For a local PTEN Lab Loop walkthrough, see the [showcase brief](docs/loop/SHOWCASE_BRIEF.md). Its DMS oracle is a retrospective database replay, not a wet-lab experiment.
