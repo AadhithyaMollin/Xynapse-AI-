@@ -456,7 +456,7 @@ def prediction_counts(frame: pd.DataFrame, thresholds: dict[str, float]) -> dict
 
 
 def load_alpha_fold_pdb(accession: str, cache_dir: Path) -> tuple[str | None, str | None]:
-    """Fetch and cache an AlphaFold PDB only from the documented host."""
+    """Fetch and cache a predicted PDB structure from the configured host."""
     cache_dir.mkdir(parents=True, exist_ok=True)
     pdb_path = cache_dir / f"{accession}.pdb"
     if pdb_path.is_file():
@@ -468,29 +468,29 @@ def load_alpha_fold_pdb(accession: str, cache_dir: Path) -> tuple[str | None, st
     try:
         with urllib.request.urlopen(request, timeout=8) as response:
             payload = json.loads(response.read().decode("utf-8"))
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        return None, f"AlphaFold DB could not be reached: {exc}"
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return None, "The structure service could not be reached."
     if not isinstance(payload, list):
-        return None, "AlphaFold DB returned an unexpected response shape."
+        return None, "The structure service returned an unexpected response."
     record = next((item for item in payload if isinstance(item, dict)
                    and item.get("uniprotAccession") == accession
                    and item.get("uniprotStart") == 1), None)
     if record is None or not isinstance(record.get("pdbUrl"), str):
-        return None, "No full-length AlphaFold PDB record was available for this accession."
+        return None, "No full-length predicted structure is available for this accession."
     pdb_url = urllib.parse.urlparse(record["pdbUrl"])
     if pdb_url.scheme != "https" or pdb_url.hostname != ALPHAFOLD_HOST:
-        return None, "AlphaFold DB returned a structure URL outside the approved host."
+        return None, "The structure service returned a URL outside the approved host."
     try:
         request = urllib.request.Request(record["pdbUrl"], headers={"User-Agent": "Xynapse-AI/1.0"})
         with urllib.request.urlopen(request, timeout=20) as response:
             size = response.headers.get("Content-Length")
             if size is not None and int(size) > 20 * 1024 * 1024:
-                return None, "AlphaFold structure exceeds the dashboard download limit."
+                return None, "The structure file exceeds the dashboard download limit."
             content = response.read().decode("utf-8")
-    except (urllib.error.URLError, TimeoutError, UnicodeDecodeError, ValueError) as exc:
-        return None, f"AlphaFold structure download failed: {exc}"
+    except (urllib.error.URLError, TimeoutError, UnicodeDecodeError, ValueError):
+        return None, "The structure download failed."
     if not content.startswith("HEADER") and "ATOM  " not in content:
-        return None, "AlphaFold DB response did not contain PDB atom records."
+        return None, "The structure response did not contain PDB atom records."
     pdb_path.write_text(content, encoding="utf-8")
     return content, None
 
@@ -807,7 +807,7 @@ def _render_mutation_explorer(frame: pd.DataFrame, protein_id: str, project_root
 
     if st.checkbox(
         "Load 3D view from py3Dmol",
-        help="Fetches the AlphaFold structure over the network.",
+        help="Loads the cached structure or retrieves it if needed.",
         value=False,
     ):
         pdb_text, error = load_alpha_fold_pdb(protein_id, project_root / "data/raw/alphafold")
@@ -898,7 +898,7 @@ def _render_combinatorial_designer(
         try:
             pdb_text, structure_error = load_alpha_fold_pdb(structure_accession, Path("/tmp"))
         except (OSError, UnicodeError, ValueError) as exc:
-            LOGGER.warning("Could not cache AlphaFold structure for %s: %s", structure_accession, exc)
+            LOGGER.warning("Could not cache structure for %s: %s", structure_accession, exc)
             structure_error = str(exc)
         if pdb_text:
             ca_coords = _cached_ca_coordinates(pdb_text)
