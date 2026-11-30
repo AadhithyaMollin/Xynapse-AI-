@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -13,23 +15,23 @@ from typing import Any, cast
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 from streamlit.components.v1 import html as st_html
 
 ROOT = Path(os.environ.get("XYNAPSE_PROJECT_ROOT", Path(__file__).resolve().parents[1])).expanduser()
-DISCLAIMER = "Predictions are computational hypotheses, not experimental findings or clinical diagnoses."
+LOGGER = logging.getLogger(__name__)
+DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
 ALPHAFOLD_HOST = "alphafold.ebi.ac.uk"
 BIO2_RELEASE = Path("releases/BIO2_PTEN_v1")
 BIO2_PREDICTIONS = "PTEN_BIO2_mechanism_extension_confidence_corrected.parquet"
+PROTEIN_REGISTRY_CONFIG = Path("configs/protein_registry.json")
+PROTEIN_RESULT_STATUSES = {"available", "quarantined", "unreviewed"}
 REQUIRED_COLUMNS = {
     "protein_id", "position", "wt", "mut", "ddg_pred", "p_impact", "rank_class",
-    "mechanism_flags", "evidence_text", "confidence", "ddg_confidence", "tier", "esm_model",
+    "mechanism_flags", "evidence_text", "tier", "esm_model",
 }
-DEFAULT_THRESHOLDS = {"ddg_damaging": 0.676349007871, "p_impact_high": 0.58747815343}
-PROTEIN_CATALOG = {
-    "P60484": {"name": "PTEN", "length": 403},
-    "P04637": {"name": "TP53", "length": 393},
-}
+AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
 BIO1_TABLES = {
     "Assay performance": "BIO1_PTEN_model_performance.csv",
     "Assay label-direction audit": "BIO1_PTEN_label_direction_validation.csv",
@@ -51,63 +53,249 @@ REPORTS = {
 }
 
 
-def discover_prediction_sources(project_root: Path = ROOT) -> dict[str, tuple[Path, str, bool]]:
-    """Return available prediction tables, newest release first, with an explicit demo flag."""
-    sources: dict[str, tuple[Path, str, bool]] = {}
+class ProteinDataLoadError(ValueError):
+    """A protein-specific prediction file is absent, unreadable, or invalid."""
+
+
+def _configured_files(project_root: Path, paths: list[str], patterns: list[str]) -> list[Path]:
+    found: list[Path] = []
+    seen: set[Path] = set()
+    for relative in paths:
+        candidate = project_root / relative
+        if candidate.is_file() and candidate.resolve() not in seen:
+            found.append(candidate)
+            seen.add(candidate.resolve())
+    for pattern in patterns:
+        for candidate in sorted(project_root.glob(pattern)):
+            if candidate.is_file() and candidate.resolve() not in seen:
+                found.append(candidate)
+                seen.add(candidate.resolve())
+    return found
+
+
+def discover_protein_registry(project_root: Path = ROOT) -> dict[str, dict[str, Any]]:
+    """Discover protein rows from configured prediction tables and retain declared missing proteins."""
+    config_path = project_root / PROTEIN_REGISTRY_CONFIG
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+        declared = config["proteins"]
+        if not isinstance(declared, dict):
+            raise ValueError("'proteins' must be an object keyed by protein_id")
+    except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+        raise ProteinDataLoadError(f"Cannot read protein registry {config_path}: {exc}") from exc
+
+    records: dict[str, dict[str, Any]] = {}
+    for protein_id, details in declared.items():
+        if not isinstance(details, dict):
+            raise ProteinDataLoadError(f"Invalid registry entry for {protein_id} in {config_path}")
+        status = str(details.get("status", "unreviewed")).casefold()
+        if status not in PROTEIN_RESULT_STATUSES:
+            raise ProteinDataLoadError(
+                f"Invalid result status {status!r} for {protein_id} in {config_path}; "
+                f"expected one of {sorted(PROTEIN_RESULT_STATUSES)}"
+            )
+        aliases = [str(protein_id), *(str(alias) for alias in details.get("aliases", []))]
+        records[str(protein_id)] = {
+            "id": str(protein_id),
+            "display_name": str(details.get("display_name") or protein_id),
+            "aliases": list(dict.fromkeys(aliases)),
+            "status": status,
+            "status_reason": details.get("status_reason"),
+            "default": bool(details.get("default", False)),
+            "preferred_path": details.get("preferred_path"),
+            "data_path": None,
+            "metadata": {},
+            "error": None,
+            "warnings": [],
+        }
+
+    custom_path: Path | None = None
     custom_dir = os.environ.get("XYNAPSE_DATA_DIR")
     if custom_dir:
         custom_path = Path(custom_dir).expanduser() / "predictions.parquet"
-        if custom_path.is_file():
-            sources[f"Custom predictions · {custom_path.parent.name}"] = (
-                custom_path, "User-selected prediction output", False
+        if not custom_path.is_file():
+            raise ProteinDataLoadError(
+                f"XYNAPSE_DATA_DIR points to {custom_path}, but predictions.parquet is missing."
             )
 
-    release_path = project_root / BIO2_RELEASE / BIO2_PREDICTIONS
-    if release_path.is_file():
-        sources["BIO-2 PTEN · confidence-corrected release"] = (
-            release_path,
-            "7,657 PTEN substitutions with structural, evolutionary, domain, region, and mechanism evidence",
-            False,
+    prediction_paths = ([custom_path] if custom_path else [])
+    prediction_paths += _configured_files(
+        project_root,
+        [
+            str(details["preferred_path"])
+            for details in declared.values()
+            if isinstance(details, dict) and details.get("preferred_path")
+        ] + list(config.get("prediction_paths", [])),
+        list(config.get("prediction_globs", [])),
+    )
+    prediction_paths = list(dict.fromkeys(path.resolve() for path in prediction_paths))
+    paths_by_protein: dict[str, list[Path]] = {}
+    prediction_errors: dict[str, list[str]] = {}
+    global_prediction_errors: list[str] = []
+    custom_ids: set[str] = set()
+    preferred_by_protein = {
+        str(protein_id): (project_root / str(details["preferred_path"])).resolve()
+        for protein_id, details in declared.items()
+        if isinstance(details, dict) and details.get("preferred_path")
+    }
+
+    for path in prediction_paths:
+        try:
+            frame = pd.read_parquet(path)
+            if "protein_id" not in frame.columns:
+                raise ValueError("missing required column 'protein_id'")
+            protein_ids = frame["protein_id"].dropna().astype(str).unique().tolist()
+            if not protein_ids:
+                raise ValueError("prediction table contains no protein_id values")
+        except Exception as exc:
+            LOGGER.exception("Could not inspect prediction file %s", path)
+            message = f"Could not read prediction file {path}: {exc}"
+            stem = path.name.removesuffix("_predictions.parquet")
+            affected = [stem] if stem != path.name else [
+                protein_id for protein_id, preferred in preferred_by_protein.items() if preferred == path
+            ]
+            if affected:
+                for protein_id in affected:
+                    prediction_errors.setdefault(protein_id, []).append(message)
+            else:
+                global_prediction_errors.append(message)
+            continue
+
+        for protein_id in protein_ids:
+            paths_by_protein.setdefault(protein_id, []).append(path)
+            if custom_path is not None and path == custom_path.resolve():
+                custom_ids.add(protein_id)
+            records.setdefault(protein_id, {
+                "id": protein_id,
+                "display_name": protein_id,
+                "aliases": [protein_id],
+                "default": False,
+                "preferred_path": None,
+                "data_path": None,
+                "metadata": {},
+                "error": None,
+                "warnings": [],
+            })
+
+
+    metadata_paths = _configured_files(
+        project_root,
+        list(config.get("metadata_paths", [])),
+        list(config.get("metadata_globs", [])),
+    )
+    metadata_by_id: dict[str, dict[str, Any]] = {}
+    metadata_errors: dict[str, list[str]] = {}
+    global_metadata_errors: list[str] = []
+    for path in metadata_paths:
+        try:
+            frame = pd.read_parquet(path)
+            if "protein_id" not in frame.columns:
+                raise ValueError("missing required column 'protein_id'")
+        except Exception as exc:
+            LOGGER.exception("Could not inspect protein metadata %s", path)
+            message = f"Could not read protein metadata {path}: {exc}"
+            stem = path.name.removesuffix("_protein_metadata.parquet")
+            if stem != path.name:
+                metadata_errors.setdefault(stem, []).append(message)
+                records.setdefault(stem, {
+                    "id": stem, "display_name": stem, "aliases": [stem], "default": False,
+                    "preferred_path": None, "data_path": None, "metadata": {}, "error": None,
+                    "warnings": [],
+                })
+            else:
+                global_metadata_errors.append(message)
+            continue
+        for row in frame.to_dict(orient="records"):
+            protein_id = str(row.get("protein_id", ""))
+            if protein_id:
+                metadata_by_id[protein_id] = row
+                records.setdefault(protein_id, {
+                    "id": protein_id, "display_name": protein_id, "aliases": [protein_id],
+                    "default": False, "preferred_path": None, "data_path": None,
+                    "metadata": {}, "error": None, "warnings": [],
+                })
+
+    for protein_id, record in records.items():
+        record.setdefault("status", "unreviewed")
+        record.setdefault(
+            "status_reason",
+            "No provenance review is recorded for this discovered protein in configs/protein_registry.json.",
         )
+        metadata = metadata_by_id.get(protein_id, {})
+        if not metadata and metadata_by_id:
+            metadata = next((
+                row for row in metadata_by_id.values()
+                if str(row.get("uniprot_id") or "") == protein_id
+            ), {})
+        record["metadata"] = metadata
+        aliases = list(record["aliases"])
+        uniprot_id = metadata.get("uniprot_id")
+        if uniprot_id is not None and pd.notna(uniprot_id):
+            aliases.append(str(uniprot_id))
+        record["aliases"] = list(dict.fromkeys(aliases))
+        record["warnings"].extend(metadata_errors.get(protein_id, []))
+        record["warnings"].extend(global_metadata_errors)
 
-    local_path = project_root / "data/processed/predictions.parquet"
-    if local_path.is_file() and all(local_path.resolve() != row[0].resolve() for row in sources.values()):
-        sources["Local predictions · data/processed"] = (
-            local_path, "Locally generated prediction output", False
-        )
+        candidates = paths_by_protein.get(protein_id, [])
+        preferred = preferred_by_protein.get(protein_id)
+        if custom_path is not None:
+            if protein_id in custom_ids:
+                record["data_path"] = custom_path.resolve()
+            else:
+                record["error"] = f"The selected XYNAPSE_DATA_DIR table does not contain {protein_id}."
+                LOGGER.error("%s (%s): %s", record["display_name"], protein_id, record["error"])
+        elif preferred is not None and preferred in candidates:
+            record["data_path"] = preferred
+        elif candidates:
+            record["data_path"] = candidates[0]
+            if preferred is not None:
+                record["warnings"].append(
+                    f"Preferred data file {preferred} is unavailable; using the discovered real prediction file."
+                )
+        else:
+            problems = prediction_errors.get(protein_id, []) + global_prediction_errors
+            expected = f" Expected file: {project_root / str(record['preferred_path'])}." if record["preferred_path"] else ""
+            record["error"] = ("Prediction data is missing or unreadable." + expected + " " + "; ".join(problems)).strip()
+            LOGGER.error("%s (%s): %s", record["display_name"], protein_id, record["error"])
 
-    demo_path = project_root / "demo_data/predictions.parquet"
-    if demo_path.is_file() and all(demo_path.resolve() != row[0].resolve() for row in sources.values()):
-        sources["Case-study preview · DEMO - NOT REAL"] = (
-            demo_path, "Tracked PTEN and TP53 preview data; not a fresh production run", True
-        )
-    return sources
+    return records
 
 
-def resolve_data_dir(project_root: Path = ROOT) -> Path:
-    """Resolve the explicit local override, processed output, or labelled demo fallback."""
-    requested = Path(os.environ.get("XYNAPSE_DATA_DIR", project_root / "data/processed")).expanduser()
-    if (requested / "predictions.parquet").is_file():
-        return requested
-    demo = project_root / "demo_data"
-    if (demo / "predictions.parquet").is_file():
-        return demo
-    return requested
+def format_protein_option(value: str, registry: dict[str, dict[str, Any]]) -> str:
+    record = registry.get(str(value))
+    if record is None:
+        return str(value)
+    return f"{record['display_name']} · {value}"
+
+
+def _file_signature(path: Path) -> tuple[int, int]:
+    stat = path.stat()
+    return stat.st_mtime_ns, stat.st_size
 
 
 @st.cache_data(show_spinner=False)
-def load_predictions(path: str) -> pd.DataFrame:
+def load_predictions(
+    path: str, protein_id: str | None = None, modified_ns: int | None = None, size_bytes: int | None = None
+) -> pd.DataFrame:
+    """Cache a table by path, protein, and file signature so refreshed data are not stale."""
     return pd.read_parquet(path)
 
 
-@st.cache_data(show_spinner=False)
-def load_prediction_bundle(path: str) -> pd.DataFrame:
-    """Load predictions and join same-run Tier-1 feature data when it is available."""
-    predictions = load_predictions(path)
-    feature_path = Path(path).parent / "features_tier1.parquet"
-    if not feature_path.is_file():
+def _feature_path_for_predictions(path: Path) -> Path | None:
+    stem = path.stem
+    prefix = stem[:-len("predictions")] if stem.endswith("predictions") else ""
+    candidates = [path.parent / f"{prefix}features_tier1.parquet", path.parent / "features_tier1.parquet"]
+    return next((candidate for candidate in candidates if candidate.is_file()), None)
+
+
+def load_prediction_bundle(path: str, protein_id: str | None = None) -> pd.DataFrame:
+    """Load prediction rows and join matching generic or protein-prefixed Tier-1 features."""
+    prediction_path = Path(path)
+    predictions = load_predictions(path, protein_id, *_file_signature(prediction_path))
+    feature_path = _feature_path_for_predictions(prediction_path)
+    if feature_path is None:
         return predictions
-    features = load_predictions(str(feature_path))
+    features = load_predictions(str(feature_path), protein_id, *_file_signature(feature_path))
     keys = [key for key in ("protein_id", "position", "wt", "mut") if key in predictions and key in features]
     if len(keys) != 4:
         raise ValueError(f"Adjacent Tier-1 feature table is missing mutation keys: {feature_path}")
@@ -125,34 +313,36 @@ def load_prediction_bundle(path: str) -> pd.DataFrame:
     return merged.drop(columns="_feature_join")
 
 
+def load_protein_predictions(protein_id: str, path: Path) -> pd.DataFrame:
+    """Load one protein strictly; failures are logged and surfaced as protein-specific errors."""
+    try:
+        predictions = load_prediction_bundle(str(path), protein_id)
+        missing = sorted(REQUIRED_COLUMNS - set(predictions.columns))
+        if missing:
+            raise ValueError(f"missing required columns: {missing}")
+        frame = predictions.loc[predictions["protein_id"].astype(str).eq(protein_id)].copy()
+        if frame.empty:
+            raise ValueError(f"the file contains no prediction rows for protein_id {protein_id}")
+        return frame
+    except Exception as exc:
+        LOGGER.exception("Failed to load predictions for protein_id=%s from %s", protein_id, path)
+        raise ProteinDataLoadError(
+            f"{protein_id}: prediction data could not be loaded from {path}: {exc}"
+        ) from exc
+
+
 def load_pipeline_summary(prediction_path: Path) -> dict[str, Any] | None:
     summary_path = prediction_path.parent / "pipeline_summary.json"
     if not summary_path.is_file():
         return None
     try:
         value = json.loads(summary_path.read_text(encoding="utf-8"))
-        return value if isinstance(value, dict) else None
-    except (OSError, json.JSONDecodeError):
-        return None
-
-
-def load_protein_metadata(project_root: Path, protein_id: str) -> dict[str, Any]:
-    """Read locally available verified protein metadata without requiring raw tables in Git."""
-    for relative in (Path("data/processed/proteins.parquet"), Path("data/interim/train_proteins.parquet")):
-        path = project_root / relative
-        if not path.is_file():
-            continue
-        try:
-            proteins = load_predictions(str(path))
-        except Exception:
-            continue
-        if "protein_id" in proteins:
-            match = proteins.loc[proteins["protein_id"].astype(str).eq(protein_id)]
-            if match.empty and "uniprot_id" in proteins:
-                match = proteins.loc[proteins["uniprot_id"].fillna("").astype(str).eq(protein_id)]
-            if not match.empty:
-                return match.iloc[0].to_dict()
-    return {}
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        LOGGER.exception("Could not read pipeline summary %s", summary_path)
+        raise ValueError(f"Could not read pipeline summary {summary_path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"Pipeline summary {summary_path} must contain a JSON object")
+    return value
 
 
 @st.cache_data(show_spinner=False)
@@ -171,16 +361,19 @@ def csv_bytes(frame: pd.DataFrame) -> bytes:
 
 def load_thresholds(project_root: Path = ROOT) -> dict[str, float]:
     path = project_root / "reports/model_artifact_bundle.json"
-    if path.is_file():
-        try:
-            thresholds = json.loads(path.read_text(encoding="utf-8")).get("thresholds", {})
-            return {
-                "ddg_damaging": float(thresholds.get("ddg_damaging", DEFAULT_THRESHOLDS["ddg_damaging"])),
-                "p_impact_high": float(thresholds.get("p_impact_high", DEFAULT_THRESHOLDS["p_impact_high"])),
-            }
-        except (OSError, ValueError, TypeError, json.JSONDecodeError):
-            pass
-    return DEFAULT_THRESHOLDS.copy()
+    if not path.is_file():
+        raise FileNotFoundError(f"Frozen threshold artifact is missing: {path}")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        thresholds = payload["thresholds"]
+        values = {
+            "ddg_damaging": float(thresholds["ddg_damaging"]),
+            "p_impact_high": float(thresholds["p_impact_high"]),
+        }
+    except (OSError, UnicodeError, KeyError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        LOGGER.exception("Could not load frozen thresholds from %s", path)
+        raise ValueError(f"Could not load frozen thresholds from {path}: {exc}") from exc
+    return values
 
 
 def verify_bio2_release(project_root: Path = ROOT) -> tuple[bool, list[str]]:
@@ -295,38 +488,194 @@ def color_pdb_by_residue(pdb_text: str, predictions: pd.DataFrame, metric: str) 
     return "\n".join(colored_lines) + "\n", min(numeric_values), max(numeric_values)
 
 
-def _render_structure(pdb_text: str, frame: pd.DataFrame, metric: str) -> None:
+def _render_structure(
+    pdb_text: str, frame: pd.DataFrame, metric: str, selected_position: int | None = None
+) -> None:
     import py3Dmol
 
     colored, minimum, maximum = color_pdb_by_residue(pdb_text, frame, metric)
     view = py3Dmol.view(width=900, height=520)
     view.addModel(colored, "pdb")
-    view.setStyle({"cartoon": {"colorscheme": {
-        "prop": "b", "gradient": "roygb", "min": minimum, "max": maximum,
-    }}})
+    if minimum == maximum:
+        view.setStyle({"cartoon": {"color": "green"}})
+    else:
+        view.setStyle({"cartoon": {"colorscheme": {
+            "prop": "b", "gradient": "roygb", "min": minimum, "max": maximum,
+        }}})
+    if selected_position is not None:
+        view.addStyle(
+            {"resi": int(selected_position)},
+            {"stick": {"colorscheme": "greenCarbon"}, "sphere": {"color": "orange", "radius": 1.2}},
+        )
     view.zoomTo()
     st_html(view._make_html(), height=540, scrolling=False)
-    st.caption(f"Display-only B-factor coloring · {metric}: {minimum:.3f} to {maximum:.3f}")
+    if metric == "ddg_pred":
+        metric_description = "per-residue mean predicted ddG (kcal/mol)"
+        low_meaning = "lowest ddG · more stabilizing"
+        high_meaning = "highest ddG · more destabilizing"
+    elif metric == "p_impact":
+        metric_description = "per-residue mean p_impact"
+        low_meaning = "lower probability for the damaging class"
+        high_meaning = "higher probability for the damaging class"
+    else:
+        metric_description = f"per-residue mean {metric}"
+        low_meaning = f"lowest {metric}"
+        high_meaning = f"highest {metric}"
+    if minimum == maximum:
+        st.caption(
+            f"py3Dmol colors each residue by {metric_description}. All residues have the same value: "
+            f"{minimum:.3f}; the structure is shown in uniform green."
+        )
+    else:
+        legend_ticks = [
+            minimum + (maximum - minimum) * fraction
+            for fraction in (0.0, 0.25, 0.5, 0.75, 1.0)
+        ]
+        tick_labels = "".join(
+            f"<span>{color}<br>{value:.3f}</span>"
+            for color, value in zip(("Red", "Yellow", "Green", "Cyan", "Blue"), legend_ticks)
+        )
+        st.markdown(
+            f"""<div style="padding:.9rem 1rem;border:1px solid rgba(128,128,128,.25);
+                    border-radius:14px;margin-top:.5rem">
+              <div><strong>py3Dmol color legend</strong> · {metric_description} ·
+                range {minimum:.3f}–{maximum:.3f}</div>
+              <div aria-label="ROYGB residue-value color scale"
+                   style="height:12px;border-radius:8px;margin:.65rem 0 .35rem;
+                          background:linear-gradient(to right,#ff0000,#ffff00,#00ff00,#00ffff,#0000ff)">
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:.4rem;font-size:.78rem;text-align:center">
+                {tick_labels}
+              </div>
+              <div style="font-size:.82rem;margin-top:.65rem">
+                {low_meaning} · {high_meaning}.
+              </div>
+              <div style="font-size:.82rem;opacity:.8;margin-top:.35rem">
+                Green-carbon sticks and the orange sphere mark the selected residue.
+              </div>
+            </div>""",
+            unsafe_allow_html=True,
+        )
 
 
-def _render_overview(frame: pd.DataFrame, protein_id: str, source_label: str, source_description: str,
+@st.cache_data(show_spinner=False)
+def _heatmap_arrays(
+    frame: pd.DataFrame, accession: str, metric: str, position_start: int, position_end: int
+) -> tuple[list[int], Any, Any]:
+    required = {"position", "wt", "mut", metric}
+    missing = required - set(frame.columns)
+    if missing:
+        raise ValueError(f"{accession}: prediction table is missing columns {sorted(missing)}")
+    selected = frame.loc[
+        frame["position"].between(position_start, position_end) & frame["mut"].ne(frame["wt"])
+    ].copy()
+    positions = sorted(int(value) for value in selected["position"].dropna().unique())
+    values = selected.pivot(index="mut", columns="position", values=metric).reindex(
+        index=list(AMINO_ACIDS), columns=positions
+    )
+    wild_types = selected.pivot(index="mut", columns="position", values="wt").reindex(
+        index=list(AMINO_ACIDS), columns=positions
+    )
+    rank_classes = (
+        selected.pivot(index="mut", columns="position", values="rank_class").reindex(
+            index=list(AMINO_ACIDS), columns=positions
+        )
+        if "rank_class" in selected else None
+    )
+    mutations = pd.DataFrame(index=list(AMINO_ACIDS), columns=positions, dtype=object)
+    for position in positions:
+        mutations[position] = [
+            f"{wild_types.at[mutant, position]}{position}{mutant}"
+            if pd.notna(wild_types.at[mutant, position]) else None
+            for mutant in AMINO_ACIDS
+        ]
+    customdata = []
+    for mutant in AMINO_ACIDS:
+        row = []
+        for position in positions:
+            wt = wild_types.at[mutant, position]
+            rank_class = rank_classes.at[mutant, position] if rank_classes is not None else None
+            row.append([
+                str(wt) if pd.notna(wt) else None,
+                mutations.at[mutant, position],
+                str(rank_class) if pd.notna(rank_class) else None,
+            ])
+        customdata.append(row)
+    return positions, values.to_numpy(dtype=float), customdata
+
+
+def _mutation_heatmap_figure(
+    frame: pd.DataFrame,
+    metric: str,
+    position_range: tuple[int, int],
+    accession: str,
+) -> go.Figure:
+    positions, values, customdata = _heatmap_arrays(
+        frame, accession, metric, position_range[0], position_range[1]
+    )
+    if metric == "ddg_pred":
+        colorbar_title = "predicted ddG, kcal/mol; + destabilizing"
+        hovertemplate = (
+            "position: %{x}<br>mutation: %{customdata[1]}<br>wt: %{customdata[0]}"
+            "<br>ddg_pred: %{z:.3f}<extra></extra>"
+        )
+        colors = "RdBu_r"
+        limits: dict[str, Any] = {"zmid": 0}
+    elif metric == "p_impact":
+        colorbar_title = "p_impact (0 to 1)"
+        hovertemplate = (
+            "position: %{x}<br>mutation: %{customdata[1]}<br>wt: %{customdata[0]}"
+            "<br>p_impact: %{z:.3f}"
+        )
+        if "rank_class" in frame:
+            hovertemplate += "<br>rank_class: %{customdata[2]}"
+        hovertemplate += "<extra></extra>"
+        colors = "Viridis"
+        limits = {"zmin": 0, "zmax": 1}
+    else:
+        colorbar_title = metric
+        hovertemplate = (
+            "position: %{x}<br>mutation: %{customdata[1]}<br>wt: %{customdata[0]}"
+            f"<br>{metric}: %{{z:.3f}}<extra></extra>"
+        )
+        colors = "RdBu_r"
+        limits = {"zmid": 0}
+    figure = go.Figure(go.Heatmap(
+        x=positions,
+        y=list(AMINO_ACIDS),
+        z=values,
+        customdata=customdata,
+        colorscale=colors,
+        colorbar={"title": colorbar_title},
+        hovertemplate=hovertemplate,
+        **limits,
+    ))
+    figure.update_layout(
+        title=f"{accession} · {metric}",
+        xaxis_title="Position (1-based)",
+        yaxis_title="Mutant amino acid",
+        height=640,
+        margin=dict(l=8, r=8, t=48, b=8),
+    )
+    return figure
+
+
+def _render_overview(frame: pd.DataFrame, protein_id: str, protein_name: str, source_label: str,
                      thresholds: dict[str, float], pipeline_summary: dict[str, Any] | None,
                      protein_metadata: dict[str, Any]) -> None:
     counts = prediction_counts(frame, thresholds)
-    profile = PROTEIN_CATALOG.get(protein_id, {})
-    protein_name = str(protein_metadata.get("protein_name") or profile.get("name") or protein_id)
     sequence = protein_metadata.get("sequence")
-    sequence_length = profile.get("length")
+    sequence_length = protein_metadata.get("length")
     if isinstance(sequence, str) and sequence:
         sequence_length = len(sequence)
     if sequence_length is None and pipeline_summary and pipeline_summary.get("protein_id") == protein_id:
         sequence_length = pipeline_summary.get("sequence_length")
     unique_mutations = int(frame[["position", "wt", "mut"]].drop_duplicates().shape[0])
     st.subheader(f"{protein_name} · {protein_id}")
-    st.caption(f"**Dataset:** {source_label} · {source_description}")
+    st.caption(f"**Prediction table:** {source_label}")
     profile_columns = st.columns(5)
     profile_values = [
-        ("UniProt accession", protein_id),
+        ("UniProt accession", str(protein_metadata.get("uniprot_id") or "Not supplied")),
         ("Reference length", f"{sequence_length:,} aa" if sequence_length else "Not supplied"),
         ("Positions represented", f"{counts['positions']:,}"),
         ("Mutation records", f"{counts['mutations']:,}"),
@@ -339,17 +688,17 @@ def _render_overview(frame: pd.DataFrame, protein_id: str, source_label: str, so
             display_metadata = {str(key): str(value) for key, value in protein_metadata.items() if key != "sequence"}
             st.json(display_metadata)
             if isinstance(sequence, str) and sequence:
-                st.caption("Sequence from the locally available verified protein table.")
+                st.caption("Sequence from the locally available protein metadata table.")
                 st.code(sequence, language=None)
         else:
-            st.caption("No full sequence record is bundled with this release. Accession, residue coverage, mutation rows, and model provenance are shown here and in the selected prediction table.")
+            st.caption("No protein metadata record is available. Prediction rows and their source table remain visible above.")
         if pipeline_summary:
             st.markdown("**Pipeline run summary**")
             st.json(pipeline_summary)
     columns = st.columns(6)
     metrics = [
         ("Substitutions", f"{counts['mutations']:,}"),
-        ("Proteins", f"{counts['proteins']:,}"),
+        ("Proteins in selected rows", f"{counts['proteins']:,}"),
         ("Residues covered", f"{counts['positions']:,}"),
         ("High-impact signals", f"{counts['high_impact']:,}"),
         ("Destabilizing signals", f"{counts['destabilizing']:,}"),
@@ -385,17 +734,12 @@ def _render_overview(frame: pd.DataFrame, protein_id: str, source_label: str, so
         fig.update_layout(margin=dict(l=8, r=8, t=45, b=8))
         st.plotly_chart(fig, width="stretch")
 
-    st.info("A high score or mechanism hint is a computational hypothesis. It is not experimental validation or a clinical call.")
-
-
 def _render_mutation_explorer(frame: pd.DataFrame, protein_id: str, project_root: Path,
                               thresholds: dict[str, float]) -> None:
     st.subheader(f"Mutation explorer · {protein_id}")
-    st.caption("Filter by residue, model class, confidence, and evidence; download the filtered rows for review.")
+    st.caption("Filter by residue, prediction class, and evidence; download the filtered rows for review.")
     classes = sorted(frame["rank_class"].dropna().astype(str).unique())
     class_filter = st.multiselect("Prediction class", classes, default=[], key="explorer_class")
-    confidence_values = sorted(frame["confidence"].dropna().astype(str).unique())
-    confidence_filter = st.multiselect("Function confidence", confidence_values, default=[], key="explorer_confidence")
     low, high = int(frame["position"].min()), int(frame["position"].max())
     if low < high:
         position_range = st.slider("Residue range", min_value=low, max_value=high, value=(low, high), key="explorer_positions")
@@ -407,40 +751,39 @@ def _render_mutation_explorer(frame: pd.DataFrame, protein_id: str, project_root
     filtered = frame.loc[frame["position"].between(position_range[0], position_range[1])].copy()
     if class_filter:
         filtered = filtered.loc[filtered["rank_class"].astype(str).isin(class_filter)]
-    if confidence_filter:
-        filtered = filtered.loc[filtered["confidence"].astype(str).isin(confidence_filter)]
     filtered = filtered.loc[pd.to_numeric(filtered["p_impact"], errors="coerce").ge(minimum_impact)]
     st.caption(f"Showing **{len(filtered):,}** of **{len(frame):,}** substitutions for {protein_id}.")
 
     preferred = [
-        "position", "wt", "mut", "ddg_pred", "p_impact", "rank_class", "confidence", "ddg_confidence",
+        "position", "wt", "mut", "ddg_pred", "p_impact", "rank_class",
         "mechanism_flags", "bio2_context", "bio2_mechanism_hypotheses", "bio2_evidence_quality",
         "domain_annotations", "region_annotations", "motif_annotations", "plddt", "rsasa",
         "n_contacts_8A", "n_eff", "evidence_text",
     ]
     shown = [column for column in preferred if column in filtered]
     show_all_columns = st.checkbox("Show every available protein, mutation, feature, and evidence field", value=False, key="show_all_fields")
-    st.dataframe(filtered if show_all_columns else filtered[shown], width="stretch", hide_index=True)
-    st.caption(f"Displaying {len(filtered.columns) if show_all_columns else len(shown)} of {len(filtered.columns)} available columns. CSV export always includes every available field.")
+    visible = filtered.drop(columns=["confidence", "ddg_confidence"], errors="ignore")
+    st.dataframe(visible if show_all_columns else visible[shown], width="stretch", hide_index=True)
+    st.caption(f"Displaying {len(visible.columns) if show_all_columns else len(shown)} of {len(visible.columns)} available columns.")
     st.download_button(
-        "Download filtered mutations with all fields (CSV)", data=csv_bytes(filtered),
+        "Download filtered mutations with available fields (CSV)", data=csv_bytes(visible),
         file_name=f"{protein_id}_filtered_mutations.csv", mime="text/csv", key="mutation_csv",
     )
 
     heatmap_metrics = [column for column in ("ddg_pred", "p_impact", "esm_llr") if column in frame]
     if heatmap_metrics:
         metric = st.selectbox("Heatmap metric", heatmap_metrics, key="explorer_heatmap_metric")
-        matrix = frame.pivot(index="mut", columns="position", values=metric).sort_index()
-        fig = px.imshow(
-            matrix, aspect="auto", origin="lower", labels={"x": "Residue position", "y": "Mutant amino acid", "color": metric},
-            color_continuous_scale="RdBu_r", title=f"{protein_id} · {metric} across substitutions",
-        )
+        fig = _mutation_heatmap_figure(frame, metric, (low, high), protein_id)
         st.plotly_chart(fig, width="stretch")
 
-    if st.checkbox("Load optional AlphaFold 3D view (network request)", value=False):
+    if st.checkbox(
+        "Load 3D view from py3Dmol",
+        help="Fetches the AlphaFold structure over the network.",
+        value=False,
+    ):
         pdb_text, error = load_alpha_fold_pdb(protein_id, project_root / "data/raw/alphafold")
         if error:
-            st.warning(error)
+            st.caption(error)
         elif pdb_text:
             structure_metric = st.selectbox(
                 "Color structure by per-residue mean", [column for column in ("p_impact", "ddg_pred", "esm_llr") if column in frame],
@@ -456,7 +799,7 @@ def _render_bio2(project_root: Path, thresholds: dict[str, float],
     release_dir = project_root / BIO2_RELEASE
     prediction_path = release_dir / BIO2_PREDICTIONS
     if not prediction_path.is_file():
-        st.warning("The BIO-2 PTEN release table is not present in this checkout.")
+        st.caption("The BIO-2 PTEN release table is not present in this checkout.")
         return
 
     manifest_ok, problems = release_integrity or verify_bio2_release(project_root)
@@ -465,7 +808,7 @@ def _render_bio2(project_root: Path, thresholds: dict[str, float],
     else:
         st.error("BIO-2 release integrity check failed: " + "; ".join(problems))
 
-    bio2 = load_prediction_bundle(str(prediction_path))
+    bio2 = load_prediction_bundle(str(prediction_path), "P60484")
     counts = prediction_counts(bio2, thresholds)
     metrics = st.columns(5)
     for column, (label, value) in zip(metrics, [
@@ -523,11 +866,12 @@ def _render_bio2(project_root: Path, thresholds: dict[str, float],
             file_name="PTEN_position_level_ranking.csv", mime="text/csv", key="bio2_positions_csv",
         )
 
-    st.markdown("#### Confidence-corrected evidence table")
+    st.markdown("#### Integrated evidence table")
     st.caption("Use the Mutation explorer tab for filters; download the complete release table below.")
     st.download_button(
-        "Download complete BIO-2 confidence-corrected table (CSV)", data=csv_bytes(bio2),
-        file_name="PTEN_BIO2_confidence_corrected.csv", mime="text/csv", key="bio2_full_csv",
+        "Download complete BIO-2 release table (CSV)",
+        data=csv_bytes(bio2.drop(columns=["confidence", "ddg_confidence"], errors="ignore")),
+        file_name="PTEN_BIO2_release.csv", mime="text/csv", key="bio2_full_csv",
     )
     report_path = release_dir / "PTEN_Xynapse_Mutation_Interpretation_Report.md"
     if report_path.is_file():
@@ -537,8 +881,6 @@ def _render_bio2(project_root: Path, thresholds: dict[str, float],
 
 def _render_bio1(project_root: Path) -> None:
     st.subheader("BIO-1 · assay review and biological evidence")
-    st.warning("PTEN assay-label direction remains provisional. BIO-1 comparisons are evidence reviews, not independent model retraining or experimental validation.")
-    st.info("The BIO-1 final report is a historical analysis snapshot. Its note that frozen model binaries were unavailable predates the model bundle now committed under `models/esm2_t12_35M_handoff/`.")
 
     performance_path = project_root / "reports" / BIO1_TABLES["Assay performance"]
     if performance_path.is_file():
@@ -569,11 +911,8 @@ def _render_bio1(project_root: Path) -> None:
 
 
 def _render_reports(project_root: Path) -> None:
-    st.subheader("Reports, methods, and limitations")
+    st.subheader("Reports and methods")
     available = {label: project_root / path for label, path in REPORTS.items() if (project_root / path).is_file()}
-    limitations = project_root / "docs/limitations.md"
-    if limitations.is_file():
-        available["Model limitations"] = limitations
     if not available:
         st.info("No report files are present in this checkout.")
         return
@@ -593,91 +932,119 @@ def _render_reports(project_root: Path) -> None:
             st.json(manifest)
 
 
-def main() -> None:
-    st.set_page_config(page_title="Xynapse AI · Mutation Intelligence", layout="wide", initial_sidebar_state="expanded")
+def _apply_app_styles() -> None:
     st.markdown(
         """<style>
-        .block-container {max-width: 1500px; padding-top: 1.25rem; padding-bottom: 3rem;}
-        .hero {padding: 1.35rem 1.6rem; border-radius: 18px; margin-bottom: 1rem;
-               background: linear-gradient(120deg, rgba(22,101,91,.20), rgba(37,99,235,.12));
-               border: 1px solid rgba(128,128,128,.25);}
-        .hero-kicker {text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; opacity: .75; margin-bottom: .35rem;}
-        .hero h1 {margin: 0; font-size: 2.25rem;}
-        .hero p {margin: .55rem 0 0 0; max-width: 76ch; opacity: .86;}
-        </style>
-        <div class="hero"><div class="hero-kicker">Xynapse AI · BIO-1 + BIO-2</div>
-        <h1>Mutation intelligence workspace</h1>
-        <p>Explore predictions, assay context, structural and evolutionary evidence, and release reports in one place.</p></div>""",
+        .block-container {max-width: 1440px; padding-top: 2rem; padding-bottom: 3.5rem;}
+        .xynapse-hero {padding: 2rem 2.2rem; border-radius: 24px; margin: .4rem 0 1.6rem;
+                       background: linear-gradient(125deg, rgba(13,148,136,.20), rgba(59,130,246,.13));
+                       border: 1px solid rgba(128,128,128,.25);}
+        .xynapse-kicker {text-transform: uppercase; letter-spacing: .16em; font-size: .72rem;
+                         font-weight: 700; opacity: .74; margin-bottom: .65rem;}
+        .xynapse-hero h1 {margin: 0; font-size: clamp(2rem, 4vw, 3.1rem); letter-spacing: -.035em;}
+        .xynapse-hero p {margin: .75rem 0 0; max-width: 70ch; opacity: .84; font-size: 1.03rem;}
+        div[data-testid="stMetric"] {padding: 1rem 1.1rem; border: 1px solid rgba(128,128,128,.22);
+                                     border-radius: 16px; background: rgba(128,128,128,.045);}
+        div[data-testid="stForm"] {padding: 1.25rem; border: 1px solid rgba(128,128,128,.22);
+                                  border-radius: 18px; background: rgba(128,128,128,.035);}
+        div[data-testid="stTextInput"] input {min-height: 3rem; border-radius: 12px;}
+        div.stButton > button[kind="primary"] {border-radius: 12px; min-height: 3rem; font-weight: 650;}
+        div[data-testid="stTabs"] button {font-weight: 600;}
+        </style>""",
         unsafe_allow_html=True,
     )
-    workspace = st.radio(
-        "Workspace", ("Prediction Workspace", "Lab Loop"), horizontal=True, key="main_workspace"
-    )
-    if workspace == "Lab Loop":
-        for import_root in (ROOT, ROOT / "src"):
-            resolved_import_root = str(import_root)
-            if resolved_import_root not in sys.path:
-                sys.path.insert(0, resolved_import_root)
-        from app.loop_page import render_lab_loop
 
-        render_lab_loop(st, ROOT, disclaimer=DISCLAIMER)
+
+def _render_prediction_workspace(start_page: Any) -> None:
+    _apply_app_styles()
+    protein_id = str(st.session_state.get("selected_protein", "")).strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{6,10}", protein_id):
+        st.info("Choose a UniProt accession to open its prediction workspace.")
+        st.page_link(start_page, label="Choose a protein")
         return
-
-    st.warning(DISCLAIMER)
-
-    sources = discover_prediction_sources(ROOT)
-    if not sources:
-        st.error("No predictions.parquet is available. Add a BIO-2 release, local prediction output, or demo bundle.")
-        st.caption("A custom output directory can be selected with XYNAPSE_DATA_DIR.")
-        return
-
-    st.sidebar.title("Workspace")
-    source_labels = list(sources)
-    selected_source = st.sidebar.selectbox("Prediction dataset", source_labels, index=0)
-    source_path, source_description, is_demo = sources[selected_source]
-    st.sidebar.caption(source_description)
-    if is_demo:
-        st.sidebar.error("DEMO - NOT REAL")
-    else:
-        st.sidebar.success("Computed prediction dataset")
 
     try:
-        all_predictions = load_prediction_bundle(str(source_path))
-    except Exception as exc:
-        st.error(f"Could not load prediction table: {exc}")
+        protein_registry = discover_protein_registry(ROOT)
+    except ProteinDataLoadError as exc:
+        LOGGER.exception("Could not build the dashboard protein registry")
+        st.error(str(exc))
         return
-    missing = sorted(REQUIRED_COLUMNS - set(all_predictions.columns))
-    if missing:
-        st.error(f"Selected prediction table is missing required columns: {missing}")
+    if not protein_registry:
+        st.error(f"No protein records are configured or discoverable under {ROOT}.")
         return
 
-    protein_ids = sorted(all_predictions["protein_id"].astype(str).unique().tolist())
-    preferred = "P60484" if "P60484" in protein_ids else protein_ids[0]
-    protein_id = st.sidebar.selectbox("Protein", protein_ids, index=protein_ids.index(preferred))
-    frame = all_predictions.loc[all_predictions["protein_id"].astype(str).eq(protein_id)].copy()
-    thresholds = load_thresholds(ROOT)
+    if protein_id not in protein_registry:
+        st.error(f"No prediction dataset is available for {protein_id}.")
+        st.page_link(start_page, label="Enter a different accession")
+        return
+    protein_record = protein_registry[protein_id]
+    protein_name = protein_record["display_name"]
+    if protein_record["error"]:
+        st.error(f"{protein_name} ({protein_id}): {protein_record['error']}")
+        return
+    if protein_record["status"] != "available":
+        message = f"{protein_name} ({protein_id}): prediction data is not available for display."
+        LOGGER.warning(message)
+        st.error(message)
+        return
+
+    source_path = protein_record["data_path"]
+    if not isinstance(source_path, Path):
+        message = f"{protein_name} ({protein_id}): no prediction data path is registered."
+        LOGGER.error(message)
+        st.error(message)
+        return
+    try:
+        frame = load_protein_predictions(protein_id, source_path)
+    except ProteinDataLoadError as exc:
+        st.error(str(exc))
+        return
+    try:
+        thresholds = load_thresholds(ROOT)
+    except (OSError, ValueError) as exc:
+        LOGGER.exception("Could not load dashboard thresholds")
+        st.error(f"Could not load the frozen project thresholds: {exc}")
+        return
+
     bio2_integrity = verify_bio2_release(ROOT)
     model_names = sorted(frame["esm_model"].dropna().astype(str).unique())
     tiers = sorted(frame["tier"].dropna().astype(str).unique())
+    st.sidebar.markdown("#### Active protein")
+    st.sidebar.caption(f"{protein_name} · {protein_id}")
     st.sidebar.caption(f"{len(frame):,} substitutions · {', '.join(tiers)} · {', '.join(model_names)}")
+    st.sidebar.page_link(start_page, label="Change protein")
 
-    if source_path == ROOT / BIO2_RELEASE / BIO2_PREDICTIONS:
+    if source_path.resolve() == (ROOT / BIO2_RELEASE / BIO2_PREDICTIONS).resolve():
         valid, problems = bio2_integrity
         if valid:
             st.sidebar.caption("BIO-2 release checksums: verified")
         else:
-            st.sidebar.warning("BIO-2 integrity warning · " + "; ".join(problems))
+            LOGGER.error("BIO-2 release integrity check failed: %s", "; ".join(problems))
+            st.sidebar.caption("BIO-2 release checksum verification failed.")
 
+    try:
+        pipeline_summary = load_pipeline_summary(source_path)
+    except ValueError as exc:
+        st.caption(f"{protein_name} pipeline summary is unavailable: {exc}")
+        pipeline_summary = None
+    protein_metadata = protein_record["metadata"]
+
+    st.markdown(
+        f"""<div class="xynapse-hero"><div class="xynapse-kicker">Prediction workspace</div>
+        <h1>{protein_name}</h1><p>UniProt accession <strong>{protein_id}</strong> · mutation predictions,
+        structural context, and supporting evidence.</p></div>""",
+        unsafe_allow_html=True,
+    )
     overview_tab, explorer_tab, bio2_tab, bio1_tab, reports_tab = st.tabs([
         "Overview", "Mutation explorer", "BIO-2 · PTEN", "BIO-1 · Evidence", "Reports & methods",
     ])
-    pipeline_summary = load_pipeline_summary(source_path)
-    protein_metadata = load_protein_metadata(ROOT, protein_id)
     with overview_tab:
-        _render_overview(frame, protein_id, selected_source, source_description, thresholds, pipeline_summary, protein_metadata)
+        _render_overview(
+            frame, protein_id, protein_name, source_path.as_posix(), thresholds, pipeline_summary, protein_metadata
+        )
         st.markdown("#### What this workspace includes")
         status_cols = st.columns(3)
-        status_cols[0].info("**Variant predictions**\n\nStability ΔΔG, function-impact probability, confidence, classes, and mechanism hints.")
+        status_cols[0].info("**Variant predictions**\n\nStability ΔΔG, function-impact probability, classes, and mechanism hints.")
         status_cols[1].info("**Biological context**\n\nBIO-2 structural, evolutionary, domain, region, and evidence-rule annotations for PTEN.")
         status_cols[2].info("**Audit trail**\n\nBIO-1 assay direction, performance, functional-site overlap, validation tables, and reports.")
 
@@ -692,6 +1059,99 @@ def main() -> None:
 
     with reports_tab:
         _render_reports(ROOT)
+    st.caption("Computational predictions.")
+
+
+def _render_protein_entry_page(prediction_page: Any) -> None:
+    _apply_app_styles()
+    st.markdown(
+        """<div class="xynapse-hero"><div class="xynapse-kicker">Xynapse AI · Protein intelligence</div>
+        <h1>Start with a protein</h1>
+        <p>Enter a UniProt accession to open its predictions, biological context, and Lab Loop tools.</p></div>""",
+        unsafe_allow_html=True,
+    )
+    st.subheader("Choose your protein")
+    with st.form("protein_entry_form"):
+        accession_text = st.text_input(
+            "UniProt accession",
+            value=str(st.session_state.get("selected_protein", "")),
+            placeholder="For example, P60484",
+            help="Enter a UniProt accession such as P60484.",
+        )
+        submitted = st.form_submit_button("Open protein workspace", type="primary", width="stretch")
+    if submitted:
+        accession = accession_text.strip().upper()
+        if not re.fullmatch(r"[A-Z0-9]{6,10}", accession):
+            st.error("Enter a UniProt accession using 6–10 letters and digits.")
+        else:
+            st.session_state["selected_protein"] = accession
+            st.switch_page(prediction_page)
+
+    st.markdown("### One accession, one focused workspace")
+    feature_columns = st.columns(3)
+    feature_content = (
+        ("Prediction overview", "Review mutation-level stability and impact predictions."),
+        ("Evidence and context", "Explore residue views, annotations, and assay evidence."),
+        ("Lab Loop", "Move from candidate predictions to an iterative propose–measure workflow."),
+    )
+    for column, (title, description) in zip(feature_columns, feature_content):
+        with column:
+            with st.container(border=True):
+                st.markdown(f"**{title}**")
+                st.caption(description)
+    st.caption("Computational predictions.")
+
+
+def _render_lab_loop_workspace(start_page: Any) -> None:
+    _apply_app_styles()
+    protein_id = str(st.session_state.get("selected_protein", "")).strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{6,10}", protein_id):
+        st.info("Start by entering a UniProt accession.")
+        st.page_link(start_page, label="Choose a protein")
+        return
+
+    st.markdown(
+        f"""<div class="xynapse-hero"><div class="xynapse-kicker">Xynapse AI · Lab Loop</div>
+        <h1>Experimental planning</h1><p>Active protein: <strong>{protein_id}</strong> ·
+        review predictions, prioritize variants, and iterate with measured results.</p></div>""",
+        unsafe_allow_html=True,
+    )
+    st.sidebar.markdown("#### Active protein")
+    st.sidebar.caption(protein_id)
+    st.sidebar.page_link(start_page, label="Change protein")
+    import_paths = (Path(__file__).resolve().parent, Path(__file__).resolve().parents[1] / "src")
+    for import_path in import_paths:
+        resolved_import_path = str(import_path)
+        if resolved_import_path not in sys.path:
+            sys.path.insert(0, resolved_import_path)
+    from loop_page import render_lab_loop
+
+    render_lab_loop(st, ROOT, accession=protein_id, disclaimer=DISCLAIMER)
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="Xynapse AI · Protein intelligence",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+    prediction_page = st.Page(
+        lambda: _render_prediction_workspace(start_page),
+        title="Prediction workspace",
+        url_path="predictions",
+    )
+    start_page = st.Page(
+        lambda: _render_protein_entry_page(prediction_page),
+        title="Choose protein",
+        default=True,
+        url_path="choose-protein",
+    )
+    lab_loop_page = st.Page(
+        lambda: _render_lab_loop_workspace(start_page),
+        title="Lab Loop",
+        url_path="lab-loop",
+    )
+    st.navigation([start_page, prediction_page, lab_loop_page]).run()
 
 
 if __name__ == "__main__":

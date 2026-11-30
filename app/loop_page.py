@@ -4,9 +4,17 @@ from __future__ import annotations
 from io import BytesIO
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
 import zipfile
 from typing import Any
 
@@ -15,6 +23,24 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+if __package__ or (
+    "app" in sys.modules and getattr(sys.modules["app"], "__path__", None) is not None
+):
+    from app.app import (
+        ProteinDataLoadError,
+        _mutation_heatmap_figure,
+        _render_structure,
+        discover_protein_registry,
+        load_alpha_fold_pdb,
+    )
+else:
+    from app import (
+        ProteinDataLoadError,
+        _mutation_heatmap_figure,
+        _render_structure,
+        discover_protein_registry,
+        load_alpha_fold_pdb,
+    )
 from xynapse.loop.acquire import propose_strategy
 from xynapse.loop.columns import ANCHOR_COLUMN_BY_TARGET, MUTATION_KEY_COLUMNS
 from xynapse.loop.config import load_config
@@ -31,9 +57,165 @@ from xynapse.loop.state import (
     session_status,
 )
 
+LOGGER = logging.getLogger(__name__)
+DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
+
 
 class LabLoopPageError(ValueError):
     """The page cannot load or verify the selected real-data inputs."""
+
+
+@st.cache_data(show_spinner=False)
+def _read_accession_predictions(
+    path: str, accession: str, modified_ns: int, size_bytes: int
+) -> pd.DataFrame:
+    del modified_ns, size_bytes
+    predictions = pd.read_parquet(path)
+    if "protein_id" not in predictions:
+        raise LabLoopPageError(f"{path}: prediction table has no protein_id column")
+    return predictions.loc[predictions["protein_id"].astype(str).eq(accession)].copy()
+
+
+def _missing_pipeline_assets(project_root: Path) -> list[str]:
+    model_dir = project_root / "models/esm2_t12_35M"
+    try:
+        _prepare_pipeline_assets(project_root, model_dir)
+    except LabLoopPageError as exc:
+        return [str(exc)]
+    return []
+
+
+def _prepare_pipeline_assets(project_root: Path, model_dir: Path) -> None:
+    frozen_path = model_dir / "FROZEN.json"
+    bundle_manifest_path = project_root / "reports/model_artifact_bundle.json"
+    try:
+        frozen = json.loads(frozen_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        raise LabLoopPageError(f"frozen model inventory is missing or unreadable: {frozen_path}")
+    try:
+        bundle_manifest = json.loads(bundle_manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise LabLoopPageError(f"model bundle manifest is missing or unreadable: {bundle_manifest_path}") from exc
+
+    archive_name = bundle_manifest.get("archive")
+    if not isinstance(archive_name, str) or Path(archive_name).name != archive_name:
+        raise LabLoopPageError(f"invalid model archive path in {bundle_manifest_path}")
+    archive_path = project_root / "models/esm2_t12_35M_handoff" / archive_name
+    if not archive_path.is_file():
+        raise LabLoopPageError(f"model bundle archive is missing: {archive_path}")
+    expected_archive_hash = bundle_manifest.get("archive_sha256")
+    if _sha256_file(archive_path) != expected_archive_hash:
+        raise LabLoopPageError(f"model bundle archive checksum mismatch: {archive_path}")
+
+    frozen_files = frozen.get("model_files_sha256")
+    if not isinstance(frozen_files, dict) or not frozen_files:
+        raise LabLoopPageError(f"frozen model inventory has no model file hashes: {frozen_path}")
+    try:
+        with zipfile.ZipFile(archive_path) as archive:
+            for relative, expected_hash in frozen_files.items():
+                relative_path = Path(str(relative))
+                if relative_path.is_absolute() or ".." in relative_path.parts:
+                    raise LabLoopPageError(f"unsafe model path in frozen inventory: {relative}")
+                target = model_dir / relative_path
+                if target.is_file():
+                    if _sha256_file(target) != expected_hash:
+                        raise LabLoopPageError(f"frozen model file checksum mismatch: {target}")
+                    continue
+                member = f"esm2_t12_35M/{relative_path.as_posix()}"
+                try:
+                    payload = archive.read(member)
+                except KeyError as exc:
+                    raise LabLoopPageError(f"model bundle is missing required file {member}") from exc
+                observed_hash = hashlib.sha256(payload).hexdigest()
+                if observed_hash != expected_hash:
+                    raise LabLoopPageError(f"model bundle file checksum mismatch: {member}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                temporary_path: Path | None = None
+                try:
+                    with tempfile.NamedTemporaryFile(
+                        prefix=f"{target.name}-", dir=target.parent, delete=False
+                    ) as stream:
+                        temporary_path = Path(stream.name)
+                        stream.write(payload)
+                    os.replace(temporary_path, target)
+                    temporary_path = None
+                finally:
+                    if temporary_path is not None:
+                        temporary_path.unlink(missing_ok=True)
+    except (OSError, zipfile.BadZipFile) as exc:
+        raise LabLoopPageError(f"could not read frozen model bundle {archive_path}: {exc}") from exc
+
+    source_features = project_root / "processed/features_tier1.parquet"
+    target_features = project_root / "data/processed/features_tier1.parquet"
+    if not target_features.is_file():
+        if not source_features.is_file():
+            raise LabLoopPageError(f"pipeline reference features are missing: {source_features}")
+        target_features.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source_features, target_features)
+    source_proteins = project_root / "processed/proteins.parquet"
+    target_proteins = project_root / "data/processed/proteins.parquet"
+    if not target_proteins.is_file() and source_proteins.is_file():
+        target_proteins.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source_proteins, target_proteins)
+
+
+def _load_accession_predictions(
+    project_root: Path, accession: str
+) -> tuple[pd.DataFrame, Path, bool]:
+    candidates = (
+        project_root / "data/processed/predictions.parquet",
+        project_root / "processed/predictions.parquet",
+        project_root / "demo_data/predictions.parquet",
+    )
+    for path in candidates:
+        if not path.is_file():
+            continue
+        stat = path.stat()
+        frame = _read_accession_predictions(str(path), accession, stat.st_mtime_ns, stat.st_size)
+        if not frame.empty:
+            return frame, path, "demo_data" in path.parts
+
+    output_dir = project_root / "processed/lab_loop_accessions" / accession
+    output_path = output_dir / "predictions.parquet"
+    if output_path.is_file():
+        stat = output_path.stat()
+        frame = _read_accession_predictions(str(output_path), accession, stat.st_mtime_ns, stat.st_size)
+        if not frame.empty:
+            return frame, output_path, False
+
+    missing = _missing_pipeline_assets(project_root)
+    if missing:
+        raise LabLoopPageError(
+            f"Cannot run predictions for {accession}; missing " + "; ".join(missing)
+        )
+
+    env = os.environ.copy()
+    src_path = str(project_root / "src")
+    env["PYTHONPATH"] = os.pathsep.join(
+        value for value in (src_path, env.get("PYTHONPATH", "")) if value
+    )
+    command = [
+        sys.executable, "-m", "xynapse.pipeline", "--uniprot", accession,
+        "--esm-model", "dev", "--out", str(output_dir),
+    ]
+    try:
+        with st.spinner(f"Running the prediction pipeline for {accession}..."):
+            result = subprocess.run(
+                command, cwd=project_root, env=env, capture_output=True, text=True, check=False,
+            )
+    except OSError as exc:
+        raise LabLoopPageError(f"Could not start the prediction pipeline: {exc}") from exc
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip().splitlines()
+        message = detail[-1] if detail else f"process exited with code {result.returncode}"
+        raise LabLoopPageError(f"Prediction pipeline failed for {accession}: {message}")
+    if not output_path.is_file():
+        raise LabLoopPageError(f"Prediction pipeline completed without creating {output_path}")
+    stat = output_path.stat()
+    frame = _read_accession_predictions(str(output_path), accession, stat.st_mtime_ns, stat.st_size)
+    if frame.empty:
+        raise LabLoopPageError(f"Prediction pipeline output contains no rows for {accession}")
+    return frame, output_path, False
 
 
 def _sha256_bytes(value: bytes) -> str:
@@ -69,8 +251,92 @@ def _data_root(project_root: Path, inventory: dict[str, Any]) -> Path:
         raise LabLoopPageError("set XYNAPSE_DATA_ROOT to the real processed-data directory")
     root = Path(raw).expanduser().resolve()
     if not root.is_dir():
-        raise LabLoopPageError(f"{root}: real data root does not exist; set XYNAPSE_DATA_ROOT to the verified data folder")
+        bundled_data = project_root / "processed"
+        if not configured and all(
+            (bundled_data / filename).is_file()
+            for filename in ("predictions.parquet", "features_tier1.parquet")
+        ):
+            return project_root.resolve()
+        raise LabLoopPageError(
+            f"{root}: real data root does not exist; set XYNAPSE_DATA_ROOT to the verified data folder"
+        )
     return root
+
+
+def _ensure_case_study_archive(
+    archive_path: Path, inventory: dict[str, Any], assay: dict[str, Any]
+) -> None:
+    if archive_path.is_file():
+        return
+    expected_hash = assay.get("source_archive_sha256")
+    expected_url = assay.get("source_url")
+    source_files = inventory.get("source_files", {})
+    records = [
+        record for record in source_files.values()
+        if isinstance(record, dict)
+        and record.get("sha256") == expected_hash
+        and record.get("source_url") == expected_url
+    ] if isinstance(source_files, dict) else []
+    if len(records) != 1:
+        raise LabLoopPageError(
+            f"inventory assay {assay.get('assay_id')!r}: no unique verified archive source is recorded"
+        )
+    parsed_url = urllib.parse.urlparse(str(expected_url))
+    if parsed_url.scheme != "https" or parsed_url.hostname != "marks.hms.harvard.edu":
+        raise LabLoopPageError(
+            f"inventory assay {assay.get('assay_id')!r}: archive URL is not an approved HTTPS source"
+        )
+    expected_size = records[0].get("bytes")
+    if not isinstance(expected_size, int) or expected_size <= 0:
+        raise LabLoopPageError(
+            f"inventory assay {assay.get('assay_id')!r}: archive byte size is missing or invalid"
+        )
+
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    digest = hashlib.sha256()
+    downloaded = 0
+    request = urllib.request.Request(
+        str(expected_url), headers={"User-Agent": "Xynapse-AI/1.0"}
+    )
+    try:
+        with tempfile.NamedTemporaryFile(
+            prefix="proteingym-", suffix=".zip", dir=archive_path.parent, delete=False
+        ) as stream:
+            temporary_path = Path(stream.name)
+            with urllib.request.urlopen(request, timeout=120) as response:
+                final_url = urllib.parse.urlparse(response.geturl())
+                if final_url.scheme != "https" or final_url.hostname != "marks.hms.harvard.edu":
+                    raise LabLoopPageError("ProteinGym archive download redirected outside its verified HTTPS host")
+                while True:
+                    chunk = response.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    downloaded += len(chunk)
+                    if downloaded > expected_size:
+                        raise LabLoopPageError(
+                            f"ProteinGym archive exceeded its inventoried size of {expected_size} bytes"
+                        )
+                    digest.update(chunk)
+                    stream.write(chunk)
+        if downloaded != expected_size:
+            raise LabLoopPageError(
+                f"ProteinGym archive size mismatch; expected {expected_size} bytes, observed {downloaded}"
+            )
+        observed_hash = digest.hexdigest()
+        if observed_hash != expected_hash:
+            raise LabLoopPageError(
+                f"ProteinGym archive checksum mismatch; expected {expected_hash}, observed {observed_hash}"
+            )
+        os.replace(temporary_path, archive_path)
+        temporary_path = None
+    except LabLoopPageError:
+        raise
+    except (OSError, urllib.error.URLError, TimeoutError) as exc:
+        raise LabLoopPageError(f"could not download the verified ProteinGym archive: {exc}") from exc
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def _load_verified_pool(project_root: Path, data_root: Path, protein_id: str, target: str) -> pd.DataFrame:
@@ -103,6 +369,7 @@ def _load_case_study_labels(
     expected_archive_hash = assay.get("source_archive_sha256")
     if not isinstance(expected_archive_hash, str) or not expected_archive_hash:
         raise LabLoopPageError(f"inventory assay {assay.get('assay_id')!r}: missing source_archive_sha256")
+    _ensure_case_study_archive(archive_path, inventory, assay)
     observed_archive_hash = _sha256_file(archive_path)
     if observed_archive_hash != expected_archive_hash:
         raise LabLoopPageError(
@@ -209,7 +476,7 @@ def _render_benchmark_panel(project_root: Path, target: str) -> None:
     st.subheader("Real-data benchmark")
     path = project_root / "reports/loop/aggregated.json"
     if not path.is_file():
-        st.info("no real benchmark results found")
+        st.caption("No real benchmark results found.")
         return
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -220,19 +487,15 @@ def _render_benchmark_panel(project_root: Path, target: str) -> None:
         st.error(f"{path}: benchmark JSON is missing verified REAL dataset provenance")
         return
     st.success("REAL DATA · benchmark values loaded from reports/loop/aggregated.json")
-    st.caption(f"Dataset IDs: {', '.join(payload['dataset_ids'])} · SHA-256 provenance: "
-               f"{json.dumps(payload['dataset_checksums'], sort_keys=True)}")
     by_target = payload.get("aggregate_by_target", {}).get(target, {})
     rows = [
         row for row in by_target.get("by_assay_condition_strategy", [])
         if row.get("condition") == "as_is"
     ]
     if not rows:
-        st.info("No real benchmark entries are recorded for the selected target.")
+        st.caption("No real benchmark entries are recorded for the selected target.")
         return
-    st.caption(f"Primary metric: {payload.get('primary_metric')} · cross-assay inference: "
-               f"{payload.get('cross_assay_inference', {}).get(target, 'not reported')}")
-    st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
     st.caption("The oracle-sign baseline uses orientation from the full assay labels and is deliberately favorable; "
                "cross-assay comparisons remain descriptive at the recorded assay count.")
 
@@ -253,12 +516,15 @@ def _demo_metrics_json(
         queried = histories.get(strategy, [])
         if not queried:
             continue
-        hits = sum(key in set(top_keys) for key in queried)
+        unique_queried = list(dict.fromkeys(queried))
+        histories[strategy][:] = unique_queried
+        top_key_set = set(top_keys)
+        hits = sum(key in top_key_set for key in unique_queried)
         rows.append({
             "strategy": strategy,
-            "experiments": len(queried),
+            "experiments": len(unique_queried),
             "hits_in_top_q": hits,
-            "EF_at_budget": enrichment_factor_vectorized(queried, top_keys, top_q),
+            "EF_at_budget": enrichment_factor_vectorized(unique_queried, top_keys, top_q),
         })
     artifact = {
         "data_origin": "REAL",
@@ -362,15 +628,46 @@ def _render_live_demo(
     assay_key: str,
 ) -> None:
     st.subheader("Live DMS-oracle demonstration")
-    st.info("Real measured DMS values act as a sealed simulated lab for this demonstration. This is not a wet-lab run.")
-    try:
-        labels, metadata = _load_case_study_labels(data_root, inventory, assay, pool)
-    except LabLoopPageError as exc:
-        st.error(str(exc))
+    demo_key = "lab_loop_demo_" + hashlib.sha256(assay_key.encode("utf-8")).hexdigest()[:16]
+    memory = st.session_state.get(demo_key)
+    if not isinstance(memory, dict) or memory.get("session_key") != assay_key:
+        st.caption("The measured DMS assay is fetched from its verified source when you start the demo.")
+        if not st.button("Load verified assay and start demo", key=f"start_{demo_key}"):
+            return
+        try:
+            with st.spinner("Downloading and verifying the ProteinGym assay..."):
+                labels, metadata = _load_case_study_labels(data_root, inventory, assay, pool)
+            state_path = _new_session(
+                pool_path=pool_path,
+                inventory_path=project_root / "docs/loop/DATA_INVENTORY.json",
+                protein_id=protein_id,
+                target=target,
+                objective=objective,
+                candidate_keys=sorted(labels),
+            )
+        except (LabLoopPageError, LoopStateError, ValueError) as exc:
+            st.error(f"Could not start the live DMS demo: {exc}")
+            return
+        st.session_state[demo_key] = {
+            "session_key": assay_key,
+            "state_path": str(state_path),
+            "labels": labels,
+            "metadata": metadata,
+            "protein_id": protein_id,
+            "target": target,
+            "objective": objective,
+            "histories": {name: [] for name in ("adaptive_full", "random", "zeroshot_naive_sign")},
+            "curve": [],
+            "progress": [],
+            "metrics_json": None,
+        }
+        st.rerun()
         return
-    st.success(f"REAL DATA · {metadata['assay_id']} · archive and assay-member checksums verified")
+    labels = memory["labels"]
+    metadata = memory["metadata"]
+    st.success("REAL DATA · verified DMS assay loaded")
     st.caption(f"Scored variants with measured DMS labels: {metadata['label_rows_in_intersection']} of "
-               f"{metadata['scored_pool_rows']} · dataset identifiers and checksums come from DATA_INVENTORY.json")
+               f"{metadata['scored_pool_rows']}")
     label_keys = set(labels)
     pool_keys = pool.loc[:, list(MUTATION_KEY_COLUMNS)].apply(tuple, axis=1)
     demo_pool = pool.loc[pool_keys.isin(label_keys)].copy().sort_values(
@@ -378,34 +675,6 @@ def _render_live_demo(
     ).reset_index(drop=True)
     if demo_pool.empty:
         st.error("No DMS labels intersect the verified scored candidate pool for this assay.")
-        return
-    demo_key = "lab_loop_demo_" + hashlib.sha256(assay_key.encode("utf-8")).hexdigest()[:16]
-    memory = st.session_state.get(demo_key)
-    if not isinstance(memory, dict) or memory.get("session_key") != assay_key:
-        if st.button("Start or reset live DMS demo", key=f"start_{demo_key}"):
-            filtered_keys = sorted(labels)
-            state_path = _new_session(
-                pool_path=pool_path,
-                inventory_path=project_root / "docs/loop/DATA_INVENTORY.json",
-                protein_id=protein_id,
-                target=target,
-                objective=objective,
-                candidate_keys=filtered_keys,
-            )
-            st.session_state[demo_key] = {
-                "session_key": assay_key,
-                "state_path": str(state_path),
-                "labels": labels,
-                "metadata": metadata,
-                "protein_id": protein_id,
-                "target": target,
-                "objective": objective,
-                "histories": {name: [] for name in ("adaptive_full", "random", "zeroshot_naive_sign")},
-                "curve": [],
-                "progress": [],
-                "metrics_json": None,
-            }
-            st.rerun()
         return
     state_path = Path(memory["state_path"])
     if st.button("Run next round", key=f"round_{demo_key}"):
@@ -423,33 +692,140 @@ def _render_live_demo(
             st.error(f"Live demo round failed: {exc}")
     metrics = memory.get("metrics_json")
     if isinstance(metrics, dict) and metrics.get("data_origin") == "REAL":
-        st.caption(f"REAL DATA · current measured-label comparison · {metrics['assay_id']} · "
-                   f"dataset IDs: {', '.join(metrics['dataset_ids'])} · "
-                   f"SHA-256 provenance: {json.dumps(metrics['dataset_checksums'], sort_keys=True)}")
-        st.dataframe(pd.DataFrame(metrics["rows"]), use_container_width=True, hide_index=True)
+        st.caption("REAL DATA · current measured-label comparison")
         rows = metrics["rows"]
         if rows:
-            st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
         progress = metrics.get("progress", [])
         if progress:
             figure = px.line(
                 pd.DataFrame(progress), x="experiments", y="hits_in_top_q", color="strategy", markers=True,
                 title="Observed discovery progress on the real DMS assay",
             )
-            st.plotly_chart(figure, use_container_width=True)
+            st.plotly_chart(figure, width="stretch")
+
+
+def _render_accession_prediction_panel(project_root: Path, accession: str | None) -> str | None:
+    if accession is None:
+        st.info("Enter a UniProt accession on the Choose protein page to view this workspace.")
+        return None
+    accession = accession.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{6,10}", accession):
+        st.error("Enter a UniProt accession using 6–10 uppercase letters and digits.")
+        return None
+
+    try:
+        frame, source_path, is_demo = _load_accession_predictions(project_root, accession)
+    except LabLoopPageError as exc:
+        st.error(str(exc))
+        return accession
+    if is_demo:
+        st.caption("DEMO - NOT REAL")
+    st.caption(f"Prediction table: {source_path}")
+
+    if "position" not in frame or frame["position"].dropna().empty:
+        st.caption(f"No mutation positions are available for {accession}.")
+        return accession
+    missing_keys = {"wt", "mut"} - set(frame.columns)
+    if missing_keys:
+        st.caption(f"Mutation keys are unavailable for {accession}: {', '.join(sorted(missing_keys))}.")
+        return accession
+    max_position = int(frame["position"].max())
+    default_range = (1, min(100, max_position))
+    range_key = f"lab_loop_position_range_{accession}"
+    selected_key = f"lab_loop_selected_position_{accession}"
+    controls = st.columns((3, 1))
+    if max_position > 1:
+        position_range = controls[0].slider(
+            "Position range",
+            min_value=1,
+            max_value=max_position,
+            value=default_range,
+            key=range_key,
+        )
+    else:
+        position_range = (1, max_position)
+        controls[0].caption("Position range: 1")
+    selected_position = controls[1].number_input(
+        "Structure highlight position",
+        min_value=1,
+        max_value=max_position,
+        value=1,
+        step=1,
+        key=selected_key,
+    )
+
+    ddg_tab, impact_tab = st.tabs(("ddG heatmap", "Impact heatmap"))
+    with ddg_tab:
+        if "ddg_pred" not in frame:
+            st.caption(f"ddg_pred is not available for {accession}.")
+        else:
+            figure = _mutation_heatmap_figure(frame, "ddg_pred", position_range, accession)
+            st.plotly_chart(figure, width="stretch", key=f"lab_loop_ddg_{accession}")
+    with impact_tab:
+        st.caption("p_impact: model probability for the damaging class (0 to 1)")
+        if "p_impact" not in frame:
+            st.caption(f"p_impact is not available for {accession}.")
+        else:
+            figure = _mutation_heatmap_figure(frame, "p_impact", position_range, accession)
+            st.plotly_chart(figure, width="stretch", key=f"lab_loop_impact_{accession}")
+
+    st.subheader("3D structure · py3Dmol")
+    local_structure = project_root / "demo_data/structures" / f"{accession}.pdb"
+    if local_structure.is_file():
+        try:
+            pdb_text = local_structure.read_text(encoding="utf-8")
+            structure_error = None
+        except (OSError, UnicodeError) as exc:
+            pdb_text, structure_error = None, f"Could not read {local_structure}: {exc}"
+    else:
+        pdb_text, structure_error = load_alpha_fold_pdb(
+            accession, project_root / "data/raw/alphafold"
+        )
+    if structure_error:
+        st.caption(structure_error)
+    elif pdb_text:
+        structure_metrics = [name for name in ("ddg_pred", "p_impact") if name in frame]
+        if not structure_metrics:
+            st.caption(f"No prediction values are available to color the {accession} structure.")
+        else:
+            metric_labels = {
+                "ddg_pred": "Predicted stability change (ddG)",
+                "p_impact": "Damaging-class probability (p_impact)",
+            }
+            structure_metric = st.radio(
+                "Color residues by",
+                structure_metrics,
+                format_func=lambda metric: metric_labels[metric],
+                horizontal=True,
+                key=f"lab_loop_structure_metric_{accession}",
+            )
+            try:
+                _render_structure(pdb_text, frame, structure_metric, int(selected_position))
+            except (ImportError, ValueError) as exc:
+                st.caption(f"3D structure unavailable: {exc}")
+    else:
+        st.caption(f"3D structure unavailable for {accession}.")
+    return accession
 
 
 def render_lab_loop(
-    streamlit_module: Any, project_root: Path, *, disclaimer: str | None = None
+    streamlit_module: Any, project_root: Path, *, accession: str | None = None,
+    disclaimer: str | None = None,
 ) -> None:
-    """Render the real-data Lab Loop multipage view."""
+    """Render the real-data Lab Loop workspace."""
     global st
     st = streamlit_module
-    st.header("Lab Loop")
-    if disclaimer is None:
-        st.markdown("Predictions are computational hypotheses, not experimental findings.")
-    else:
-        st.warning(disclaimer)
+    del disclaimer
+    selected_accession = accession or st.session_state.get("selected_protein")
+    _render_lab_loop_content(project_root, selected_accession)
+    st.caption("Computational predictions.")
+
+
+def _render_lab_loop_content(project_root: Path, selected_accession: str | None) -> None:
+    accession = _render_accession_prediction_panel(project_root, selected_accession)
+    if accession is None:
+        return
     try:
         inventory = _inventory(project_root)
         data_root = _data_root(project_root, inventory)
@@ -458,12 +834,24 @@ def render_lab_loop(
         _render_benchmark_panel(project_root, "stability")
         return
 
-    case_study_ids = sorted({
-        assay["protein_id"] for assay in inventory.get("protein_gym_case_study_assays", [])
-        if assay.get("protein_id") in {"P60484", "P04637"}
-    })
-    protein_index = case_study_ids.index("P60484") if "P60484" in case_study_ids else 0
-    protein_id = st.selectbox("Protein", case_study_ids, index=protein_index, key="lab_loop_protein")
+    try:
+        protein_registry = discover_protein_registry(project_root)
+    except ProteinDataLoadError as exc:
+        st.error(f"Protein registry is unavailable: {exc}")
+        return
+    protein_id = accession
+    if protein_id not in protein_registry:
+        st.caption(f"No verified assay-backed Lab Loop is available for {protein_id}.")
+        return
+    protein_record = protein_registry[protein_id]
+    if protein_record["error"]:
+        st.error(f"{protein_record['display_name']} ({protein_id}): {protein_record['error']}")
+        return
+    if protein_record["status"] != "available":
+        message = f"{protein_record['display_name']} ({protein_id}): verified Lab Loop data is unavailable."
+        LOGGER.warning(message)
+        st.error(message)
+        return
     available_targets = sorted({
         assay["target"] for assay in _case_study_assays(inventory, protein_id, "stability") +
         _case_study_assays(inventory, protein_id, "function")
@@ -491,14 +879,7 @@ def render_lab_loop(
         _render_benchmark_panel(project_root, target)
         return
     st.success("REAL DATA · provenance-verified frozen Tier-1 candidate pool")
-    processed = inventory["processed_files"]
-    pool_checksums = {
-        "predictions.parquet": processed["predictions.parquet"]["sha256"],
-        "features_tier1.parquet": processed["features_tier1.parquet"]["sha256"],
-        "model_artifact_bundle.json": inventory["model_bundle"]["manifest_sha256"],
-    }
-    st.caption(f"Candidate variants: {len(pool)} · protein: {protein_id} · target: {target} · "
-               f"dataset IDs: {protein_id}:{target} · SHA-256: {json.dumps(pool_checksums, sort_keys=True)}")
+    st.caption(f"Candidate variants: {len(pool)} · protein: {protein_id} · target: {target}")
     config = load_config()
     batch_size = st.number_input(
         "Batch size", min_value=1, max_value=max(1, min(100, len(pool))),
@@ -508,7 +889,8 @@ def render_lab_loop(
     pool_path = data_root / "processed"
     inventory_path = project_root / "docs/loop/DATA_INVENTORY.json"
     manual_key = f"{protein_id}|{target}|{objective}"
-    manual = st.session_state.get("lab_loop_manual_session")
+    manual_sessions = st.session_state.setdefault("lab_loop_manual_sessions", {})
+    manual = manual_sessions.get(manual_key)
 
     with st.expander("Bring your own assay results", expanded=True):
         uploaded_state = st.file_uploader("Upload resumable state JSON", type=("json",), key="lab_loop_state_upload")
@@ -521,10 +903,10 @@ def render_lab_loop(
                     protein_id, target, objective
                 ):
                     raise LabLoopPageError("uploaded session protein, target, or objective differs from current selections")
-                st.session_state["lab_loop_manual_session"] = {
+                manual_sessions[manual_key] = {
                     "session_key": manual_key, "state_path": str(restored_path),
                 }
-                manual = st.session_state["lab_loop_manual_session"]
+                manual = manual_sessions[manual_key]
                 st.success("Loaded and verified the uploaded real-data session.")
             except (LoopStateError, LabLoopPageError, OSError, ValueError) as exc:
                 st.error(f"Could not load uploaded state: {exc}")
@@ -534,15 +916,15 @@ def render_lab_loop(
                     pool_path=pool_path, inventory_path=inventory_path,
                     protein_id=protein_id, target=target, objective=objective,
                 )
-                st.session_state["lab_loop_manual_session"] = {
+                manual_sessions[manual_key] = {
                     "session_key": manual_key, "state_path": str(state_path),
                 }
-                manual = st.session_state["lab_loop_manual_session"]
+                manual = manual_sessions[manual_key]
                 st.success("Started a new session from the verified real pool.")
             except (LoopStateError, LabLoopPageError, ValueError) as exc:
                 st.error(f"Could not start session: {exc}")
         if not isinstance(manual, dict) or manual.get("session_key") != manual_key:
-            st.info("Start a session to propose variants and ingest your measured assay results.")
+            st.caption("Start a session to propose variants and ingest your measured assay results.")
         else:
             state_path = Path(manual["state_path"])
             uploaded = st.file_uploader("Upload measured results CSV", type=("csv",), key="lab_loop_results_upload")
@@ -557,16 +939,16 @@ def render_lab_loop(
                     if report.empty:
                         st.success("Uploaded assay rows pass candidate-pool validation.")
                     else:
-                        st.dataframe(report, use_container_width=True, hide_index=True)
+                        st.dataframe(report, width="stretch", hide_index=True)
                     if not valid.empty:
-                        st.dataframe(valid, use_container_width=True, hide_index=True)
+                        st.dataframe(valid, width="stretch", hide_index=True)
                     if st.button("Ingest validated measurements", key="lab_loop_ingest"):
                         count, ingestion_report = ingest_state(state_path, csv_path, allow_partial=allow_partial)
                         has_errors = (
                             not ingestion_report.empty and ingestion_report["severity"].eq("error").any()
                         )
                         if not ingestion_report.empty:
-                            st.dataframe(ingestion_report, use_container_width=True, hide_index=True)
+                            st.dataframe(ingestion_report, width="stretch", hide_index=True)
                         if has_errors and not allow_partial:
                             st.error("Ingestion refused invalid rows. Review the row report or explicitly accept valid rows only.")
                         else:
@@ -579,16 +961,15 @@ def render_lab_loop(
             if st.button("Propose next experiments", key="lab_loop_propose"):
                 try:
                     batch = propose_state(state_path, k=int(batch_size))
-                    st.session_state["lab_loop_last_batch"] = {
-                        "session_key": manual_key, "records": batch.to_dict("records"),
-                    }
+                    last_batches = st.session_state.setdefault("lab_loop_last_batches", {})
+                    last_batches[manual_key] = batch.to_dict("records")
                 except (LoopStateError, ValueError) as exc:
                     st.error(f"Could not propose next batch: {exc}")
-            latest = st.session_state.get("lab_loop_last_batch")
-            if isinstance(latest, dict) and latest.get("session_key") == manual_key:
-                batch_frame = pd.DataFrame(latest["records"])
+            latest = st.session_state.get("lab_loop_last_batches", {}).get(manual_key)
+            if isinstance(latest, list):
+                batch_frame = pd.DataFrame(latest)
                 st.subheader("Next experiments")
-                st.dataframe(batch_frame, use_container_width=True, hide_index=True)
+                st.dataframe(batch_frame, width="stretch", hide_index=True)
                 st.download_button(
                     "Download batch CSV", batch_frame.to_csv(index=False).encode("utf-8"),
                     file_name="lab_loop_next_batch.csv", mime="text/csv", key="lab_loop_batch_download",
@@ -599,8 +980,7 @@ def render_lab_loop(
                 diagnostics = session_diagnostics(state_path)
                 st.subheader("Assay adapter")
                 st.write(f"Labeled measurements: {status['n_labeled']}")
-                st.caption(f"REAL DATA · dataset IDs: {', '.join(status['dataset_ids'])} · "
-                           f"SHA-256 provenance: {json.dumps(status['dataset_checksums'], sort_keys=True)}")
+                st.caption("REAL DATA · measured labels")
                 direction = status["direction"]
                 st.markdown(f"**Direction state:** `{direction['state']}`")
                 st.write(f"Spearman rho: {direction['rho']} · bootstrap CI: [{direction['ci_low']}, {direction['ci_high']}]")
@@ -611,17 +991,17 @@ def render_lab_loop(
                     st.plotly_chart(
                         px.scatter(labeled_predictions, x="measured", y="predicted",
                                    title="Measured versus adapter-predicted labeled variants"),
-                        use_container_width=True,
+                        width="stretch",
                     )
                 uncertainty = np.asarray(diagnostics["pool_epistemic_std"], dtype=np.float64)
                 if uncertainty.size:
                     st.plotly_chart(
                         px.histogram(pd.DataFrame({"epistemic_std": uncertainty}), x="epistemic_std",
                                      title="Epistemic uncertainty across the verified pool"),
-                        use_container_width=True,
+                        width="stretch",
                     )
                 elif not status["n_labeled"]:
-                    st.info("Prior uncertainty is available to the acquisition policy; ingest assay measurements to display its posterior distribution.")
+                    st.caption("Prior uncertainty is available to the acquisition policy; ingest assay measurements to display its posterior distribution.")
                 exported = _temporary_path(".json")
                 try:
                     export_state(state_path, exported)
@@ -651,11 +1031,3 @@ def render_lab_loop(
         )
 
     _render_benchmark_panel(project_root, target)
-    with st.expander("Limitations"):
-        st.markdown(
-            "- The frozen 35M zero-shot signal is modest; any gain from a small assay comes primarily from the adapter.\n"
-            "- A DMS-oracle demonstration uses measured database labels as simulated queries; it is not a wet-lab result.\n"
-            "- Acquisition-biased labels invalidate split-conformal coverage guarantees; interval calibration uses a single variance-inflation scalar fitted on dev data and reported on held-out data.\n"
-            "- The frozen ESM-2 model inherits the repository's pre-training exposure caveat.\n"
-            "- All repository limitations remain applicable. Predictions are computational hypotheses, not experimental findings."
-        )

@@ -1,0 +1,42 @@
+{
+  "proteins": {
+    "P60484": {
+      "display_name": "PTEN",
+      "aliases": ["PTEN"],
+      "preferred_path": "releases/BIO2_PTEN_v1/PTEN_BIO2_mechanism_extension_confidence_corrected.parquet",
+      "status": "available",
+      "default": true
+    },
+    "P04637": {
+      "display_name": "TP53",
+      "aliases": ["TP53", "p53"],
+      "preferred_path": "processed/predictions.parquet",
+      "status": "available"
+    },
+    "TP63": {
+      "display_name": "TP63",
+      "aliases": ["p63", "Q9H3D4"],
+      "preferred_path": "TP63_TP73_RELEASE/TP63_predictions.parquet",
+      "status": "quarantined",
+      "status_reason": "The TP63 release is unverified-by-source under R19. Source authentication, prediction pipeline/model-bundle provenance, and verified feature schema/inventory are required before any results can be displayed or exported."
+    },
+    "TP73": {
+      "display_name": "TP73",
+      "aliases": ["p73", "O15350"],
+      "preferred_path": "TP63_TP73_RELEASE/TP73_predictions.parquet",
+      "status": "quarantined",
+      "status_reason": "The TP73 release is unverified-by-source under R19. Source authentication, prediction pipeline/model-bundle provenance, and verified feature schema/inventory are required before any results can be displayed or exported."
+    }
+  },
+  "prediction_paths": [
+    "processed/predictions.parquet",
+    "data/processed/predictions.parquet"
+  ],
+  "prediction_globs": ["*_RELEASE/*_predictions.parquet"],
+  "metadata_paths": [
+    "processed/proteins.parquet",
+    "data/processed/proteins.parquet",
+    "data/interim/train_proteins.parquet"
+  ],
+  "metadata_globs": ["*_RELEASE/*_protein_metadata.parquet"]
+}

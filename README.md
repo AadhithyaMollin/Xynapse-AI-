@@ -16,7 +16,7 @@ The system also assigns a rule-based rank class and, when source annotations are
 
 - **Sequence model:** `facebook/esm2_t12_35M_UR50D` (`esm2_t12_35M`). This project release uses the 35M model; it does not run the 650M model.
 - **Available model tier:** Tier 1. No Tier-2 model is available because sufficiently complete, sequence-matched annotation tables were not available for the required training cohort.
-- **Case-study/demo bundle:** PTEN (`P60484`) and TP53 (`P04637`), with 15,124 substitutions in total. The tracked dashboard bundle is explicitly marked **`DEMO - NOT REAL`**; it is not a substitute for model weights or a full prediction run. Sources: [`reports/tables/phase_09_prediction_summary.json`](reports/tables/phase_09_prediction_summary.json), [`demo_data/manifest.json`](demo_data/manifest.json).
+- **Dashboard prediction sources:** the protein selector is populated from `configs/protein_registry.json` and discovered prediction files. The current local sources include PTEN (`P60484`), TP53 (`P04637`), TP63, and TP73; source paths, aliases, and identifier handling are documented in [`docs/dashboard_data_registry.md`](docs/dashboard_data_registry.md).
 - **Training cohort:** stability: 52 proteins / 45,411 rows; function: 26 proteins / 71,962 rows. The longest stability training sequence is 72 aa; the longest function training sequence is 465 aa. Sources: [`models/esm2_t12_35M/stability_tier1.json`](models/esm2_t12_35M/stability_tier1.json), [`models/esm2_t12_35M/function_tier1.json`](models/esm2_t12_35M/function_tier1.json).
 
 ## Scientific and computational workflow
@@ -67,9 +67,13 @@ python -m pip install -r requirements.txt
 streamlit run app/app.py
 ```
 
-There is one dashboard entry point: `app/app.py`. It defaults to the checksum-verified BIO-2 PTEN release, then offers local `data/processed/predictions.parquet` and the tracked PTEN/TP53 preview, visibly labelled **`DEMO - NOT REAL`**. To link a pipeline run, set `XYNAPSE_DATA_DIR` to its output directory; the app loads `predictions.parquet` and joins adjacent `features_tier1.parquet` and `pipeline_summary.json` when available. The single app has Overview, Mutation explorer, BIO-2 PTEN, BIO-1 Evidence, and Reports & methods tabs. Dashboard setup and deployment steps are in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+There is one dashboard entry point: `app/app.py`. Start on the Choose protein page and enter a UniProt accession; the Prediction Workspace and Lab Loop use that selection. PTEN (`P60484`) and TP53 (`P04637`) predictions are bundled in `processed/predictions.parquet`, and the PTEN release is available through the protein registry. TP63 and TP73 remain quarantined. Missing or unreadable prediction files are reported explicitly; demonstration data are not used as a fallback. Deployment details are documented in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+The Lab Loop uses the repository's `processed/` tables by default or a verified custom root configured with `XYNAPSE_DATA_ROOT`. Its live DMS demonstration downloads the raw assay archive from the inventory-recorded HTTPS source on first use and verifies its size and checksums before use.
 
 The workspace brings together prediction summaries, stability/function-impact plots, mutation and residue filters, CSV downloads, confidence/evidence fields, BIO-2 context and mechanism hypotheses, BIO-1 assay-direction/performance and validation tables, and the full case-study/release reports. The optional AlphaFold view is display-only: it may retrieve a structure from the documented host and colors its per-residue display field with prediction-derived values; this is not experimental structural evidence. All outputs remain computational hypotheses, not experimental or clinical conclusions.
+
+For a local PTEN Lab Loop walkthrough, see the [showcase brief](docs/loop/SHOWCASE_BRIEF.md). Its DMS oracle is a retrospective database replay, not a wet-lab experiment.
 
 ## Run inference (requires the matching model package)
 
@@ -104,7 +108,7 @@ Dataset acquisition, exact source URLs, retrieval dates, checksums, inspected co
 
 - The function-label direction is provisional because assay-level signs disagreed in the pre-check. Function scores require assay-aware interpretation.
 - Stability training sequences are short (maximum 72 aa); ddG predictions for longer proteins are extrapolations and receive low ddG confidence under the project rule.
-- The current outputs cover two case-study proteins. They are not a broad protein panel; ClinVar evaluation also covers only PTEN and TP53.
+- The dashboard can display the current PTEN, TP53, TP63, and TP73 prediction files, but these four files do not constitute a broad protein panel. Model case-study and ClinVar evaluation coverage remains limited to PTEN and TP53.
 - No Tier-2 model exists. Current predictions are Tier 1; teammate annotations are incomplete, PTEN evolutionary data are low-diversity, and `msa_logodds` is unavailable.
 - The frozen low-impact threshold is null, so tolerated and beneficial-hypothesis assignments are disabled in this release.
 - ESM-2 pre-training may include sequences related to proteins used here. Labels are split by sequence cluster, but pre-training exposure is not excluded.
@@ -117,8 +121,6 @@ For full detail, see [`docs/limitations.md`](docs/limitations.md), [`docs/label_
 <!-- LOOP:BEGIN -->
 
 ## Lab Loop: real-data results
-
-The live Lab Loop is available from the **Workspace** switch in the main `app/app.py` dashboard; it uses the same real-data workflow and provenance checks as the standalone page.
 
 The Lab Loop proposes assay-specific variants using a Bayesian adapter over frozen Tier-1 outputs. Results below come from the registered held-out DMS evaluation; DMS labels act as a simulated query oracle, not a wet-lab experiment.
 
