@@ -1,4 +1,4 @@
-"""Real-data Lab Loop page and DMS-oracle demonstration."""
+"""Real-data Lab Loop page with retrospective measured-data workflows."""
 from __future__ import annotations
 
 from io import BytesIO
@@ -636,12 +636,12 @@ def _render_live_demo(
     batch_size: int,
     assay_key: str,
 ) -> None:
-    st.subheader("Live DMS-oracle demonstration")
+    st.subheader("Retrospective measured DMS replay")
     demo_key = "lab_loop_demo_" + hashlib.sha256(assay_key.encode("utf-8")).hexdigest()[:16]
     memory = st.session_state.get(demo_key)
     if not isinstance(memory, dict) or memory.get("session_key") != assay_key:
-        st.caption("The measured DMS assay is fetched from its verified source when you start the demo.")
-        if not st.button("Load verified assay and start demo", key=f"start_{demo_key}"):
+        st.caption("The verified measured DMS assay is loaded from its source when you start the replay.")
+        if not st.button("Load verified assay and start measured-data replay", key=f"start_{demo_key}"):
             return
         try:
             with st.spinner("Downloading and verifying the ProteinGym assay..."):
@@ -655,7 +655,7 @@ def _render_live_demo(
                 candidate_keys=sorted(labels),
             )
         except (LabLoopPageError, LoopStateError, ValueError) as exc:
-            st.error(f"Could not start the live DMS demo: {exc}")
+            st.error(f"Could not start the measured-data replay: {exc}")
             return
         st.session_state[demo_key] = {
             "session_key": assay_key,
@@ -698,7 +698,7 @@ def _render_live_demo(
                 demo_key=demo_key,
             )
         except (LoopStateError, LabLoopPageError, ValueError) as exc:
-            st.error(f"Live demo round failed: {exc}")
+            st.error(f"Measured-data replay round failed: {exc}")
     metrics = memory.get("metrics_json")
     if isinstance(metrics, dict) and metrics.get("data_origin") == "REAL":
         st.caption("REAL DATA · current measured-label comparison")
@@ -1369,7 +1369,7 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
                 st.error(f"Could not verify active session: {exc}")
 
     assay_key = f"{protein_id}|{target}|{assay_id}|{objective}|{batch_size}"
-    with st.expander("Live DMS-oracle demonstration", expanded=False):
+    with st.expander("Retrospective measured DMS replay", expanded=False):
         _render_live_demo(
             project_root=project_root,
             data_root=data_root,

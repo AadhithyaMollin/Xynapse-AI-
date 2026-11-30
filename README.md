@@ -67,9 +67,9 @@ python -m pip install -r requirements.txt
 streamlit run app/app.py
 ```
 
-There is one dashboard entry point: `app/app.py`. Start on the Choose protein page and enter a UniProt accession; the Prediction Workspace and Lab Loop use that selection. PTEN (`P60484`) and TP53 (`P04637`) predictions are bundled in `processed/predictions.parquet`, and the PTEN release is available through the protein registry. TP63 (`Q9H3D4`) and TP73 (`O15350`) predictions are bundled under `releases/generated_accessions/`; these checked-in tables are used directly instead of triggering live ESM inference, and their Lab Loop uses published MaveDB SAM-domain scores bundled in `demo_data/`. Missing or unreadable prediction files are reported explicitly; dashboard example predictions are not used as a fallback. Deployment details are documented in [`docs/DEPLOY.md`](docs/DEPLOY.md).
+There is one dashboard entry point: `app/app.py`. Start on the Choose protein page and enter a UniProt accession; the Prediction Workspace and Lab Loop use that selection. PTEN (`P60484`) and TP53 (`P04637`) predictions are bundled in `processed/predictions.parquet`, and the PTEN release is available through the protein registry. TP63 (`Q9H3D4`) and TP73 (`O15350`) predictions are bundled under `releases/generated_accessions/`; these checked-in tables are used directly instead of triggering live ESM inference, and their Lab Loop uses published MaveDB SAM-domain scores bundled in `demo_data/`. Missing or unreadable prediction files are reported explicitly; the dashboard example-prediction fallback is visibly labeled if used. Deployment details are documented in [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
-The Lab Loop uses the repository's `processed/` tables by default or a verified custom root configured with `XYNAPSE_DATA_ROOT`. Its DMS demonstrations use bundled, checksum-verified assay sources.
+The Lab Loop uses the repository's `processed/` tables by default or a verified custom root configured with `XYNAPSE_DATA_ROOT`. Its measured-data replay workflows use bundled, checksum-verified assay sources.
 
 ### TP63/TP73 measured DMS walkthrough
 
