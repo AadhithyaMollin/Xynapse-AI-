@@ -1,6 +1,8 @@
+import shutil
 from pathlib import Path
 
 import pandas as pd
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from app.app import load_or_create_accession_predictions
@@ -60,6 +62,42 @@ def test_prediction_workspace_loads_committed_accession_release(tmp_path):
     assert loaded_path == prediction_path
     assert not is_demo
     assert frame["protein_id"].tolist() == [accession]
+
+
+@pytest.mark.parametrize("accession", ["Q9H3D4", "O15350"])
+def test_prediction_workspace_prefers_committed_accession_release_over_processed_copy(
+    accession, tmp_path
+):
+    source_path = ROOT / "releases/generated_accessions" / accession / "predictions.parquet"
+    source_predictions = pd.read_parquet(
+        source_path, columns=["position", "wt", "mut", "ddg_pred"]
+    )
+    candidate = source_predictions.iloc[0]
+    processed_path = tmp_path / "processed" / "predictions.parquet"
+    processed_path.parent.mkdir(parents=True)
+    pd.DataFrame([{
+        "protein_id": accession, "position": candidate.position,
+        "wt": candidate.wt, "mut": candidate.mut, "ddg_pred": 9.0,
+    }]).to_parquet(processed_path, index=False)
+    release_path = (
+        tmp_path / "releases" / "generated_accessions" / accession / "predictions.parquet"
+    )
+    release_path.parent.mkdir(parents=True)
+    shutil.copyfile(source_path, release_path)
+    source_features = source_path.parent / "features_tier1.parquet"
+    shutil.copyfile(source_features, release_path.parent / source_features.name)
+
+    frame, loaded_path, is_demo = load_or_create_accession_predictions(tmp_path, accession)
+
+    assert loaded_path == release_path
+    assert not is_demo
+    observed_ddg = frame.loc[
+        frame["position"].eq(candidate.position)
+        & frame["wt"].eq(candidate.wt)
+        & frame["mut"].eq(candidate.mut),
+        "ddg_pred",
+    ].item()
+    assert observed_ddg == candidate.ddg_pred
 
 
 def test_quarantined_release_caption_is_not_shown_for_generated_accessions():

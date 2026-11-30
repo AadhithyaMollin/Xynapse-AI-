@@ -59,7 +59,14 @@ from xynapse.loop.state import (
 
 LOGGER = logging.getLogger(__name__)
 DISCLAIMER = "Predictions are computational hypotheses, not experimental findings."
-CALCULATED_SCORE_ACCESSIONS = frozenset({"Q9H3D4", "O15350"})
+MAVEDB_SCORE_ACCESSIONS = frozenset({"Q9H3D4", "O15350"})
+THREE_TO_ONE = {
+    "Ala": "A", "Arg": "R", "Asn": "N", "Asp": "D", "Cys": "C",
+    "Gln": "Q", "Glu": "E", "Gly": "G", "His": "H", "Ile": "I",
+    "Leu": "L", "Lys": "K", "Met": "M", "Phe": "F", "Pro": "P",
+    "Ser": "S", "Thr": "T", "Trp": "W", "Tyr": "Y", "Val": "V",
+}
+MAVEDB_HGVS_PRO = re.compile(r"p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2})")
 
 
 class LabLoopPageError(ValueError):
@@ -156,11 +163,18 @@ def _prepare_pipeline_assets(project_root: Path, model_dir: Path) -> None:
 def _load_accession_predictions(
     project_root: Path, accession: str
 ) -> tuple[pd.DataFrame, Path, bool]:
-    candidates = (
+    generated_release = (
+        project_root / "releases/generated_accessions" / accession / "predictions.parquet"
+    )
+    standard_candidates = (
         project_root / "data/processed/predictions.parquet",
         project_root / "processed/predictions.parquet",
         project_root / "demo_data/predictions.parquet",
-        project_root / "releases/generated_accessions" / accession / "predictions.parquet",
+    )
+    candidates = (
+        ((generated_release,) + standard_candidates)
+        if accession in MAVEDB_SCORE_ACCESSIONS
+        else standard_candidates + (generated_release,)
     )
     for path in candidates:
         if not path.is_file():
@@ -806,108 +820,231 @@ def _render_accession_prediction_panel(
     return accession, frame
 
 
-def _build_calculated_score_pool(
-    predictions: pd.DataFrame, accession: str
-) -> pd.DataFrame:
-    """Derive reproducible stability/abundance scores from frozen ddG predictions."""
-    if accession not in CALCULATED_SCORE_ACCESSIONS:
-        raise ValueError(f"No calculated score profile is configured for {accession}")
-    required = {"position", "wt", "mut", "ddg_pred", "p_impact"}
-    missing = required - set(predictions.columns)
-    if missing:
-        missing_columns = ", ".join(sorted(missing))
-        raise ValueError(
-            "Cannot calculate scores; prediction columns are missing: "
-            f"{missing_columns}"
+def _manifest_file(project_root: Path, value: Any, label: str) -> Path:
+    relative = Path(str(value))
+    if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+        raise LabLoopPageError(f"Unsafe {label} path in the MaveDB manifest: {value}")
+    path = (project_root / relative).resolve()
+    try:
+        path.relative_to(project_root.resolve())
+    except ValueError as exc:
+        raise LabLoopPageError(f"Unsafe {label} path in the MaveDB manifest: {value}") from exc
+    return path
+
+
+def _build_mavedb_score_pool(
+    project_root: Path, accession: str
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    if accession not in MAVEDB_SCORE_ACCESSIONS:
+        raise LabLoopPageError(f"No bundled MaveDB assay is configured for {accession}")
+    manifest_path = project_root / "demo_data/mavedb_manifest.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise LabLoopPageError(f"MaveDB assay manifest is missing or unreadable: {manifest_path}") from exc
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
+        raise LabLoopPageError(f"Unsupported MaveDB assay manifest: {manifest_path}")
+    assay = manifest.get("assays", {}).get(accession)
+    if not isinstance(assay, dict):
+        raise LabLoopPageError(f"MaveDB assay metadata is missing for {accession}: {manifest_path}")
+
+    source_path = _manifest_file(project_root, assay.get("source_file"), "source data")
+    prediction_path = _manifest_file(project_root, assay.get("prediction_file"), "prediction table")
+    for path, digest_key, label in (
+        (source_path, "source_sha256", "MaveDB score CSV"),
+        (prediction_path, "prediction_sha256", "generated prediction table"),
+    ):
+        if not path.is_file():
+            raise LabLoopPageError(f"{label} is missing: {path}")
+        if _sha256_file(path) != assay.get(digest_key):
+            raise LabLoopPageError(f"{label} checksum mismatch: {path}")
+
+    try:
+        raw = pd.read_csv(source_path)
+        predictions = pd.read_parquet(prediction_path)
+    except (OSError, UnicodeError, ValueError, ImportError) as exc:
+        raise LabLoopPageError(f"Could not read verified MaveDB inputs for {accession}: {exc}") from exc
+
+    required_source = {"hgvs_pro", str(assay.get("score_column", ""))}
+    missing_source = required_source - set(raw.columns)
+    if missing_source:
+        raise LabLoopPageError(
+            f"{source_path}: MaveDB score CSV is missing columns {sorted(missing_source)}"
         )
-    candidates = predictions.loc[
-        :, ["position", "wt", "mut", "ddg_pred", "p_impact"]
+    if len(raw) != assay.get("variant_rows"):
+        raise LabLoopPageError(
+            f"{source_path}: expected {assay.get('variant_rows')} rows, found {len(raw)}"
+        )
+    scores = pd.to_numeric(raw[str(assay["score_column"])], errors="coerce")
+    invalid_scores = raw[str(assay["score_column"])].notna() & scores.isna()
+    if invalid_scores.any():
+        raise LabLoopPageError(f"{source_path}: non-numeric MaveDB scores are present")
+    finite_scores = np.isfinite(scores.to_numpy(dtype=float))
+    if int(finite_scores.sum()) != assay.get("finite_score_rows"):
+        raise LabLoopPageError(f"{source_path}: finite-score count does not match the manifest")
+
+    required_predictions = {"protein_id", "position", "wt", "mut", "ddg_pred"}
+    missing_predictions = required_predictions - set(predictions.columns)
+    if missing_predictions:
+        raise LabLoopPageError(
+            f"{prediction_path}: prediction table is missing columns {sorted(missing_predictions)}"
+        )
+    predictions = predictions.loc[
+        predictions["protein_id"].astype(str).eq(accession),
+        ["protein_id", "position", "wt", "mut", "ddg_pred"]
+        + (["p_impact"] if "p_impact" in predictions.columns else []),
     ].copy()
-    candidates["position"] = pd.to_numeric(candidates["position"], errors="coerce")
-    candidates["ddg_pred"] = pd.to_numeric(candidates["ddg_pred"], errors="coerce")
-    candidates["p_impact"] = pd.to_numeric(candidates["p_impact"], errors="coerce")
-    finite_values = np.isfinite(
-        candidates[["position", "ddg_pred", "p_impact"]]
-    ).all(axis=1)
-    candidates = candidates.loc[finite_values].dropna(subset=["wt", "mut"])
-    candidates = candidates.loc[
-        (candidates["position"] >= 1)
-        & (candidates["position"] % 1 == 0)
+    if len(predictions) != assay.get("prediction_rows"):
+        raise LabLoopPageError(f"{prediction_path}: prediction row count does not match the manifest")
+    predictions["position"] = pd.to_numeric(predictions["position"], errors="coerce")
+    predictions["ddg_pred"] = pd.to_numeric(predictions["ddg_pred"], errors="coerce")
+    if predictions[["position", "ddg_pred"]].isna().any().any():
+        raise LabLoopPageError(f"{prediction_path}: invalid position or ddg_pred values are present")
+    if not np.isfinite(predictions[["position", "ddg_pred"]].to_numpy(dtype=float)).all():
+        raise LabLoopPageError(f"{prediction_path}: non-finite position or ddg_pred values are present")
+    if predictions["position"].mod(1).ne(0).any():
+        raise LabLoopPageError(f"{prediction_path}: non-integer mutation positions are present")
+    predictions["position"] = predictions["position"].astype("int64")
+    if predictions[["wt", "mut"]].isna().any().any():
+        raise LabLoopPageError(f"{prediction_path}: missing wild-type or mutant residues are present")
+    if predictions.duplicated(["protein_id", "position", "wt", "mut"]).any():
+        raise LabLoopPageError(f"{prediction_path}: duplicate mutation keys are present")
+
+    wild_type_by_position = (
+        predictions.groupby("position", sort=False)["wt"].nunique(dropna=False)
+    )
+    if wild_type_by_position.gt(1).any():
+        raise LabLoopPageError(f"{prediction_path}: inconsistent wild-type residues are present")
+    wild_types = predictions.drop_duplicates("position").set_index("position")["wt"].astype(str)
+
+    offset = int(assay["domain_offset"])
+    domain_length = int(assay["domain_length"])
+    if (
+        int(assay["domain_first_position"]) != offset + 1
+        or int(assay["domain_last_position"]) != offset + domain_length
+    ):
+        raise LabLoopPageError(f"{manifest_path}: inconsistent MaveDB domain offset metadata for {accession}")
+
+    labels: list[dict[str, Any]] = []
+    wild_type_rows = 0
+    for hgvs_value, score in zip(raw["hgvs_pro"], scores, strict=True):
+        hgvs = str(hgvs_value)
+        if hgvs == "p.=":
+            wild_type_rows += 1
+            continue
+        match = MAVEDB_HGVS_PRO.fullmatch(hgvs)
+        if match is None:
+            raise LabLoopPageError(f"{source_path}: unsupported HGVS protein variant {hgvs!r}")
+        reference3, domain_position_text, alternate3 = match.groups()
+        domain_position = int(domain_position_text)
+        if not 1 <= domain_position <= domain_length:
+            raise LabLoopPageError(f"{source_path}: domain position is out of range in {hgvs!r}")
+        position = domain_position + offset
+        reference = THREE_TO_ONE.get(reference3)
+        alternate = "*" if alternate3 == "Ter" else THREE_TO_ONE.get(alternate3)
+        if reference is None or alternate is None:
+            raise LabLoopPageError(f"{source_path}: unsupported amino-acid variant {hgvs!r}")
+        if wild_types.get(position) != reference:
+            raise LabLoopPageError(
+                f"{source_path}: {hgvs} does not match the wild-type residue at {accession}:{position}"
+            )
+        if alternate == "*" or alternate == reference or not np.isfinite(float(score)):
+            continue
+        labels.append({
+            "protein_id": accession,
+            "position": position,
+            "wt": reference,
+            "mut": alternate,
+            "value": float(score),
+            "mavedb_hgvs_pro": hgvs,
+        })
+    if wild_type_rows != 1:
+        raise LabLoopPageError(f"{source_path}: expected one wild-type row, found {wild_type_rows}")
+    if len(labels) != assay.get("scored_missense_rows"):
+        raise LabLoopPageError(f"{source_path}: scored missense count does not match the manifest")
+
+    label_frame = pd.DataFrame(labels)
+    keys = ["protein_id", "position", "wt", "mut"]
+    if label_frame.duplicated(keys).any():
+        raise LabLoopPageError(f"{source_path}: duplicate measured mutation keys are present")
+    prediction_keys = set(predictions[keys].itertuples(index=False, name=None))
+    label_keys = set(label_frame[keys].itertuples(index=False, name=None))
+    missing_keys = label_keys - prediction_keys
+    if missing_keys:
+        raise LabLoopPageError(
+            f"{source_path}: {len(missing_keys)} measured variants are missing from the generated prediction table"
+        )
+
+    score_pool = predictions.merge(label_frame, on=keys, how="inner", validate="one_to_one")
+    score_pool["Mutation"] = [
+        f"{row.wt}{int(row.position)}{row.mut}"
+        for row in score_pool.itertuples(index=False)
     ]
-    candidates = candidates.loc[candidates["wt"].astype(str) != candidates["mut"].astype(str)]
-    candidates = candidates.drop_duplicates(["position", "wt", "mut"])
-    candidates = candidates.sort_values(
+    score_pool["assay_urn"] = assay["urn"]
+    score_pool = score_pool.sort_values(
         ["position", "wt", "mut"], kind="mergesort"
     ).reset_index(drop=True)
-    if candidates.empty:
-        raise ValueError(f"No valid mutation candidates are available for {accession}")
-
-    seed_material = f"xynapse-calculated-score-v1:{accession}".encode("utf-8")
-    seed = int.from_bytes(hashlib.sha256(seed_material).digest()[:8], "big")
-    noise = np.random.default_rng(seed).normal(0.0, 0.35, size=len(candidates))
-    candidates["Mutation"] = [
-        f"{row.wt}{int(row.position)}{row.mut}"
-        for row in candidates.itertuples(index=False)
-    ]
-    candidates["value"] = -candidates["ddg_pred"].to_numpy() + noise
-    return candidates.loc[
-        :, ["Mutation", "position", "wt", "mut", "ddg_pred", "p_impact", "value"]
-    ]
+    assay = {
+        **assay,
+        "assay_method": manifest["assay_method"],
+        "publication": manifest["publication"],
+        "license": manifest["license"],
+        "score_description": manifest["score_description"],
+    }
+    return score_pool, assay
 
 
-def _build_calculated_score_batch(
-    score_pool: pd.DataFrame, *, batch_size: int, objective: str
+def _build_mavedb_batch(
+    score_pool: pd.DataFrame,
+    *,
+    batch_size: int,
+    objective: str,
+    excluded_keys: set[tuple[str, int, str, str]] | None = None,
 ) -> pd.DataFrame:
     if batch_size < 1:
         raise ValueError("Batch size must be at least one")
     if objective not in {"maximize", "minimize"}:
-        raise ValueError(f"Unsupported calculated-score objective: {objective}")
-    candidates = score_pool.sort_values(
+        raise ValueError(f"Unsupported assay objective: {objective}")
+    candidates = score_pool
+    if excluded_keys:
+        keys = candidates[["protein_id", "position", "wt", "mut"]].apply(tuple, axis=1)
+        candidates = candidates.loc[~keys.isin(excluded_keys)]
+    return candidates.sort_values(
         ["ddg_pred", "position", "wt", "mut"],
         ascending=[objective == "maximize", True, True, True],
         kind="mergesort",
-    )
-    return candidates.head(batch_size)
+    ).head(batch_size)
 
 
-def _render_calculated_score_loop(
-    project_root: Path, accession: str, predictions: pd.DataFrame
-) -> None:
+def _render_mavedb_score_loop(project_root: Path, accession: str) -> None:
     st.subheader("Lab Loop")
-    st.success(
-        "CALCULATED SCORES · `value = -ddg_pred + N(0, 0.35)`; arbitrary units, "
-        "not experimental measurements."
+    try:
+        score_pool, assay = _build_mavedb_score_pool(project_root, accession)
+    except LabLoopPageError as exc:
+        st.error(str(exc))
+        return
+
+    st.success(f"MEASURED DMS DATA · MaveDB {assay['urn']}")
+    st.caption(f"{assay['display_name']}. {assay['score_description']}")
+    st.caption(
+        f"SAM domain only · canonical 1-based positions "
+        f"{assay['domain_first_position']}–{assay['domain_last_position']} · "
+        f"{len(score_pool):,} scored missense variants mapped to the generated prediction table."
     )
-    target = st.selectbox(
-        "Target",
-        ("stability/abundance",),
-        key=f"lab_loop_calculated_target_{accession}",
+    st.caption(
+        f"Assay: {assay['assay_method']} · {assay['publication']} · "
+        f"license: {assay['license']}."
     )
-    st.selectbox(
-        "Assay scenario",
-        ("Full-length calculated stability/abundance scores",),
-        key=f"lab_loop_calculated_assay_{accession}",
+    st.caption(f"Source: {assay['source_url']}")
+    st.caption(
+        "Experiment ranking uses the computational ddG predictions; MaveDB scores are "
+        "revealed only when measured outcomes are recorded."
     )
+
     objective = st.selectbox(
         "Assay objective",
         ("maximize", "minimize"),
-        key=f"lab_loop_calculated_objective_{accession}",
-    )
-    score_key = f"lab_loop_calculated_scores_{accession}"
-    score_pool = st.session_state.get(score_key)
-    if not isinstance(score_pool, pd.DataFrame):
-        try:
-            score_pool = _build_calculated_score_pool(predictions, accession)
-        except ValueError as exc:
-            st.error(str(exc))
-            return
-        st.session_state[score_key] = score_pool
-    st.caption(
-        "Canonical 1-based positions. Positive `value` indicates higher calculated "
-        "stability/abundance; negative `value` indicates lower calculated stability/abundance."
-    )
-    st.caption(
-        f"Candidate variants: {len(score_pool):,} · protein: {accession} · target: {target}"
+        key=f"lab_loop_mavedb_objective_{accession}",
     )
     config = load_config()
     max_batch_size = max(1, min(100, len(score_pool)))
@@ -917,59 +1054,110 @@ def _render_calculated_score_loop(
         max_value=max_batch_size,
         value=min(int(config["batch_size"]), max_batch_size),
         step=1,
-        key=f"lab_loop_calculated_batch_size_{accession}",
-    )
-    download_frame = score_pool.assign(
-        protein_id=accession,
-        score_origin="CALCULATED SCORES",
+        key=f"lab_loop_mavedb_batch_size_{accession}",
     )
     st.download_button(
-        "Download calculated score table",
-        download_frame.to_csv(index=False).encode("utf-8"),
-        file_name=f"{accession}_calculated_scores.csv",
+        "Download measured MaveDB score table",
+        score_pool[
+            [
+                "protein_id", "position", "wt", "mut", "value",
+                "mavedb_hgvs_pro", "assay_urn",
+            ]
+        ].to_csv(index=False).encode("utf-8"),
+        file_name=f"{accession}_mavedb_sam_scores.csv",
         mime="text/csv",
-        key=f"lab_loop_calculated_download_{accession}",
+        key=f"lab_loop_mavedb_download_{accession}",
     )
 
-    with st.expander("Bring your own assay results", expanded=True):
-        st.caption(
-            "Verified measurements can be used in the real-data workflow when an assay "
-            "and candidate pool are available."
-        )
-
-    session_key = f"lab_loop_calculated_session_{accession}"
+    session_key = f"lab_loop_mavedb_session_{accession}"
     if st.button(
-        "Start or reset calculated-score session",
-        key=f"lab_loop_calculated_start_{accession}",
+        "Start or reset measured-data session",
+        key=f"lab_loop_mavedb_start_{accession}",
     ):
-        st.session_state[session_key] = {"batch": None}
+        st.session_state[session_key] = {"objective": objective, "rounds": []}
     session = st.session_state.get(session_key)
     if not isinstance(session, dict):
-        st.caption("Start a session to propose the first batch.")
-    elif st.button("Propose next experiments", key=f"lab_loop_calculated_propose_{accession}"):
-        try:
-            batch = _build_calculated_score_batch(
-                score_pool,
-                batch_size=int(batch_size),
-                objective=objective,
-            )
-        except ValueError as exc:
-            st.error(str(exc))
-        else:
-            session["batch"] = batch.to_dict("records")
-    if isinstance(session, dict) and isinstance(session.get("batch"), list):
-        st.subheader("Next experiments · round 1")
-        st.dataframe(pd.DataFrame(session["batch"]), width="stretch", hide_index=True)
+        st.caption("Start a session to propose the first experiment batch.")
+        return
 
-    with st.expander("Live DMS-oracle demonstration", expanded=False):
-        st.caption(
-            "This requires verified measured DMS labels; none are currently available "
-            f"for {accession}."
+    rounds = session.get("rounds")
+    if not isinstance(rounds, list):
+        st.error("The saved measured-data session has an invalid round history.")
+        return
+    objective_matches = session.get("objective") == objective
+    previous_round_recorded = not rounds or bool(rounds[-1].get("recorded"))
+    if not objective_matches:
+        st.caption("Reset the session to change its assay objective.")
+    elif not previous_round_recorded:
+        st.caption("Record the current round's measured outcomes before proposing the next round.")
+
+    if st.button(
+        "Propose next experiments",
+        key=f"lab_loop_mavedb_propose_{accession}",
+        disabled=not objective_matches or not previous_round_recorded,
+    ):
+        excluded = {
+            (accession, int(candidate["position"]), str(candidate["wt"]), str(candidate["mut"]))
+            for round_data in rounds
+            for candidate in round_data["candidates"]
+        }
+        batch = _build_mavedb_batch(
+            score_pool,
+            batch_size=int(batch_size),
+            objective=str(session["objective"]),
+            excluded_keys=excluded,
         )
-    st.caption(
-        "The benchmark below summarizes recorded assays and is not specific to this protein."
-    )
-    _render_benchmark_panel(project_root, "stability")
+        if batch.empty:
+            st.caption("No unproposed measured variants remain in this assay.")
+        else:
+            hidden_outcomes = batch.drop(
+                columns=["value", "mavedb_hgvs_pro", "assay_urn"]
+            )
+            rounds.append({
+                "candidates": hidden_outcomes.to_dict("records"),
+                "recorded": False,
+            })
+
+    measured_values = {
+        (str(row.protein_id), int(row.position), str(row.wt), str(row.mut)): (
+            float(row.value), str(row.mavedb_hgvs_pro)
+        )
+        for row in score_pool.itertuples(index=False)
+    }
+    for round_index, round_data in enumerate(rounds, start=1):
+        st.subheader(f"Next experiments · round {round_index}")
+        if round_data.get("recorded"):
+            st.subheader(f"Measured outcomes · round {round_index}")
+            st.dataframe(
+                pd.DataFrame(round_data["outcomes"]),
+                width="stretch",
+                hide_index=True,
+            )
+            continue
+
+        candidates = round_data.get("candidates")
+        if not isinstance(candidates, list):
+            st.error(f"Round {round_index} has an invalid candidate list.")
+            return
+        st.dataframe(pd.DataFrame(candidates), width="stretch", hide_index=True)
+        if st.button(
+            f"Record measured outcomes · round {round_index}",
+            key=f"lab_loop_mavedb_record_{accession}_{round_index}",
+        ):
+            outcomes = []
+            for candidate in candidates:
+                key = (
+                    str(candidate["protein_id"]), int(candidate["position"]),
+                    str(candidate["wt"]), str(candidate["mut"]),
+                )
+                if key not in measured_values:
+                    st.error(f"No measured MaveDB outcome is available for {candidate['Mutation']}.")
+                    return
+                value, hgvs = measured_values[key]
+                outcomes.append({**candidate, "value": value, "mavedb_hgvs_pro": hgvs})
+            round_data["outcomes"] = outcomes
+            round_data["recorded"] = True
+            st.rerun()
 
 
 def render_lab_loop(
@@ -989,13 +1177,13 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
     accession, predictions = _render_accession_prediction_panel(project_root, selected_accession)
     if accession is None or predictions is None:
         return
+    if accession in MAVEDB_SCORE_ACCESSIONS:
+        _render_mavedb_score_loop(project_root, accession)
+        return
     try:
         inventory = _inventory(project_root)
         data_root = _data_root(project_root, inventory)
     except LabLoopPageError as exc:
-        if accession in CALCULATED_SCORE_ACCESSIONS:
-            _render_calculated_score_loop(project_root, accession, predictions)
-            return
         st.error(str(exc))
         _render_benchmark_panel(project_root, "stability")
         return
@@ -1008,8 +1196,6 @@ def _render_lab_loop_content(project_root: Path, selected_accession: str | None)
     protein_id = accession
     if protein_id not in protein_registry:
         st.caption(f"No verified assay-backed Lab Loop is available for {protein_id}.")
-        if accession in CALCULATED_SCORE_ACCESSIONS:
-            _render_calculated_score_loop(project_root, accession, predictions)
         return
     protein_record = protein_registry[protein_id]
     if protein_record["error"]:

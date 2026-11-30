@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source": "MaveDB",
+  "publication": "Beltran et al. (2024), Domainome 1.0, bioRxiv:2024.04.26.591310",
+  "license": "CC0 1.0",
+  "assay_method": "Yeast DHFR protein-fragment complementation assay, scored with DiMSum v1.2.11",
+  "score_description": "Domain-normalized MaveDB score column; wild type is 0, higher values indicate higher measured abundance/stability, and negative values are below wild type.",
+  "assays": {
+    "Q9H3D4": {
+      "display_name": "TP63 SAM-domain abundance/stability",
+      "urn": "urn:mavedb:00001112-a-1",
+      "source_url": "https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00001112-a-1/scores",
+      "score_column": "score",
+      "source_file": "demo_data/tp63_mavedb_sam.csv",
+      "source_sha256": "c631f7c728ebead47afbe6402542602c4321cbcc856d5a13102a234f0f8ee127",
+      "prediction_file": "releases/generated_accessions/Q9H3D4/predictions.parquet",
+      "prediction_sha256": "1bffee11997442230b3f4e9c506ccc272e7ddf2d175cefbebf63f09ef4ad894b",
+      "prediction_rows": 12920,
+      "domain_offset": 544,
+      "domain_length": 66,
+      "domain_first_position": 545,
+      "domain_last_position": 610,
+      "variant_rows": 1321,
+      "finite_score_rows": 1308,
+      "scored_missense_rows": 1244
+    },
+    "O15350": {
+      "display_name": "TP73 SAM-domain abundance/stability",
+      "urn": "urn:mavedb:00001113-a-1",
+      "source_url": "https://api.mavedb.org/api/v1/score-sets/urn:mavedb:00001113-a-1/scores",
+      "score_column": "score",
+      "source_file": "demo_data/tp73_mavedb_sam.csv",
+      "source_sha256": "ca7c0d478e20b7e0f5976699c82d772fe4a51d1289d3419c0da8461eaa42cbfd",
+      "prediction_file": "releases/generated_accessions/O15350/predictions.parquet",
+      "prediction_sha256": "b9082f6d419b9ed6eaf638bbcb64b212d4f0deb6b29075c06435ba7c02408053",
+      "prediction_rows": 12084,
+      "domain_offset": 486,
+      "domain_length": 63,
+      "domain_first_position": 487,
+      "domain_last_position": 549,
+      "variant_rows": 1261,
+      "finite_score_rows": 1222,
+      "scored_missense_rows": 1160
+    }
+  }
+}
