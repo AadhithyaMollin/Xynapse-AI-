@@ -1,0 +1,18 @@
+{
+  "data_tier": "tier1_only",
+  "disclaimer": "Predictions are computational hypotheses, not experimental findings.",
+  "esm_model": "facebook/esm2_t12_35M_UR50D",
+  "esm_model_short": "esm2_t12_35M",
+  "n_mutations": 12084,
+  "prediction_output": "releases/generated_accessions/O15350/predictions.parquet",
+  "protein_id": "O15350",
+  "sequence_length": 636,
+  "sequence_source": "rest.uniprot.org",
+  "stage_seconds": {
+    "esm_and_tier1_seconds": 56.08553516699976,
+    "frozen_model_prediction_seconds": 0.3431533330003731,
+    "position_join_seconds": 0.0002029999996011611,
+    "sequence_fetch_cache_seconds": 1.0748207090000506
+  },
+  "total_seconds": 57.50371220899979
+}

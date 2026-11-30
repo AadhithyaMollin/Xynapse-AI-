@@ -159,6 +159,7 @@ def _load_accession_predictions(
         project_root / "data/processed/predictions.parquet",
         project_root / "processed/predictions.parquet",
         project_root / "demo_data/predictions.parquet",
+        project_root / "releases/generated_accessions" / accession / "predictions.parquet",
     )
     for path in candidates:
         if not path.is_file():

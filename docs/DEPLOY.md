@@ -15,6 +15,8 @@ streamlit run app/app.py
 
 The first page accepts a UniProt accession. The Prediction Workspace and Lab Loop use that selected accession. The public repository includes the precomputed prediction tables for PTEN (`P60484`) and TP53 (`P04637`), plus the PTEN release. Other accessions require the inference model artifacts and ESM-2 weights; the app reports missing inputs rather than substituting demo predictions.
 
+Pipeline-generated Tier-1 predictions for TP63 (`Q9H3D4`) and TP73 (`O15350`) are committed under `releases/generated_accessions/<accession>/`. These tables are separate from the quarantined TP63/TP73 release files and load without rerunning ESM inference.
+
 The Lab Loop uses the repository's `processed/` data by default when its prediction and Tier-1 feature tables are present. Set `XYNAPSE_DATA_ROOT` only to use a different verified data root. The live DMS demonstration downloads its source archive from the HTTPS URL recorded in `docs/loop/DATA_INVENTORY.json` on first use, then verifies the recorded file size, archive SHA-256, and assay-member SHA-256 before use. If outbound access to that source is unavailable, the page displays the download/verification error.
 
 The optional structure views fetch AlphaFold structures only when enabled. The interface otherwise reads local prediction and release files; no fabricated prediction fallback is used.

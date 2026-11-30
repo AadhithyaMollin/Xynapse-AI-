@@ -1,0 +1,18 @@
+{
+  "data_tier": "tier1_only",
+  "disclaimer": "Predictions are computational hypotheses, not experimental findings.",
+  "esm_model": "facebook/esm2_t12_35M_UR50D",
+  "esm_model_short": "esm2_t12_35M",
+  "n_mutations": 12920,
+  "prediction_output": "releases/generated_accessions/Q9H3D4/predictions.parquet",
+  "protein_id": "Q9H3D4",
+  "sequence_length": 680,
+  "sequence_source": "fasta_cache",
+  "stage_seconds": {
+    "esm_and_tier1_seconds": 65.85103666699797,
+    "frozen_model_prediction_seconds": 0.41582425000160583,
+    "position_join_seconds": 0.00018249999993713573,
+    "sequence_fetch_cache_seconds": 0.00019366699780221097
+  },
+  "total_seconds": 66.26723708399732
+}
