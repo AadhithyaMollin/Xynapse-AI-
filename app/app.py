@@ -331,6 +331,27 @@ def load_protein_predictions(protein_id: str, path: Path) -> pd.DataFrame:
         ) from exc
 
 
+def load_or_create_accession_predictions(
+    project_root: Path, accession: str
+) -> tuple[pd.DataFrame, Path, bool]:
+    code_root = Path(__file__).resolve().parents[1]
+    app_import_path = str(code_root / "app")
+    if app_import_path in sys.path:
+        sys.path.remove(app_import_path)
+    sys.path.insert(0, app_import_path)
+    source_import_path = str(code_root / "src")
+    if source_import_path not in sys.path:
+        sys.path.insert(1, source_import_path)
+    from loop_page import LabLoopPageError, _load_accession_predictions
+
+    try:
+        _, prediction_path, is_demo = _load_accession_predictions(project_root, accession)
+        frame = load_protein_predictions(accession, prediction_path)
+    except LabLoopPageError as exc:
+        raise ProteinDataLoadError(str(exc)) from exc
+    return frame, prediction_path, is_demo
+
+
 def load_pipeline_summary(prediction_path: Path) -> dict[str, Any] | None:
     summary_path = prediction_path.parent / "pipeline_summary.json"
     if not summary_path.is_file():
@@ -973,32 +994,55 @@ def _render_prediction_workspace(start_page: Any) -> None:
         st.error(f"No protein records are configured or discoverable under {ROOT}.")
         return
 
-    if protein_id not in protein_registry:
-        st.error(f"No prediction dataset is available for {protein_id}.")
-        st.page_link(start_page, label="Enter a different accession")
-        return
-    protein_record = protein_registry[protein_id]
-    protein_name = protein_record["display_name"]
-    if protein_record["error"]:
-        st.error(f"{protein_name} ({protein_id}): {protein_record['error']}")
-        return
-    if protein_record["status"] != "available":
-        message = f"{protein_name} ({protein_id}): prediction data is not available for display."
-        LOGGER.warning(message)
-        st.error(message)
-        return
+    protein_record = protein_registry.get(protein_id)
+    if protein_record is None:
+        try:
+            frame, source_path, is_demo = load_or_create_accession_predictions(ROOT, protein_id)
+        except ProteinDataLoadError as exc:
+            st.error(str(exc))
+            st.page_link(start_page, label="Enter a different accession")
+            return
+        matching_alias = next(
+            (record for record in protein_registry.values() if protein_id in record["aliases"]),
+            None,
+        )
+        protein_name = matching_alias["display_name"] if matching_alias else protein_id
+        protein_metadata = {}
+        if is_demo:
+            st.caption("DEMO - NOT REAL")
+        else:
+            st.caption(f"Fresh pipeline predictions generated for UniProt accession {protein_id}.")
+        if matching_alias and matching_alias["status"] == "quarantined":
+            st.caption(
+                f"The separate precomputed {protein_name} release remains quarantined and was not used."
+            )
+    else:
+        protein_name = protein_record["display_name"]
+        if protein_record["error"]:
+            st.error(f"{protein_name} ({protein_id}): {protein_record['error']}")
+            return
+        if protein_record["status"] != "available":
+            reason = protein_record.get("status_reason") or "This protein is not approved for result views."
+            message = (
+                f"{protein_name} ({protein_id}) results are unavailable: "
+                f"status is {protein_record['status']}. {reason}"
+            )
+            LOGGER.warning(message)
+            st.error(message)
+            return
 
-    source_path = protein_record["data_path"]
-    if not isinstance(source_path, Path):
-        message = f"{protein_name} ({protein_id}): no prediction data path is registered."
-        LOGGER.error(message)
-        st.error(message)
-        return
-    try:
-        frame = load_protein_predictions(protein_id, source_path)
-    except ProteinDataLoadError as exc:
-        st.error(str(exc))
-        return
+        source_path = protein_record["data_path"]
+        if not isinstance(source_path, Path):
+            message = f"{protein_name} ({protein_id}): no prediction data path is registered."
+            LOGGER.error(message)
+            st.error(message)
+            return
+        try:
+            frame = load_protein_predictions(protein_id, source_path)
+        except ProteinDataLoadError as exc:
+            st.error(str(exc))
+            return
+        protein_metadata = protein_record["metadata"]
     try:
         thresholds = load_thresholds(ROOT)
     except (OSError, ValueError) as exc:
@@ -1027,8 +1071,6 @@ def _render_prediction_workspace(start_page: Any) -> None:
     except ValueError as exc:
         st.caption(f"{protein_name} pipeline summary is unavailable: {exc}")
         pipeline_summary = None
-    protein_metadata = protein_record["metadata"]
-
     st.markdown(
         f"""<div class="xynapse-hero"><div class="xynapse-kicker">Prediction workspace</div>
         <h1>{protein_name}</h1><p>UniProt accession <strong>{protein_id}</strong> · mutation predictions,
@@ -1052,9 +1094,13 @@ def _render_prediction_workspace(start_page: Any) -> None:
         _render_mutation_explorer(frame, protein_id, ROOT, thresholds)
 
     with bio2_tab:
+        if protein_id != "P60484":
+            st.caption("BIO-2 evidence in this release is PTEN-specific.")
         _render_bio2(ROOT, thresholds, bio2_integrity)
 
     with bio1_tab:
+        if protein_id != "P60484":
+            st.caption("BIO-1 evidence tables in this release are PTEN-specific.")
         _render_bio1(ROOT)
 
     with reports_tab:
