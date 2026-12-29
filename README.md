@@ -1,5 +1,8 @@
 # Xynapse-AI-
 
+Xynapse AI is bringing fresh momentum to cancer protein R&D—turning complex research into faster discovery.<br>
+Big ideas, smarter tools, and a bold new pace for the science of tomorrow.
+
 <!-- XYNAPSE-ML:BEGIN -->
 ## Xynapse AI | single-substitution effect predictions
 
